@@ -1,1209 +1,809 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>OnDemand API Test</title>
-
-<style>
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    background: #0b0c0e;
-    color: #fff;
-    font-family: Arial, sans-serif;
-}
-
-header {
-    padding: 16px;
-    background: #141518;
-    border-bottom: 1px solid #292b30;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-}
-
-h2 {
-    margin: 0;
-    font-size: 18px;
-}
-
-button {
-    cursor: pointer;
-}
-
-#refresh {
-    border: 0;
-    background: #292b30;
-    color: white;
-    padding: 10px 13px;
-    border-radius: 6px;
-}
-
-#refresh:disabled {
-    opacity: .5;
-}
-
-#status {
-    padding: 12px;
-    color: #aaa;
-    font-size: 12px;
-    text-align: center;
-    overflow-wrap: anywhere;
-}
-
-#filters {
-    display: flex;
-    gap: 7px;
-    padding: 0 12px 10px;
-    overflow-x: auto;
-}
-
-.filter {
-    flex-shrink: 0;
-    padding: 8px 12px;
-    border: 1px solid #292b30;
-    border-radius: 20px;
-    background: #17191d;
-    color: #aaa;
-    font-size: 12px;
-}
-
-.filter.active {
-    background: #762727;
-    border-color: #a33b3b;
-    color: white;
-}
-
-#search {
-    display: block;
-    width: calc(100% - 24px);
-    margin: 0 12px 10px;
-    padding: 12px;
-    border: 1px solid #292b30;
-    border-radius: 7px;
-    background: #17191d;
-    color: white;
-    outline: none;
-}
-
-#matches {
-    padding: 12px;
-    height: calc(100dvh - 170px);
-    overflow-y: auto;
-}
-
-.category {
-    margin: 18px 0 10px;
-    color: #aaa;
-    font-size: 13px;
-    font-weight: bold;
-    text-transform: uppercase;
-}
-
-.card {
-    display: flex;
-    gap: 12px;
-    margin-bottom: 10px;
-    padding: 9px;
-    background: #17191d;
-    border: 1px solid #292b30;
-    border-radius: 9px;
-    cursor: pointer;
-    min-height: 95px;
-}
-
-.card:active {
-    background: #292b30;
-}
-
-.poster {
-    width: 115px;
-    min-width: 115px;
-    height: 76px;
-    object-fit: cover;
-    border-radius: 5px;
-    background: #25272b;
-}
-
-.card-info {
-    min-width: 0;
-    flex: 1;
-}
-
-.card-title {
-    font-size: 14px;
-    font-weight: bold;
-    line-height: 1.4;
-    overflow-wrap: anywhere;
-}
-
-.card-league {
-    margin-top: 5px;
-    color: #999;
-    font-size: 11px;
-}
-
-.card-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 7px;
-}
-
-.tag {
-    padding: 4px 7px;
-    border-radius: 4px;
-    background: #292b30;
-    color: #bbb;
-    font-size: 10px;
-}
-
-.tag.live {
-    background: #612222;
-    color: #ffaaaa;
-}
-
-.teams {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 9px;
-    font-size: 11px;
-    color: #ccc;
-    flex-wrap: wrap;
-}
-
-.team {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-}
-
-.team img {
-    width: 20px;
-    height: 20px;
-    object-fit: contain;
-}
-
-#playerModal {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 10;
-    background: #090a0c;
-    flex-direction: column;
-    overflow-y: auto;
-}
-
-.player-header {
-    min-height: 55px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 14px;
-    background: #17191d;
-    gap: 10px;
-}
-
-#playerTitle {
-    font-size: 14px;
-    font-weight: bold;
-    overflow-wrap: anywhere;
-}
-
-#closePlayer {
-    flex-shrink: 0;
-    border: 0;
-    background: #292b30;
-    color: white;
-    border-radius: 6px;
-    padding: 9px 12px;
-}
-
-.player-frame {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    flex-shrink: 0;
-    background: #000;
-}
-
-#player {
-    width: 100%;
-    height: 100%;
-    border: 0;
-    background: #000;
-}
-
-#playerStatus {
-    padding: 10px;
-    color: #999;
-    font-size: 12px;
-}
-
-.player-teams {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 18px;
-    padding: 14px;
-    background: #141518;
-}
-
-.player-team {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    font-size: 12px;
-    text-align: center;
-}
-
-.player-team img {
-    width: 32px;
-    height: 32px;
-    object-fit: contain;
-}
-
-#sources {
-    padding: 12px;
-}
-
-.section-title {
-    color: #aaa;
-    font-size: 12px;
-    font-weight: bold;
-    margin: 8px 0 10px;
-}
-
-.source-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.source-button {
-    padding: 10px 13px;
-    border: 1px solid #33363d;
-    border-radius: 6px;
-    background: #202226;
-    color: white;
-    font-size: 12px;
-}
-
-.source-button.active {
-    background: #762727;
-    border-color: #a33b3b;
-}
-
-#details {
-    padding: 12px;
-}
-
-#details summary {
-    color: #aaa;
-    font-size: 12px;
-    cursor: pointer;
-}
-
-#details pre {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    font-size: 10px;
-    color: #aaa;
-    background: #141518;
-    padding: 12px;
-    border-radius: 7px;
-}
-
-#empty {
-    text-align: center;
-    color: #888;
-    padding: 30px 10px;
-    font-size: 13px;
-}
-
-@media (max-width: 400px) {
-    .poster {
-        width: 95px;
-        min-width: 95px;
-        height: 68px;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Live Sport Hub</title>
+  <style>
+    :root {
+      --bg-main: #0b0d12;
+      --bg-card: #151922;
+      --bg-header: #11141c;
+      --accent: #f5c518;
+      --accent-hover: #ffd43b;
+      --live: #ef4444;
+      --text-primary: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --border: rgba(255, 255, 255, 0.08);
     }
 
-    .card-title {
-        font-size: 13px;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
-}
-</style>
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden; /* Забороняємо глобальний скрол сторінки */
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      touch-action: pan-y; /* Блокуємо pinch-zoom */
+    }
+
+    /* Контейнер на весь екран */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100%;
+    }
+
+    /* Фіксована шапка */
+    .topbar {
+      flex-shrink: 0;
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 10;
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: 0.4px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .cache-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .btn-refresh {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-refresh:hover {
+      background: rgba(245, 197, 24, 0.15);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Фільтр категорій */
+    .categories {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .categories::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-pill {
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .cat-pill.active {
+      background: var(--accent);
+      color: #0b0d12;
+      border-color: var(--accent);
+    }
+
+    /* Область, яка скролиться (тільки кнопки матчів) */
+    .cards-scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 16px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .matches-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    /* Кнопка-постер матчу */
+    .match-card {
+      position: relative;
+      height: 175px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .match-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(245, 197, 24, 0.6);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .match-card:active {
+      transform: scale(0.985);
+    }
+
+    .card-poster {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      filter: brightness(0.55);
+      transition: transform 0.35s ease;
+    }
+
+    .match-card:hover .card-poster {
+      transform: scale(1.04);
+    }
+
+    .card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(11, 13, 18, 0.78) 0%,
+        rgba(11, 13, 18, 0.35) 45%,
+        rgba(11, 13, 18, 0.94) 100%
+      );
+      z-index: 1;
+    }
+
+    .card-top, .card-bottom {
+      position: relative;
+      z-index: 2;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .league-badge {
+      background: rgba(15, 18, 26, 0.82);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-primary);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 72%;
+    }
+
+    .status-pill {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+
+    .status-live {
+      background: var(--live);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.55);
+    }
+
+    .status-upcoming {
+      background: rgba(245, 197, 24, 0.18);
+      border: 1px solid rgba(245, 197, 24, 0.45);
+      color: var(--accent);
+    }
+
+    .status-ended {
+      background: rgba(156, 163, 175, 0.2);
+      color: #d1d5db;
+    }
+
+    .card-bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .match-title {
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #fff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+    }
+
+    .match-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: #d1d5db;
+    }
+
+    .play-hint {
+      color: var(--accent);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Модальне вікно плеєра з логотипами команд */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 10, 0.88);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .player-modal {
+      width: 100%;
+      max-width: 960px;
+      background: var(--bg-header);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+    }
+
+    .modal-header {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      background: #141824;
+    }
+
+    .teams-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .team-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .team-logo {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 50%;
+      padding: 3px;
+    }
+
+    .vs-divider {
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 0.8rem;
+    }
+
+    .modal-subinfo {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .btn-close {
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-close:hover {
+      background: var(--live);
+    }
+
+    .iframe-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+    }
+
+    .iframe-wrapper iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .state-msg {
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 600px) {
+      .cards-scroll-area {
+        padding: 12px;
+      }
+      .matches-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .match-card {
+        height: 155px;
+      }
+      .team-box {
+        font-size: 0.85rem;
+      }
+      .team-logo {
+        width: 24px;
+        height: 24px;
+      }
+    }
+  </style>
 </head>
-
 <body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <span>SPORT STREAM</span>
+        </div>
+        <div class="cache-controls">
+          <span id="cacheStatus">Завантаження...</span>
+          <button class="btn-refresh" id="forceRefreshBtn" title="Оновити дані з API">↻ Оновити</button>
+        </div>
+      </div>
+      <nav class="categories" id="categoryTabs"></nav>
+    </header>
 
-<header>
-    <h2>ONDEMAND TEST</h2>
-    <button id="refresh" onclick="loadData(true)">Оновити</button>
-</header>
+    <main class="cards-scroll-area">
+      <div id="matchesContainer" class="matches-grid">
+        <div class="state-msg">Отримання розкладу та метаданих...</div>
+      </div>
+    </main>
+  </div>
 
-<div id="status">Завантаження API...</div>
-
-<input
-    id="search"
-    type="search"
-    placeholder="Пошук матчів і каналів..."
-    oninput="renderMatches()"
->
-
-<div id="filters"></div>
-
-<div id="matches"></div>
-
-<div id="playerModal">
-
-    <div class="player-header">
-        <div id="playerTitle">Плеєр</div>
-        <button id="closePlayer" onclick="closePlayer()">Закрити ✕</button>
+  <!-- Модальне вікно плеєра -->
+  <div class="modal-backdrop" id="playerModal">
+    <div class="player-modal">
+      <div class="modal-header">
+        <div>
+          <div class="teams-banner" id="modalTeams"></div>
+          <div class="modal-subinfo" id="modalSubinfo"></div>
+        </div>
+        <button class="btn-close" id="closeModalBtn" aria-label="Закрити">✕</button>
+      </div>
+      <div class="iframe-wrapper">
+        <iframe id="streamIframe" allowfullscreen allow="autoplay; fullscreen; encrypted-media"></iframe>
+      </div>
     </div>
-
-    <div class="player-frame">
-        <iframe
-            id="player"
-            title="OnDemand Player"
-            sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-popups"
-            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-            allowfullscreen>
-        </iframe>
-    </div>
-
-    <div id="playerStatus">Очікування плеєра...</div>
-
-    <div class="player-teams" id="playerTeams"></div>
-
-    <div id="sources"></div>
-
-    <div id="details">
-        <details>
-            <summary>Показати повний JSON трансляції</summary>
-            <pre id="rawJSON"></pre>
-        </details>
-    </div>
-
-</div>
-
-<script>
-const API = "https://ondemand.st/papi/api/streams";
-
-const PROXY =
-    "https://api.allorigins.win/raw?url=";
-
-const CACHE_KEY = "ondemand_test_cache";
-const CACHE_TIME = 60000;
-
-let allStreams = [];
-let currentCategory = "Усі";
-let currentItem = null;
-let loading = false;
-let currentSource = "";
-
-
-// =====================================
-// XHR: отримання JSON
-// =====================================
-
-function getJSON(url, timeout = 25000) {
-
-    return new Promise((resolve, reject) => {
-
-        const xhr = new XMLHttpRequest();
-
-        xhr.open("GET", url, true);
-        xhr.timeout = timeout;
-        xhr.responseType = "text";
-
-        xhr.onload = function() {
-
-            if (xhr.status < 200 || xhr.status >= 300) {
-                reject(new Error("HTTP " + xhr.status));
-                return;
-            }
-
-            try {
-
-                const data = JSON.parse(xhr.responseText);
-
-                if (!data || !Array.isArray(data.streams)) {
-                    reject(new Error("Неправильна структура API"));
-                    return;
-                }
-
-                resolve(data);
-
-            } catch (error) {
-
-                reject(new Error("JSON: " + error.message));
-
-            }
-        };
-
-        xhr.onerror = function() {
-            reject(new Error("Network error / CORS"));
-        };
-
-        xhr.ontimeout = function() {
-            reject(new Error("Timeout"));
-        };
-
-        xhr.onabort = function() {
-            reject(new Error("Запит скасовано"));
-        };
-
-        xhr.send();
-    });
-}
-
-
-// =====================================
-// КЕШ
-// =====================================
-
-function readCache() {
-
-    try {
-
-        const raw = localStorage.getItem(CACHE_KEY);
-
-        if (!raw) return null;
-
-        const cache = JSON.parse(raw);
-
-        if (Date.now() - cache.time > CACHE_TIME) {
-            return null;
-        }
-
-        return cache.data;
-
-    } catch (error) {
-        return null;
-    }
-}
-
-function writeCache(data) {
-
-    try {
-
-        localStorage.setItem(CACHE_KEY, JSON.stringify({
-            time: Date.now(),
-            data: data
-        }));
-
-    } catch (error) {
-        console.warn("Кеш недоступний:", error);
-    }
-}
-
-
-// =====================================
-// ЗАВАНТАЖЕННЯ API
-// =====================================
-
-async function loadData(force = false) {
-
-    if (loading) return;
-
-    loading = true;
-
-    const status = document.getElementById("status");
-    const refresh = document.getElementById("refresh");
-
-    refresh.disabled = true;
-    refresh.textContent = "Завантаження...";
-
-    let data = null;
-    let directError = "";
-    let proxyError = "";
-
-    // Спочатку перевіряємо кеш
-    if (!force) {
-
-        data = readCache();
-
-        if (data) {
-
-            currentSource = "Кеш";
-
-            console.log("OnDemand: використано кеш");
-
-            processData(data);
-
-            loading = false;
-            refresh.disabled = false;
-            refresh.textContent = "Оновити";
-
-            return;
-        }
-    }
-
-    status.textContent = "Запит до OnDemand API...";
-
-    // 1. Прямий API
-    try {
-
-        console.log("Спроба 1: прямий OnDemand API");
-
-        data = await getJSON(API);
-
-        currentSource = "Прямий API";
-
-        console.log("Прямий API успішний");
-
-    } catch (error) {
-
-        directError = error.message || String(error);
-
-        console.warn("Прямий API:", directError);
-
-        // 2. AllOrigins
-        try {
-
-            console.log("Спроба 2: AllOrigins");
-
-            const proxyURL =
-                PROXY + encodeURIComponent(API);
-
-            data = await getJSON(proxyURL);
-
-            currentSource = "AllOrigins";
-
-            console.log("AllOrigins успішний");
-
-        } catch (error2) {
-
-            proxyError = error2.message || String(error2);
-
-            console.error("AllOrigins:", proxyError);
-
-            // 3. Якщо є старий кеш — показуємо його
-            try {
-
-                const raw = localStorage.getItem(CACHE_KEY);
-
-                if (raw) {
-
-                    const oldCache = JSON.parse(raw);
-
-                    if (oldCache.data) {
-
-                        status.textContent =
-                            "API недоступний. Показано старий кеш.";
-
-                        currentSource = "Старий кеш";
-
-                        processData(oldCache.data);
-
-                        loading = false;
-                        refresh.disabled = false;
-                        refresh.textContent = "Оновити";
-
-                        return;
-                    }
-                }
-
-            } catch (e) {}
-
-            status.textContent =
-                "Помилка API. Прямий: " +
-                directError +
-                " | AllOrigins: " +
-                proxyError;
-
-            loading = false;
-            refresh.disabled = false;
-            refresh.textContent = "Оновити";
-
-            return;
-        }
-    }
-
-    writeCache(data);
-
-    processData(data);
-
-    loading = false;
-    refresh.disabled = false;
-    refresh.textContent = "Оновити";
-}
-
-
-// =====================================
-// ОБРОБКА ВСІХ КАТЕГОРІЙ
-// =====================================
-
-function processData(data) {
-
-    allStreams = [];
-
-    for (const group of data.streams) {
-
-        const category =
-            group.category ||
-            group.name ||
-            "Інше";
-
-        const streams =
-            Array.isArray(group.streams)
-                ? group.streams
-                : [];
-
-        for (const item of streams) {
-
-            if (!item) continue;
-
-            // Не відкидаємо 24/7
-            allStreams.push({
-                ...item,
-                _category: category
-            });
-        }
-    }
-
-    console.log("Усього трансляцій:", allStreams.length);
-    console.log("Джерело:", currentSource);
-
-    buildFilters();
-    renderMatches();
-
-    document.getElementById("status").textContent =
-        "Завантажено: " + allStreams.length +
-        " | Джерело: " + currentSource;
-}
-
-
-// =====================================
-// ФІЛЬТРИ КАТЕГОРІЙ
-// =====================================
-
-function buildFilters() {
-
-    const filters = document.getElementById("filters");
-
-    filters.innerHTML = "";
-
-    const categories = [
-        "Усі",
-        ...new Set(allStreams.map(item => item._category))
-    ];
-
-    for (const category of categories) {
-
-        const button = document.createElement("button");
-
-        button.className =
-            "filter" +
-            (currentCategory === category ? " active" : "");
-
-        button.textContent = category;
-
-        button.onclick = () => {
-
-            currentCategory = category;
-
-            buildFilters();
-            renderMatches();
-        };
-
-        filters.appendChild(button);
-    }
-}
-
-
-// =====================================
-// ЧАС КИЄВА
-// =====================================
-
-function formatTime(timestamp) {
-
-    if (!timestamp) return "";
-
-    const date = new Date(Number(timestamp) * 1000);
-
-    if (isNaN(date.getTime())) return "";
-
-    return date.toLocaleString("uk-UA", {
-        timeZone: "Europe/Kyiv",
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit"
-    });
-}
-
-
-// =====================================
-// БЕЗПЕЧНЕ СТВОРЕННЯ ЗОБРАЖЕНЬ
-// =====================================
-
-function makeImage(url, className, alt) {
-
-    const img = document.createElement("img");
-
-    img.className = className;
-    img.alt = alt || "";
-    img.loading = "lazy";
-    img.referrerPolicy = "no-referrer";
-
-    if (url && /^https?:\/\//i.test(url)) {
-        img.src = url;
-    }
-
-    img.onerror = function() {
-        this.style.visibility = "hidden";
+  </div>
+
+  <script>
+    // Налаштування API та часу кешування
+    const CONFIG = {
+      KINGDOME_URL: "https://kingdome.li/", // За потреби вкажи точний JSON ендпоінт kingdome.li
+      ONDEMAND_URL: "https://ondemand.st/papi/api/streams",
+      KINGDOME_TTL_MS: 6 * 60 * 60 * 1000,   // 6 годин
+      ONDEMAND_TTL_MS: 30 * 60 * 1000,       // 30 хвилин
+      CACHE_KEY_PRIMARY: "cache_kingdome_v1",
+      CACHE_KEY_META: "cache_ondemand_v1"
     };
 
-    return img;
-}
+    // Словник синонімів команд для точнішого співставлення
+    const TEAM_ALIASES = {
+      "athletic club": "athletic bilbao",
+      "deportivo alaves": "alaves",
+      "atletico madrid": "atletico",
+      "manchester united": "man united",
+      "manchester city": "man city",
+      "wolverhampton wanderers": "wolves"
+    };
 
+    let mergedCategories = [];
+    let activeCategory = "ALL";
 
-// =====================================
-// СПИСОК ТРАНСЛЯЦІЙ
-// =====================================
+    // Заборона жесту масштабування в Safari/iOS
+    document.addEventListener("gesturestart", (e) => e.preventDefault());
 
-function renderMatches() {
+    // Універсальний завантажувач з підтримкою CORS-проксі (AllOrigins / CorsProxy)
+    async function fetchWithCorsFallback(targetUrl) {
+      const strategies = [
+        () => fetch(targetUrl),
+        () => fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`),
+        () => fetch(`https://corsproxy.io/?${encodeURIComponent(targetUrl)}`)
+      ];
 
-    const container = document.getElementById("matches");
-
-    const search =
-        document.getElementById("search").value
-            .toLowerCase()
-            .trim();
-
-    container.innerHTML = "";
-
-    let filtered = allStreams.filter(item => {
-
-        const categoryMatch =
-            currentCategory === "Усі" ||
-            item._category === currentCategory;
-
-        const searchText = [
-            item.name,
-            item.league,
-            item.category_name,
-            item.teams?.home?.name,
-            item.teams?.away?.name
-        ].join(" ").toLowerCase();
-
-        return categoryMatch && searchText.includes(search);
-    });
-
-    if (filtered.length === 0) {
-
-        container.innerHTML =
-            '<div id="empty">Нічого не знайдено</div>';
-
-        return;
+      let lastError;
+      for (const attempt of strategies) {
+        try {
+          const res = await attempt();
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const text = await res.text();
+          return JSON.parse(text);
+        } catch (err) {
+          lastError = err;
+        }
+      }
+      throw lastError || new Error("Не вдалося отримати дані з API");
     }
 
-    let lastCategory = "";
-
-    for (const item of filtered) {
-
-        if (lastCategory !== item._category) {
-
-            lastCategory = item._category;
-
-            const heading = document.createElement("div");
-
-            heading.className = "category";
-            heading.textContent = lastCategory;
-
-            container.appendChild(heading);
-        }
-
-        const card = document.createElement("div");
-
-        card.className = "card";
-
-        const poster = makeImage(
-            item.poster,
-            "poster",
-            item.name
-        );
-
-        card.appendChild(poster);
-
-        const info = document.createElement("div");
-        info.className = "card-info";
-
-        const title = document.createElement("div");
-        title.className = "card-title";
-        title.textContent = item.name || "Без назви";
-
-        info.appendChild(title);
-
-        if (item.league) {
-
-            const league = document.createElement("div");
-
-            league.className = "card-league";
-            league.textContent = item.league;
-
-            info.appendChild(league);
-        }
-
-        const meta = document.createElement("div");
-        meta.className = "card-meta";
-
-        const statusTag = document.createElement("span");
-
-        statusTag.className =
-            "tag" +
-            (String(item.status).toLowerCase() === "live"
-                ? " live"
-                : "");
-
-        statusTag.textContent =
-            item.always_live
-                ? "24/7"
-                : (item.status || "UNKNOWN").toUpperCase();
-
-        meta.appendChild(statusTag);
-
-        if (item.viewers !== undefined) {
-
-            const viewers = document.createElement("span");
-
-            viewers.className = "tag";
-            viewers.textContent = "Глядачі: " + item.viewers;
-
-            meta.appendChild(viewers);
-        }
-
-        info.appendChild(meta);
-
-        const home = item.teams?.home;
-        const away = item.teams?.away;
-
-        if (home?.name || away?.name) {
-
-            const teams = document.createElement("div");
-            teams.className = "teams";
-
-            if (home?.name) {
-
-                const homeBox = document.createElement("span");
-                homeBox.className = "team";
-
-                if (home.badge) {
-                    homeBox.appendChild(
-                        makeImage(home.badge, "", home.name)
-                    );
-                }
-
-                const homeName = document.createElement("span");
-                homeName.textContent = home.name;
-
-                homeBox.appendChild(homeName);
-                teams.appendChild(homeBox);
+    // Робота з localStorage-кешем
+    async function getCachedOrFetch(cacheKey, url, ttlMs, forceRefresh = false) {
+      if (!forceRefresh) {
+        try {
+          const raw = localStorage.getItem(cacheKey);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Date.now() - parsed.timestamp < ttlMs) {
+              return { data: parsed.data, fromCache: true };
             }
+          }
+        } catch (_) {}
+      }
 
-            const vs = document.createElement("span");
-            vs.textContent = "—";
-            teams.appendChild(vs);
+      const freshData = await fetchWithCorsFallback(url);
+      try {
+        localStorage.setItem(cacheKey, JSON.stringify({
+          timestamp: Date.now(),
+          data: freshData
+        }));
+      } catch (_) {}
 
-            if (away?.name) {
+      return { data: freshData, fromCache: false };
+    }
 
-                const awayBox = document.createElement("span");
-                awayBox.className = "team";
+    // Нормалізація назв матчів/команд
+    function normalizeName(str = "") {
+      let clean = str
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\b(fc|cf|sc|ac|as|ud|cd|rcd)\b/g, " ")
+        .replace(/\s+vs?\s+|\s+-\s+/g, " vs ")
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
 
-                if (away.badge) {
-                    awayBox.appendChild(
-                        makeImage(away.badge, "", away.name)
-                    );
-                }
+      for (const [alias, canonical] of Object.entries(TEAM_ALIASES)) {
+        clean = clean.replace(new RegExp(`\\b${alias}\\b`, "g"), canonical);
+      }
+      return clean;
+    }
 
-                const awayName = document.createElement("span");
-                awayName.textContent = away.name;
+    // Індексація другого API (відкидаємо viewers та плеєри embed/sources)
+    function buildMetaIndex(ondemandJson) {
+      const map = new Map();
+      const groups = ondemandJson?.streams || [];
 
-                awayBox.appendChild(awayName);
-                teams.appendChild(awayBox);
+      for (const group of groups) {
+        for (const stream of group.streams || []) {
+          const key = normalizeName(stream.name);
+          if (!key || map.has(key)) continue;
+
+          map.set(key, {
+            league: stream.league || group.category || "",
+            poster: stream.poster || "",
+            status: (stream.status || "").toLowerCase(),
+            startsAt: stream.starts_at ? stream.starts_at * 1000 : null,
+            endsAt: stream.ends_at ? stream.ends_at * 1000 : null,
+            home: {
+              name: stream.teams?.home?.name || "",
+              badge: stream.teams?.home?.badge || ""
+            },
+            away: {
+              name: stream.teams?.away?.name || "",
+              badge: stream.teams?.away?.badge || ""
             }
-
-            info.appendChild(teams);
+          });
         }
+      }
+      return map;
+    }
 
-        const dateText = formatTime(item.starts_at);
+    // Пошук збігу за точною нормалізованою назвою або за входженням обох команд
+    function findMatchMeta(matchTitle, metaIndex) {
+      const norm = normalizeName(matchTitle);
+      if (metaIndex.has(norm)) return metaIndex.get(norm);
 
-        if (dateText) {
-
-            const date = document.createElement("div");
-
-            date.className = "card-league";
-            date.textContent = dateText;
-
-            info.appendChild(date);
+      const parts = norm.split(" vs ");
+      if (parts.length === 2) {
+        const [teamA, teamB] = parts;
+        for (const [key, meta] of metaIndex.entries()) {
+          if (key.includes(teamA) && key.includes(teamB)) {
+            return meta;
+          }
         }
+      }
+      return null;
+    }
 
-        card.appendChild(info);
+    // Визначення статусу та локального часу
+    function getMatchTiming(kickIso, meta) {
+      const now = Date.now();
+      const startMs = kickIso ? Date.parse(kickIso) : meta?.startsAt || null;
+      const endMs = meta?.endsAt || (startMs ? startMs + 2 * 60 * 60 * 1000 : null);
 
-        card.onclick = () => openPlayer(item);
+      let state = "upcoming";
+      let badgeText = "Скоро";
 
+      if (meta?.status === "live" || (startMs && now >= startMs && (!endMs || now <= endMs))) {
+        state = "live";
+        badgeText = "LIVE";
+      } else if (meta?.status === "ended" || (endMs && now > endMs)) {
+        state = "ended";
+        badgeText = "Завершено";
+      } else if (startMs) {
+        const d = new Date(startMs);
+        badgeText = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      }
+
+      const fullDate = startMs
+        ? new Date(startMs).toLocaleString([], {
+            day: "2-digit",
+            month: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit"
+          })
+        : "Час уточнюється";
+
+      return { state, badgeText, fullDate };
+    }
+
+    // Фолбек-постер, якщо у другого API немає картинки
+    function getFallbackPoster(category) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="340">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#1b2234"/>
+            <stop offset="100%" stop-color="#0d1017"/>
+          </linearGradient>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#g)"/>
+        <text x="50%" y="52%" fill="#ffffff" fill-opacity="0.08" font-family="sans-serif" font-weight="900" font-size="44" text-anchor="middle">${category}</text>
+      </svg>`;
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+    }
+
+    function renderCategories() {
+      const container = document.getElementById("categoryTabs");
+      const cats = ["ALL", ...mergedCategories.map((c) => c.category)];
+
+      container.innerHTML = cats
+        .map(
+          (cat) => `
+          <button class="cat-pill ${cat === activeCategory ? "active" : ""}" data-cat="${cat}">
+            ${cat === "ALL" ? "Усі трансляції" : cat.replace(/-/g, " ")}
+          </button>`
+        )
+        .join("");
+
+      container.querySelectorAll(".cat-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.cat;
+          renderCategories();
+          renderMatches();
+        });
+      });
+    }
+
+    function renderMatches() {
+      const container = document.getElementById("matchesContainer");
+      const filteredGroups =
+        activeCategory === "ALL"
+          ? mergedCategories
+          : mergedCategories.filter((g) => g.category === activeCategory);
+
+      const items = filteredGroups.flatMap((g) =>
+        (g.matches || []).map((m) => ({ ...m, category: g.category }))
+      );
+
+      if (!items.length) {
+        container.innerHTML = `<div class="state-msg">Наразі немає доступних трансляцій у цій категорії.</div>`;
+        return;
+      }
+
+      container.innerHTML = "";
+      for (const item of items) {
+        const timing = getMatchTiming(item.kick, item.meta);
+        const leagueLabel = item.meta?.league || item.category.replace(/-/g, " ");
+        const posterUrl = item.meta?.poster || getFallbackPoster(item.category);
+
+        const card = document.createElement("button");
+        card.className = "match-card";
+        card.type = "button";
+        card.innerHTML = `
+          <img class="card-poster" src="${posterUrl}" alt="${item.match}" loading="lazy" onerror="this.src='${getFallbackPoster(item.category)}'" />
+          <div class="card-overlay"></div>
+          <div class="card-top">
+            <span class="league-badge">${leagueLabel}</span>
+            <span class="status-pill status-${timing.state}">${timing.badgeText}</span>
+          </div>
+          <div class="card-bottom">
+            <div class="match-title">${item.match}</div>
+            <div class="match-meta-row">
+              <span>${timing.fullDate}</span>
+              <span class="play-hint">▶ Дивитись</span>
+            </div>
+          </div>
+        `;
+
+        card.addEventListener("click", () => openPlayerModal(item, timing, leagueLabel));
         container.appendChild(card);
+      }
     }
 
-    document.getElementById("status").textContent =
-        "Показано: " + filtered.length +
-        " / " + allStreams.length +
-        " | Джерело: " + currentSource;
-}
+    function openPlayerModal(item, timing, leagueLabel) {
+      const modal = document.getElementById("playerModal");
+      const teamsEl = document.getElementById("modalTeams");
+      const subinfoEl = document.getElementById("modalSubinfo");
+      const iframe = document.getElementById("streamIframe");
 
+      const homeBadge = item.meta?.home?.badge;
+      const awayBadge = item.meta?.away?.badge;
 
-// =====================================
-// ВІДКРИТТЯ ПЛЕЄРА
-// =====================================
+      if (homeBadge || awayBadge) {
+        const parts = item.match.split(/\s+vs?\s+/i);
+        const homeName = item.meta?.home?.name || parts[0] || "";
+        const awayName = item.meta?.away?.name || parts[1] || "";
 
-function openPlayer(item) {
+        teamsEl.innerHTML = `
+          <div class="team-box">
+            ${homeBadge ? `<img class="team-logo" src="${homeBadge}" alt="${homeName}">` : ""}
+            <span>${homeName}</span>
+          </div>
+          <span class="vs-divider">VS</span>
+          <div class="team-box">
+            ${awayBadge ? `<img class="team-logo" src="${awayBadge}" alt="${awayName}">` : ""}
+            <span>${awayName}</span>
+          </div>
+        `;
+      } else {
+        teamsEl.innerHTML = `<div class="team-box"><span>${item.match}</span></div>`;
+      }
 
-    currentItem = item;
-
-    document.getElementById("playerTitle").textContent =
-        item.name || "OnDemand Player";
-
-    document.getElementById("playerModal").style.display = "flex";
-
-    document.getElementById("rawJSON").textContent =
-        JSON.stringify(item, null, 2);
-
-    // Команди
-    const teams = document.getElementById("playerTeams");
-
-    teams.innerHTML = "";
-
-    const home = item.teams?.home;
-    const away = item.teams?.away;
-
-    if (home?.name || away?.name) {
-
-        if (home?.name) {
-
-            const box = document.createElement("div");
-            box.className = "player-team";
-
-            if (home.badge) {
-                box.appendChild(
-                    makeImage(home.badge, "", home.name)
-                );
-            }
-
-            const name = document.createElement("span");
-            name.textContent = home.name;
-
-            box.appendChild(name);
-            teams.appendChild(box);
-        }
-
-        const vs = document.createElement("span");
-        vs.textContent = "VS";
-        vs.style.color = "#888";
-
-        teams.appendChild(vs);
-
-        if (away?.name) {
-
-            const box = document.createElement("div");
-            box.className = "player-team";
-
-            if (away.badge) {
-                box.appendChild(
-                    makeImage(away.badge, "", away.name)
-                );
-            }
-
-            const name = document.createElement("span");
-            name.textContent = away.name;
-
-            box.appendChild(name);
-            teams.appendChild(box);
-        }
-
-    } else {
-
-        teams.innerHTML = '<span style="color:#777">Без даних про команди</span>';
+      subinfoEl.textContent = `${leagueLabel} • ${timing.fullDate} • ${timing.badgeText}`;
+      iframe.src = item.url;
+      modal.classList.add("open");
     }
 
-    // Джерела
-    buildSources(item);
-
-    // Основний embed
-    let mainEmbed = item.embed;
-
-    if (!mainEmbed && item.sources?.length) {
-        mainEmbed = item.sources[0].embed;
+    function closePlayerModal() {
+      const modal = document.getElementById("playerModal");
+      const iframe = document.getElementById("streamIframe");
+      iframe.src = ""; // Зупиняємо потік при закритті
+      modal.classList.remove("open");
     }
 
-    if (mainEmbed) {
+    async function initApp(forceRefresh = false) {
+      const statusEl = document.getElementById("cacheStatus");
+      const container = document.getElementById("matchesContainer");
+      statusEl.textContent = "Синхронізація...";
 
-        setPlayer(mainEmbed, "Основний плеєр");
+      try {
+        const [primaryRes, metaRes] = await Promise.all([
+          getCachedOrFetch(CONFIG.CACHE_KEY_PRIMARY, CONFIG.KINGDOME_URL, CONFIG.KINGDOME_TTL_MS, forceRefresh),
+          getCachedOrFetch(CONFIG.CACHE_KEY_META, CONFIG.ONDEMAND_URL, CONFIG.ONDEMAND_TTL_MS, forceRefresh)
+        ]);
 
-    } else {
+        const primaryGroups = Array.isArray(primaryRes.data) ? primaryRes.data : [];
+        const metaIndex = buildMetaIndex(metaRes.data);
 
-        document.getElementById("playerStatus").textContent =
-            "У API немає основного embed.";
+        mergedCategories = primaryGroups.map((group) => ({
+          category: group.category,
+          matches: (group.matches || []).map((m) => ({
+            match: m.match,
+            kick: m.kick || null,
+            url: m.url,
+            meta: findMatchMeta(m.match, metaIndex)
+          }))
+        }));
 
-        document.getElementById("player").src = "about:blank";
-    }
-}
-
-
-// =====================================
-// ВИБІР ДЖЕРЕЛ
-// =====================================
-
-function buildSources(item) {
-
-    const container = document.getElementById("sources");
-
-    container.innerHTML = "";
-
-    const heading = document.createElement("div");
-
-    heading.className = "section-title";
-    heading.textContent =
-        "ДОСТУПНІ ДЖЕРЕЛА: " +
-        (item.sources?.length || 0);
-
-    container.appendChild(heading);
-
-    const buttons = document.createElement("div");
-
-    buttons.className = "source-buttons";
-
-    container.appendChild(buttons);
-
-    // Основний embed
-    if (item.embed) {
-
-        const button = document.createElement("button");
-
-        button.className = "source-button active";
-        button.textContent = "Основний embed";
-
-        button.onclick = () => {
-
-            setActiveSource(button);
-            setPlayer(item.embed, "Основний embed");
-        };
-
-        buttons.appendChild(button);
+        statusEl.textContent = `Кеш: 6г / 30хв`;
+        renderCategories();
+        renderMatches();
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = "Помилка API";
+        container.innerHTML = `
+          <div class="state-msg">
+            Не вдалося завантажити дані з API (${err.message}).<br/>
+            Перевірте точний JSON-шлях <b>kingdome.li</b> у <code>CONFIG.KINGDOME_URL</code> або доступність CORS-проксі.
+          </div>
+        `;
+      }
     }
 
-    const sources = Array.isArray(item.sources)
-        ? item.sources
-        : [];
-
-    sources.forEach((source, index) => {
-
-        if (!source.embed) return;
-
-        const button = document.createElement("button");
-
-        button.className = "source-button";
-
-        let label = source.name || "Server " + (index + 1);
-
-        if (source.sd) label += " SD";
-        if (source.hd) label += " HD";
-
-        button.textContent = label;
-
-        button.onclick = () => {
-
-            setActiveSource(button);
-
-            setPlayer(
-                source.embed,
-                label
-            );
-        };
-
-        buttons.appendChild(button);
+    document.getElementById("closeModalBtn").addEventListener("click", closePlayerModal);
+    document.getElementById("playerModal").addEventListener("click", (e) => {
+      if (e.target.id === "playerModal") closePlayerModal();
     });
+    document.getElementById("forceRefreshBtn").addEventListener("click", () => initApp(true));
 
-    if (buttons.children.length === 0) {
-
-        const message = document.createElement("div");
-
-        message.style.color = "#888";
-        message.style.fontSize = "12px";
-        message.textContent = "Доступних embed-посилань немає.";
-
-        container.appendChild(message);
-    }
-}
-
-
-function setActiveSource(button) {
-
-    document.querySelectorAll(".source-button")
-        .forEach(el => el.classList.remove("active"));
-
-    button.classList.add("active");
-}
-
-
-// =====================================
-// ЗАПУСК ПЛЕЄРА
-// =====================================
-
-function setPlayer(url, label) {
-
-    if (!url || !/^https?:\/\//i.test(url)) {
-
-        document.getElementById("playerStatus").textContent =
-            "Некоректне посилання плеєра.";
-
-        return;
-    }
-
-    const player = document.getElementById("player");
-
-    player.src = "about:blank";
-
-    document.getElementById("playerStatus").textContent =
-        "Завантаження: " + label;
-
-    setTimeout(() => {
-
-        player.src = url;
-
-    }, 100);
-}
-
-
-// =====================================
-// ЗАКРИТТЯ ПЛЕЄРА
-// =====================================
-
-function closePlayer() {
-
-    document.getElementById("player").src = "about:blank";
-
-    document.getElementById("playerModal").style.display = "none";
-
-    currentItem = null;
-}
-
-
-// =====================================
-// СТАРТ
-// =====================================
-
-loadData();
-
-</script>
-
+    initApp(false);
+  </script>
 </body>
 </html>
