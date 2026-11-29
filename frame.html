@@ -1,1 +1,1751 @@
-<iframe style="position: absolute; left: 0px; top: 0px; width: 100%; height: 100%;" src="https://taifood-blog.asia/embed/ucl/2026-11-24/ars-dor" frameborder="0" scrolling="no" sandbox="allow-forms allow-pointer-lock allow-same-origin allow-scripts allow-top-navigation" allowfullscreen="allowfullscreen"></iframe>
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#090b10">
+<title>KASTA SPORTS — Match Center</title>
+
+<style>
+:root {
+    --bg: #090b10;
+    --panel: #11151d;
+    --card: #171c26;
+    --border: rgba(255,255,255,.075);
+    --muted: #858d9c;
+    --text: #f3f5f9;
+    --red: #ed343e;
+    --red-dark: #a91e2b;
+    --green: #35d49a;
+}
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+
+body {
+    background:
+        radial-gradient(ellipse at 50% -25%, rgba(173,35,48,.17), transparent 55%),
+        var(--bg);
+    color: var(--text);
+    font-family: Inter, Arial, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+button, input {
+    font: inherit;
+}
+
+button {
+    color: inherit;
+}
+
+#app {
+    height: 100%;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* HEADER */
+
+.header {
+    flex-shrink: 0;
+    padding: 17px 24px 13px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(9,11,16,.94);
+    z-index: 5;
+}
+
+.header-inner {
+    max-width: 1450px;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-icon {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(145deg, #fa4049, #941522);
+    border-radius: 12px;
+    font-size: 19px;
+    font-weight: 900;
+    box-shadow: 0 5px 25px rgba(237,52,62,.25);
+}
+
+.brand-name {
+    font-size: 19px;
+    font-weight: 900;
+    letter-spacing: 1.4px;
+}
+
+.brand-sub {
+    margin-top: 3px;
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 2.3px;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.clock {
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.live-indicator {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #ff6068;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 12px var(--red);
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    50% { opacity: .35; }
+}
+
+/* MAIN */
+
+.main {
+    width: 100%;
+    max-width: 1450px;
+    margin: auto;
+    padding: 17px 24px 0;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.top-section {
+    flex-shrink: 0;
+}
+
+.heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.heading h1 {
+    font-size: clamp(19px, 3vw, 26px);
+    margin: 0;
+    font-weight: 900;
+    letter-spacing: -.6px;
+}
+
+.heading p {
+    margin: 5px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.match-count {
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.match-count b {
+    color: white;
+    font-size: 15px;
+}
+
+/* SEARCH */
+
+.search-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 13px;
+}
+
+.search-box {
+    position: relative;
+    flex: 1;
+}
+
+.search-box input {
+    width: 100%;
+    height: 43px;
+    padding: 0 14px 0 42px;
+    background: #121722;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: white;
+    outline: none;
+    font-size: 13px;
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+.search-box input:focus {
+    border-color: rgba(237,52,62,.65);
+}
+
+.search-box input::placeholder {
+    color: #717b8c;
+}
+
+.search-icon {
+    position: absolute;
+    left: 15px;
+    top: 12px;
+    color: #8992a1;
+    font-size: 16px;
+}
+
+.date-label {
+    height: 43px;
+    display: flex;
+    align-items: center;
+    padding: 0 13px;
+    background: #121722;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-size: 11px;
+    color: #cbd0da;
+    white-space: nowrap;
+}
+
+/* FILTERS */
+
+.filters {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 13px;
+}
+
+.filters::-webkit-scrollbar {
+    display: none;
+}
+
+.filter {
+    flex-shrink: 0;
+    padding: 9px 14px;
+    border: 1px solid var(--border);
+    background: #141923;
+    color: #9da6b5;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.filter.active {
+    background: var(--red);
+    color: white;
+    border-color: var(--red);
+    box-shadow: 0 4px 16px rgba(237,52,62,.2);
+}
+
+/* MATCH LIST */
+
+.list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 2px;
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+}
+
+.list-title {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+}
+
+.list-subtitle {
+    font-size: 10px;
+    color: var(--muted);
+}
+
+.matches-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #353b49 transparent;
+    padding: 5px 2px 22px;
+}
+
+.matches-scroll::-webkit-scrollbar {
+    width: 5px;
+}
+
+.matches-scroll::-webkit-scrollbar-thumb {
+    background: #353b49;
+    border-radius: 10px;
+}
+
+.matches-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    gap: 15px;
+}
+
+/* MATCH POSTER */
+
+.match-card {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 11px;
+    background: #171c26;
+    padding: 0;
+    cursor: pointer;
+    text-align: left;
+    transition: transform .2s, border-color .2s;
+}
+
+.match-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(237,52,62,.65);
+}
+
+.poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #202631;
+    transition: transform .45s;
+}
+
+.match-card:hover .poster {
+    transform: scale(1.05);
+}
+
+.poster-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+        radial-gradient(circle at 50% 35%, rgba(237,52,62,.24), transparent 55%),
+        linear-gradient(145deg,#202735,#10141d);
+    color: rgba(255,255,255,.15);
+    font-size: 40px;
+    font-weight: 900;
+}
+
+.poster-shade {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(to bottom, rgba(0,0,0,.45), transparent 32%),
+        linear-gradient(to top, rgba(0,0,0,.96), rgba(0,0,0,.08) 75%);
+}
+
+.card-top {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+}
+
+.card-league {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+    background: rgba(0,0,0,.55);
+    backdrop-filter: blur(8px);
+    padding: 6px 8px;
+    border-radius: 5px;
+    max-width: 75%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.status {
+    padding: 5px 7px;
+    border-radius: 5px;
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: .6px;
+    white-space: nowrap;
+    background: rgba(0,0,0,.65);
+}
+
+.status.live {
+    background: var(--red);
+}
+
+.status.upcoming {
+    color: #b8e7ff;
+    background: rgba(16,95,145,.8);
+}
+
+.card-bottom {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+}
+
+.card-time {
+    color: #ff6971;
+    font-size: 10px;
+    font-weight: 900;
+    margin-bottom: 6px;
+    letter-spacing: .5px;
+}
+
+.card-match {
+    font-size: clamp(12px, 1.15vw, 15px);
+    line-height: 1.3;
+    font-weight: 900;
+    text-shadow: 0 2px 8px black;
+    overflow-wrap: anywhere;
+}
+
+.card-teams {
+    margin-top: 6px;
+    font-size: 9px;
+    color: #b5bbc6;
+}
+
+.card-play {
+    position: absolute;
+    right: 12px;
+    bottom: 48px;
+    width: 33px;
+    height: 33px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--red);
+    box-shadow: 0 4px 20px rgba(237,52,62,.4);
+    font-size: 13px;
+    opacity: 0;
+    transition: .2s;
+}
+
+.match-card:hover .card-play {
+    opacity: 1;
+}
+
+/* STATES */
+
+.state {
+    min-height: 190px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+    text-align: center;
+    font-size: 13px;
+}
+
+.state-icon {
+    font-size: 30px;
+    opacity: .6;
+}
+
+.loader {
+    width: 28px;
+    height: 28px;
+    border: 3px solid #292e39;
+    border-top-color: var(--red);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* FOOTER */
+
+.footer {
+    flex-shrink: 0;
+    min-height: 36px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 24px;
+    border-top: 1px solid var(--border);
+    color: #626b7b;
+    font-size: 9px;
+    letter-spacing: .5px;
+    background: #090b10;
+}
+
+/* MODAL */
+
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0,0,0,.88);
+    backdrop-filter: blur(12px);
+}
+
+.modal.open {
+    display: flex;
+}
+
+.modal-box {
+    width: min(1050px, 100%);
+    max-height: 94%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 14px;
+    background: #10141c;
+    box-shadow: 0 25px 100px rgba(0,0,0,.65);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 13px 17px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+}
+
+.modal-brand {
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+}
+
+.close {
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #202631;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.player-wrap {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.player-wrap iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+    background: #000;
+}
+
+.player-loading {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 13px;
+    background: #050609;
+    color: #aeb6c4;
+    font-size: 12px;
+    pointer-events: none;
+    transition: opacity .3s;
+}
+
+.player-loading.hidden {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.modal-info {
+    padding: 17px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.modal-league {
+    color: #ff6a73;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    margin-bottom: 13px;
+}
+
+.teams {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 17px;
+}
+
+.team {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.team.away {
+    justify-content: flex-end;
+    text-align: right;
+}
+
+.team-logo {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    object-fit: contain;
+    padding: 5px;
+    border-radius: 9px;
+    background: rgba(255,255,255,.05);
+}
+
+.team-name {
+    font-size: 13px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.vs {
+    color: #626b7b;
+    font-size: 11px;
+    font-weight: 900;
+}
+
+.modal-match-title {
+    text-align: center;
+    font-size: 14px;
+    font-weight: 900;
+    margin-bottom: 8px;
+}
+
+.modal-time {
+    text-align: center;
+    color: #a4adbc;
+    font-size: 11px;
+}
+
+.modal-details {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 13px;
+}
+
+.detail-tag {
+    background: #1b222e;
+    color: #b7c0cf;
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 10px;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 15px;
+    padding-top: 13px;
+    border-top: 1px solid var(--border);
+    gap: 10px;
+}
+
+.player-label {
+    color: #929baa;
+    font-size: 10px;
+}
+
+.open-player {
+    background: #252c39;
+    color: white;
+    text-decoration: none;
+    border-radius: 7px;
+    padding: 9px 12px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 1100px) {
+    .matches-grid {
+        grid-template-columns: repeat(3, minmax(0,1fr));
+    }
+}
+
+@media(max-width: 700px) {
+    .header {
+        padding: 12px 14px;
+    }
+
+    .main {
+        padding: 13px 13px 0;
+    }
+
+    .brand-icon {
+        width: 37px;
+        height: 37px;
+        border-radius: 10px;
+    }
+
+    .brand-name {
+        font-size: 16px;
+    }
+
+    .brand-sub {
+        font-size: 8px;
+    }
+
+    .header-right {
+        gap: 10px;
+    }
+
+    .clock {
+        font-size: 12px;
+    }
+
+    .matches-grid {
+        grid-template-columns: repeat(2, minmax(0,1fr));
+        gap: 10px;
+    }
+
+    .match-card {
+        aspect-ratio: 4 / 3;
+    }
+
+    .card-bottom {
+        left: 9px;
+        right: 9px;
+        bottom: 9px;
+    }
+
+    .card-top {
+        left: 8px;
+        right: 8px;
+        top: 8px;
+    }
+
+    .card-league {
+        font-size: 8px;
+        padding: 5px 6px;
+    }
+
+    .card-match {
+        font-size: 12px;
+    }
+
+    .card-time {
+        font-size: 9px;
+    }
+
+    .footer {
+        padding: 7px 13px;
+    }
+
+    .modal {
+        padding: 7px;
+    }
+
+    .modal-box {
+        max-height: 96%;
+        border-radius: 10px;
+    }
+
+    .modal-info {
+        padding: 12px;
+    }
+}
+
+@media(max-width: 370px) {
+    .live-indicator {
+        display: none;
+    }
+
+    .matches-grid {
+        gap: 7px;
+    }
+
+    .card-match {
+        font-size: 11px;
+    }
+
+    .team-logo {
+        width: 38px;
+        height: 38px;
+    }
+
+    .team-name {
+        font-size: 11px;
+    }
+}
+
+@media(min-width: 1500px) {
+    .matches-grid {
+        grid-template-columns: repeat(5, minmax(0,1fr));
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="app">
+
+<header class="header">
+    <div class="header-inner">
+        <div class="brand">
+            <div class="brand-icon">K</div>
+            <div>
+                <div class="brand-name">KASTA SPORTS</div>
+                <div class="brand-sub">MATCH CENTER</div>
+            </div>
+        </div>
+
+        <div class="header-right">
+            <div class="live-indicator">
+                <span class="live-dot"></span>
+                LIVE SPORTS
+            </div>
+            <div class="clock" id="kyivClock">--:--:--</div>
+        </div>
+    </div>
+</header>
+
+<main class="main">
+
+    <section class="top-section">
+
+        <div class="heading">
+            <div>
+                <h1>Матчі та трансляції</h1>
+                <p>Усі спортивні події в одному місці</p>
+            </div>
+            <div class="match-count">
+                МАТЧІ <b id="totalCount">—</b>
+            </div>
+        </div>
+
+        <div class="search-row">
+            <div class="search-box">
+                <span class="search-icon">⌕</span>
+                <input
+                    id="searchInput"
+                    type="search"
+                    placeholder="Пошук команд або матчів..."
+                    autocomplete="off"
+                >
+            </div>
+
+            <div class="date-label" id="todayLabel">
+                📅 Сьогодні
+            </div>
+        </div>
+
+        <div class="filters" id="filters">
+            <button class="filter active" data-category="all">УСІ</button>
+        </div>
+
+    </section>
+
+    <div class="list-header">
+        <div class="list-title">РОЗКЛАД ТРАНСЛЯЦІЙ</div>
+        <div class="list-subtitle" id="listSubtitle">Завантаження...</div>
+    </div>
+
+    <section class="matches-scroll" id="matchesScroll">
+        <div class="state">
+            <div class="loader"></div>
+            Завантажуємо спортивні події...
+        </div>
+    </section>
+
+</main>
+
+<footer class="footer">
+    <span>KASTA SPORTS © 2026</span>
+    <span id="connectionStatus">ПІДКЛЮЧЕННЯ...</span>
+</footer>
+
+</div>
+
+<!-- PLAYER MODAL -->
+
+<div class="modal" id="playerModal">
+    <div class="modal-box">
+
+        <div class="modal-header">
+            <div class="modal-brand">KASTA SPORTS / PLAYER</div>
+            <button class="close" id="closeModal">×</button>
+        </div>
+
+        <div class="player-wrap">
+            <div class="player-loading" id="playerLoading">
+                <div class="loader"></div>
+                ЗАВАНТАЖЕННЯ ТРАНСЛЯЦІЇ
+            </div>
+
+            <iframe
+                id="streamIframe"
+                src="about:blank"
+                sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-popups"
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                allowfullscreen
+                referrerpolicy="no-referrer"
+            ></iframe>
+        </div>
+
+        <div class="modal-info">
+
+            <div class="modal-league" id="modalLeague">SPORT</div>
+
+            <div class="teams">
+
+                <div class="team">
+                    <img class="team-logo" id="homeLogo" src="" alt="">
+                    <div class="team-name" id="homeName">—</div>
+                </div>
+
+                <div class="vs">VS</div>
+
+                <div class="team away">
+                    <div class="team-name" id="awayName">—</div>
+                    <img class="team-logo" id="awayLogo" src="" alt="">
+                </div>
+
+            </div>
+
+            <div class="modal-match-title" id="modalMatchTitle"></div>
+            <div class="modal-time" id="modalTime"></div>
+
+            <div class="modal-details" id="modalDetails"></div>
+
+            <div class="modal-actions">
+                <span class="player-label">Джерело відео: KINGDOME</span>
+                <a class="open-player" id="openExternal" href="#" target="_blank" rel="noopener noreferrer">
+                    ВІДКРИТИ ОКРЕМО ↗
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<script>
+"use strict";
+
+/* ==========================================
+   API
+========================================== */
+
+const KINGDOME_API = "https://war.orestlutij9.workers.dev/";
+const ONDEMAND_API = "https://ondemand.st/papi/api/streams";
+const ONDEMAND_PROXY = "https://api.allorigins.win/raw?url=";
+
+const ONDEMAND_REFRESH_MS = 120000;
+
+/* ==========================================
+   STATE
+========================================== */
+
+let kingdomeMatches = [];
+let onDemandMatches = [];
+let allMatches = [];
+
+let activeCategory = "all";
+let currentMatch = null;
+let onDemandSource = "не завантажено";
+
+const matchesScroll = document.getElementById("matchesScroll");
+const filtersBox = document.getElementById("filters");
+const searchInput = document.getElementById("searchInput");
+
+/* ==========================================
+   KYIV CLOCK
+========================================== */
+
+function updateClock() {
+    const now = new Date();
+
+    document.getElementById("kyivClock").textContent =
+        now.toLocaleTimeString("uk-UA", {
+            timeZone: "Europe/Kyiv",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit"
+        });
+
+    document.getElementById("todayLabel").textContent =
+        "📅 " + now.toLocaleDateString("uk-UA", {
+            timeZone: "Europe/Kyiv",
+            day: "2-digit",
+            month: "long"
+        });
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+
+/* ==========================================
+   HELPERS
+========================================== */
+
+function normalize(value) {
+    return String(value || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/&/g, " and ")
+        .replace(/[^a-z0-9а-яіїєґ]+/gi, " ")
+        .replace(/\b(vs|versus|fc|cf|sc|afc|club|the|team)\b/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+function tokens(value) {
+    return normalize(value)
+        .split(" ")
+        .filter(word => word.length > 1);
+}
+
+function tokenScore(a, b) {
+    const aa = [...new Set(tokens(a))];
+    const bb = [...new Set(tokens(b))];
+
+    if (!aa.length || !bb.length) return 0;
+
+    const common = aa.filter(word => bb.includes(word)).length;
+
+    return common / Math.max(aa.length, bb.length);
+}
+
+function similarity(a, b) {
+    const x = normalize(a);
+    const y = normalize(b);
+
+    if (!x || !y) return 0;
+    if (x === y) return 1;
+
+    if (x.includes(y) || y.includes(x)) {
+        return 0.88;
+    }
+
+    return tokenScore(x, y);
+}
+
+function getMatchTeams(name) {
+    const parts = String(name || "").split(/\s+vs\.?\s+|\s+v\.?\s+/i);
+
+    if (parts.length >= 2) {
+        return {
+            home: parts[0].trim(),
+            away: parts.slice(1).join(" vs ").trim()
+        };
+    }
+
+    return {
+        home: name || "",
+        away: ""
+    };
+}
+
+function formatTime(value) {
+    if (!value) return "Час не вказано";
+
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) return "Час невідомий";
+
+    return date.toLocaleString("uk-UA", {
+        timeZone: "Europe/Kyiv",
+        day: "2-digit",
+        month: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+}
+
+function escapeHTML(value) {
+    return String(value || "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+function safeImage(url) {
+    try {
+        const parsed = new URL(url);
+
+        if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+            return parsed.href;
+        }
+    } catch (error) {}
+
+    return "";
+}
+
+function safePlayerURL(url) {
+    try {
+        const parsed = new URL(url);
+
+        if (
+            parsed.protocol === "https:" &&
+            parsed.hostname === "kingdome.li"
+        ) {
+            return parsed.href;
+        }
+    } catch (error) {}
+
+    return "";
+}
+
+function getStatus(match) {
+    const now = Date.now();
+
+    if (match.od && match.od.status === "live") {
+        return {
+            text: "LIVE",
+            className: "live"
+        };
+    }
+
+    const start = match.kick ? new Date(match.kick).getTime() : 0;
+
+    if (start && start > now) {
+        return {
+            text: "UPCOMING",
+            className: "upcoming"
+        };
+    }
+
+    if (start && now - start < 5 * 60 * 60 * 1000) {
+        return {
+            text: "У ПРОГРАМІ",
+            className: ""
+        };
+    }
+
+    return {
+        text: "МАТЧ",
+        className: ""
+    };
+}
+
+/* ==========================================
+   ONDEMAND MATCH MATCHING
+========================================== */
+
+function flattenOnDemand(data) {
+    const result = [];
+
+    if (!data || !Array.isArray(data.streams)) {
+        return result;
+    }
+
+    data.streams.forEach(category => {
+        (category.streams || []).forEach(event => {
+            if (event.always_live) return;
+
+            result.push(event);
+        });
+    });
+
+    return result;
+}
+
+function calculateMatchScore(kingMatch, event) {
+    const kingName = kingMatch.match || "";
+
+    const eventName = event.name || "";
+
+    let best = similarity(kingName, eventName);
+
+    const kingTeams = getMatchTeams(kingName);
+
+    const home = event.teams?.home?.name || "";
+    const away = event.teams?.away?.name || "";
+
+    if (home && away) {
+        const direct =
+            (similarity(kingTeams.home, home) +
+             similarity(kingTeams.away, away)) / 2;
+
+        const reverse =
+            (similarity(kingTeams.home, away) +
+             similarity(kingTeams.away, home)) / 2;
+
+        best = Math.max(best, direct, reverse);
+    }
+
+    // Невелика перевірка часу початку
+    if (event.starts_at && kingMatch.kick) {
+        const kingTime = new Date(kingMatch.kick).getTime();
+        const odTime = Number(event.starts_at) * 1000;
+
+        const difference = Math.abs(kingTime - odTime);
+
+        if (difference < 3 * 60 * 60 * 1000) {
+            best += 0.06;
+        } else if (difference > 24 * 60 * 60 * 1000) {
+            best -= 0.1;
+        }
+    }
+
+    return Math.min(best, 1);
+}
+
+function findOnDemandMatch(kingMatch) {
+    let bestEvent = null;
+    let bestScore = 0;
+
+    for (const event of onDemandMatches) {
+        const score = calculateMatchScore(kingMatch, event);
+
+        if (score > bestScore) {
+            bestScore = score;
+            bestEvent = event;
+        }
+    }
+
+    // Не прив'язуємо сумнівні збіги
+    return bestScore >= 0.42 ? bestEvent : null;
+}
+
+/* ==========================================
+   LOAD KINGDOME
+========================================== */
+
+async function loadKingdome() {
+    const response = await fetch(KINGDOME_API, {
+        method: "GET",
+        cache: "no-store"
+    });
+
+    if (!response.ok) {
+        throw new Error("Kingdome HTTP " + response.status);
+    }
+
+    const data = await response.json();
+
+    if (!Array.isArray(data)) {
+        throw new Error("Неправильна структура Kingdome");
+    }
+
+    const result = [];
+
+    data.forEach(category => {
+        (category.matches || []).forEach(match => {
+            const player = safePlayerURL(match.url);
+
+            if (!player) return;
+
+            result.push({
+                category: category.category || "SPORT",
+                match: match.match || "Матч",
+                kick: match.kick || "",
+                url: player,
+                od: null
+            });
+        });
+    });
+
+    return result;
+}
+
+/* ==========================================
+   LOAD ONDEMAND
+========================================== */
+
+async function fetchJSON(url, timeout = 20000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeout);
+
+    try {
+        const response = await fetch(url, {
+            method: "GET",
+            cache: "no-store",
+            signal: controller.signal
+        });
+
+        if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+        }
+
+        return await response.json();
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+async function loadOnDemand() {
+    let data;
+    let directError;
+
+    // Спочатку пробуємо напряму
+    try {
+        data = await fetchJSON(ONDEMAND_API);
+        onDemandSource = "DIRECT";
+    } catch (error) {
+        directError = error;
+
+        // Резервний варіант через AllOrigins
+        try {
+            const proxyURL =
+                ONDEMAND_PROXY + encodeURIComponent(ONDEMAND_API);
+
+            data = await fetchJSON(proxyURL);
+            onDemandSource = "ALLORIGINS";
+        } catch (proxyError) {
+            throw new Error(
+                "OnDemand недоступний. Direct: " +
+                directError.message +
+                " | Proxy: " + proxyError.message
+            );
+        }
+    }
+
+    if (!data || data.success !== true || !Array.isArray(data.streams)) {
+        throw new Error("OnDemand повернув неправильну структуру");
+    }
+
+    return flattenOnDemand(data);
+}
+
+/* ==========================================
+   COMBINE BOTH APIS
+========================================== */
+
+function combineMatches() {
+    allMatches = kingdomeMatches.map(match => {
+        return {
+            ...match,
+            od: findOnDemandMatch(match)
+        };
+    });
+
+    allMatches.sort((a, b) => {
+        const ta = a.kick ? new Date(a.kick).getTime() : Infinity;
+        const tb = b.kick ? new Date(b.kick).getTime() : Infinity;
+
+        return ta - tb;
+    });
+
+    buildFilters();
+    renderMatches();
+}
+
+/* ==========================================
+   FILTERS
+========================================== */
+
+function buildFilters() {
+    const categories = [
+        ...new Set(allMatches.map(match => match.category))
+    ];
+
+    filtersBox.innerHTML = "";
+
+    const allButton = document.createElement("button");
+    allButton.className =
+        "filter" + (activeCategory === "all" ? " active" : "");
+
+    allButton.dataset.category = "all";
+    allButton.textContent = "УСІ";
+
+    filtersBox.appendChild(allButton);
+
+    categories.forEach(category => {
+        const button = document.createElement("button");
+
+        button.className =
+            "filter" + (activeCategory === category ? " active" : "");
+
+        button.dataset.category = category;
+        button.textContent = category.replace(/-/g, " ");
+
+        filtersBox.appendChild(button);
+    });
+}
+
+filtersBox.addEventListener("click", event => {
+    const button = event.target.closest(".filter");
+
+    if (!button) return;
+
+    activeCategory = button.dataset.category;
+
+    buildFilters();
+    renderMatches();
+});
+
+/* ==========================================
+   RENDER MATCHES
+========================================== */
+
+function renderMatches() {
+    const query = normalize(searchInput.value);
+
+    let filtered = allMatches.filter(match => {
+        const categoryOK =
+            activeCategory === "all" ||
+            match.category === activeCategory;
+
+        const searchOK =
+            !query ||
+            normalize(match.match).includes(query) ||
+            normalize(match.category).includes(query) ||
+            normalize(match.od?.league).includes(query) ||
+            normalize(match.od?.teams?.home?.name).includes(query) ||
+            normalize(match.od?.teams?.away?.name).includes(query);
+
+        return categoryOK && searchOK;
+    });
+
+    document.getElementById("totalCount").textContent =
+        allMatches.length;
+
+    document.getElementById("listSubtitle").textContent =
+        filtered.length + " подій";
+
+    if (!filtered.length) {
+        matchesScroll.innerHTML = `
+            <div class="state">
+                <div class="state-icon">◌</div>
+                Матчів не знайдено
+            </div>`;
+        return;
+    }
+
+    const grid = document.createElement("div");
+    grid.className = "matches-grid";
+
+    filtered.forEach(match => {
+        const od = match.od;
+        const status = getStatus(match);
+
+        const poster = safeImage(od?.poster);
+        const league = od?.league || match.category.replace(/-/g, " ");
+        const teams = od?.teams || {};
+        const home = teams.home?.name || "";
+        const away = teams.away?.name || "";
+
+        const card = document.createElement("button");
+        card.className = "match-card";
+
+        card.innerHTML = `
+            <div class="poster-placeholder">K</div>
+            ${poster ? `<img class="poster" src="${escapeHTML(poster)}" loading="lazy" alt="">` : ""}
+            <div class="poster-shade"></div>
+
+            <div class="card-top">
+                <span class="card-league">${escapeHTML(league)}</span>
+                <span class="status ${status.className}">
+                    ${status.text}
+                </span>
+            </div>
+
+            <div class="card-play">▶</div>
+
+            <div class="card-bottom">
+                <div class="card-time">
+                    ${escapeHTML(formatTime(match.kick))}
+                </div>
+
+                <div class="card-match">
+                    ${escapeHTML(match.match)}
+                </div>
+
+                <div class="card-teams">
+                    ${escapeHTML(home && away ? home + " • " + away : "KASTA SPORTS")}
+                </div>
+            </div>
+        `;
+
+        const image = card.querySelector(".poster");
+
+        if (image) {
+            image.addEventListener("error", () => {
+                image.remove();
+            }, { once: true });
+        }
+
+        card.addEventListener("click", () => openMatch(match));
+
+        grid.appendChild(card);
+    });
+
+    matchesScroll.innerHTML = "";
+    matchesScroll.appendChild(grid);
+}
+
+searchInput.addEventListener("input", renderMatches);
+
+/* ==========================================
+   PLAYER MODAL
+========================================== */
+
+const modal = document.getElementById("playerModal");
+const iframe = document.getElementById("streamIframe");
+const playerLoading = document.getElementById("playerLoading");
+
+function setLogo(element, url) {
+    const safe = safeImage(url);
+
+    if (safe) {
+        element.src = safe;
+        element.style.visibility = "visible";
+        element.onerror = () => {
+            element.style.visibility = "hidden";
+        };
+    } else {
+        element.removeAttribute("src");
+        element.style.visibility = "hidden";
+    }
+}
+
+function openMatch(match) {
+    currentMatch = match;
+
+    const od = match.od;
+    const teams = od?.teams || {};
+
+    const home = teams.home?.name || getMatchTeams(match.match).home;
+    const away = teams.away?.name || getMatchTeams(match.match).away;
+
+    document.getElementById("modalLeague").textContent =
+        od?.league || match.category.replace(/-/g, " ");
+
+    document.getElementById("homeName").textContent = home || "—";
+    document.getElementById("awayName").textContent = away || "—";
+
+    setLogo(
+        document.getElementById("homeLogo"),
+        teams.home?.badge
+    );
+
+    setLogo(
+        document.getElementById("awayLogo"),
+        teams.away?.badge
+    );
+
+    document.getElementById("modalMatchTitle").textContent =
+        match.match;
+
+    document.getElementById("modalTime").textContent =
+        "Початок: " + formatTime(match.kick) + " · Київ";
+
+    const status = getStatus(match);
+
+    const details = [];
+
+    details.push(status.text);
+
+    if (od?.category_name) {
+        details.push(od.category_name.toUpperCase());
+    }
+
+    if (od?.always_live) {
+        details.push("24/7");
+    }
+
+    document.getElementById("modalDetails").innerHTML =
+        details.map(item =>
+            `<span class="detail-tag">${escapeHTML(item)}</span>`
+        ).join("");
+
+    document.getElementById("openExternal").href = match.url;
+
+    modal.classList.add("open");
+
+    playerLoading.classList.remove("hidden");
+
+    iframe.src = "about:blank";
+
+    setTimeout(() => {
+        if (currentMatch !== match) return;
+        iframe.src = match.url;
+    }, 80);
+}
+
+iframe.addEventListener("load", () => {
+    if (iframe.src !== "about:blank") {
+        setTimeout(() => {
+            playerLoading.classList.add("hidden");
+        }, 900);
+    }
+});
+
+function closeModal() {
+    modal.classList.remove("open");
+    iframe.src = "about:blank";
+    currentMatch = null;
+    playerLoading.classList.remove("hidden");
+}
+
+document.getElementById("closeModal").addEventListener("click", closeModal);
+
+modal.addEventListener("click", event => {
+    if (event.target === modal) closeModal();
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && modal.classList.contains("open")) {
+        closeModal();
+    }
+});
+
+/* ==========================================
+   INITIAL LOAD
+========================================== */
+
+async function initialLoad() {
+    const connection = document.getElementById("connectionStatus");
+
+    try {
+        connection.textContent = "ЗАВАНТАЖЕННЯ...";
+
+        // Обидва API завантажуються паралельно
+        const results = await Promise.allSettled([
+            loadKingdome(),
+            loadOnDemand()
+        ]);
+
+        if (results[0].status === "rejected") {
+            throw results[0].reason;
+        }
+
+        kingdomeMatches = results[0].value;
+
+        if (results[1].status === "fulfilled") {
+            onDemandMatches = results[1].value;
+        } else {
+            onDemandMatches = [];
+            console.warn("OnDemand error:", results[1].reason);
+        }
+
+        combineMatches();
+
+        if (results[1].status === "fulfilled") {
+            connection.textContent =
+                "KINGDOME + ONDEMAND · " + onDemandSource;
+        } else {
+            connection.textContent =
+                "KINGDOME OK · ONDEMAND OFFLINE";
+        }
+
+    } catch (error) {
+        console.error(error);
+
+        connection.textContent = "ПОМИЛКА API";
+
+        matchesScroll.innerHTML = `
+            <div class="state">
+                <div class="state-icon">⚠</div>
+                <strong>Не вдалося завантажити Kingdome API</strong>
+                <span>${escapeHTML(error.message)}</span>
+            </div>`;
+    }
+}
+
+/* ==========================================
+   ONDEMAND AUTO REFRESH
+========================================== */
+
+async function refreshOnDemand() {
+    try {
+        const fresh = await loadOnDemand();
+
+        onDemandMatches = fresh;
+
+        if (kingdomeMatches.length) {
+            combineMatches();
+        }
+
+        document.getElementById("connectionStatus").textContent =
+            "KINGDOME + ONDEMAND · " + onDemandSource;
+
+    } catch (error) {
+        console.warn("OnDemand refresh error:", error);
+    }
+}
+
+initialLoad();
+
+setInterval(refreshOnDemand, ONDEMAND_REFRESH_MS);
+
+</script>
+
+</body>
+</html>
