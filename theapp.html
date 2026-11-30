@@ -1,0 +1,306 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>API Sports Test</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #0b0c0e;
+    color: #fff;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    padding: 20px;
+    background: #141518;
+    border-bottom: 1px solid #292b30;
+}
+
+h1 {
+    margin: 0 0 8px;
+    font-size: 23px;
+}
+
+.status {
+    color: #aaa;
+    font-size: 13px;
+}
+
+.toolbar {
+    display: flex;
+    gap: 10px;
+    padding: 15px;
+    flex-wrap: wrap;
+}
+
+input {
+    flex: 1;
+    min-width: 180px;
+    padding: 12px;
+    border: 1px solid #292b30;
+    border-radius: 7px;
+    background: #141518;
+    color: white;
+    outline: none;
+}
+
+button {
+    padding: 12px 18px;
+    border: 0;
+    border-radius: 7px;
+    background: #e02030;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.info {
+    padding: 0 15px 15px;
+    color: #aaa;
+    font-size: 13px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 14px;
+    padding: 15px;
+}
+
+.card {
+    overflow: hidden;
+    background: #141518;
+    border: 1px solid #292b30;
+    border-radius: 9px;
+}
+
+.poster {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    display: block;
+    background: #202226;
+}
+
+.details {
+    padding: 11px;
+}
+
+.name {
+    font-size: 14px;
+    font-weight: bold;
+    line-height: 1.4;
+    min-height: 40px;
+}
+
+.meta {
+    margin-top: 9px;
+    color: #aaa;
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    gap: 5px;
+}
+
+.league {
+    margin-top: 8px;
+    color: #777;
+    font-size: 11px;
+}
+
+#message {
+    padding: 40px 15px;
+    text-align: center;
+    color: #aaa;
+}
+
+@media(max-width: 400px) {
+    .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+        padding: 10px;
+    }
+
+    .name {
+        font-size: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>KASTA SPORTS — API TEST</h1>
+    <div class="status" id="status">Підключення до API...</div>
+</header>
+
+<div class="toolbar">
+    <input
+        type="text"
+        id="search"
+        placeholder="Пошук матчу..."
+    >
+    <button onclick="loadMatches()">Оновити</button>
+</div>
+
+<div class="info" id="info">Очікування даних...</div>
+
+<div class="grid" id="matches"></div>
+
+<div id="message">Завантаження матчів...</div>
+
+<script>
+const API_URL = "https://tvapp1.pk/api/matches.json";
+const API_ORIGIN = "https://tvapp1.pk";
+
+let allMatches = [];
+
+async function loadMatches() {
+    const status = document.getElementById("status");
+    const info = document.getElementById("info");
+    const message = document.getElementById("message");
+
+    status.textContent = "Завантаження...";
+    info.textContent = "";
+    message.textContent = "Завантаження матчів...";
+
+    try {
+        const response = await fetch(API_URL, {
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("HTTP помилка: " + response.status);
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data)) {
+            throw new Error("API повернув не масив подій");
+        }
+
+        allMatches = data;
+
+        status.textContent = "API підключено ✓";
+        status.style.color = "#35cc80";
+
+        info.textContent =
+            "Завантажено подій: " + allMatches.length;
+
+        renderMatches();
+
+    } catch (error) {
+        console.error("API error:", error);
+
+        status.textContent = "Помилка підключення до API";
+        status.style.color = "#ff5252";
+
+        info.textContent = "Джерело: " + API_URL;
+        message.textContent =
+            "Не вдалося завантажити дані: " + error.message;
+    }
+}
+
+function renderMatches() {
+    const container = document.getElementById("matches");
+    const message = document.getElementById("message");
+
+    const query = document
+        .getElementById("search")
+        .value.toLowerCase();
+
+    container.innerHTML = "";
+
+    const filtered = allMatches.filter(match =>
+        (match.title || "").toLowerCase().includes(query)
+    );
+
+    message.textContent = filtered.length
+        ? ""
+        : "Матчів не знайдено";
+
+    filtered.forEach(match => {
+
+        // Підставляємо домен до відносного шляху постера
+        const poster = match.poster
+            ? new URL(match.poster, API_ORIGIN).href
+            : "";
+
+        const date = match.date
+            ? new Date(match.date).toLocaleString("uk-UA", {
+                timeZone: "Europe/Kyiv",
+                day: "2-digit",
+                month: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit"
+            })
+            : "Час невідомий";
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const img = document.createElement("img");
+        img.className = "poster";
+        img.loading = "lazy";
+        img.alt = match.title || "Match poster";
+        img.src = poster;
+
+        img.onerror = () => {
+            img.style.display = "none";
+        };
+
+        const details = document.createElement("div");
+        details.className = "details";
+
+        const name = document.createElement("div");
+        name.className = "name";
+        name.textContent = match.title || "Без назви";
+
+        const meta = document.createElement("div");
+        meta.className = "meta";
+
+        const category = document.createElement("span");
+        category.textContent = match.category || "Sport";
+
+        const time = document.createElement("span");
+        time.textContent = date;
+
+        meta.append(category, time);
+
+        details.append(name, meta);
+
+        if (match.tagLeague) {
+            const league = document.createElement("div");
+            league.className = "league";
+            league.textContent = match.tagLeague;
+            details.appendChild(league);
+        }
+
+        card.append(img, details);
+        container.appendChild(card);
+    });
+
+    document.getElementById("info").textContent =
+        "Усього: " + allMatches.length +
+        " | Знайдено: " + filtered.length;
+}
+
+document.getElementById("search").addEventListener(
+    "input",
+    renderMatches
+);
+
+loadMatches();
+</script>
+
+</body>
+</html>
