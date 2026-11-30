@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -276,7 +275,7 @@ button {color:inherit}
     position:relative;
     width:100%;
     min-width:0;
-    min-height:190px;
+    min-height:175px;
     padding:13px 15px;
     overflow:hidden;
     border:1px solid rgba(255,255,255,.08);
@@ -378,7 +377,7 @@ button {color:inherit}
     grid-template-columns:minmax(0,1fr) 75px minmax(0,1fr);
     align-items:center;
     gap:7px;
-    margin-top:12px;
+    margin-top:7px;
 }
 
 .card-team {
@@ -455,7 +454,7 @@ button {color:inherit}
     display:flex;
     align-items:center;
     justify-content:center;
-    margin-top:11px;
+    margin-top:5px;
     padding-top:0;
     border-top:0;
 }
@@ -723,13 +722,13 @@ button {color:inherit}
     }
 
     .match-card {
-        min-height:190px;
+        min-height:165px;
         padding:12px 13px;
     }
 
     .match-card-teams {
         grid-template-columns:minmax(0,1fr) 85px minmax(0,1fr);
-        margin-top:10px;
+        margin-top:7px;
     }
 
     .card-team-logo,
@@ -785,7 +784,7 @@ button {color:inherit}
     }
 
     .match-card {
-        min-height:205px;
+        min-height:190px;
         padding:16px 18px;
     }
 
@@ -1761,6 +1760,17 @@ function renderMatches() {
 
             </div>
 
+            <div class="match-card-bottom">
+                <div class="card-time">
+                    <span class="card-date">
+                        ${escapeHTML(dateTime.date)}
+                    </span>
+                    <span class="card-hour">
+                        ${escapeHTML(dateTime.time)}
+                    </span>
+                </div>
+            </div>
+
             <div class="match-card-teams">
 
                 <div class="card-team">
@@ -1795,17 +1805,6 @@ function renderMatches() {
                     </div>
                 </div>
 
-            </div>
-
-            <div class="match-card-bottom">
-                <div class="card-time">
-                    <span class="card-date">
-                        ${escapeHTML(dateTime.date)}
-                    </span>
-                    <span class="card-hour">
-                        ${escapeHTML(dateTime.time)}
-                    </span>
-                </div>
             </div>
         `;
 
