@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -311,7 +310,7 @@ button {color:inherit}
     border-radius:10px;
 }
 
-/* CARDS */
+/* MATCH CARDS */
 
 .matches-grid {
     display:grid;
@@ -323,7 +322,7 @@ button {color:inherit}
     position:relative;
     width:100%;
     min-width:0;
-    min-height:166px;
+    min-height:175px;
     padding:13px 15px;
     overflow:hidden;
     border:1px solid rgba(255,255,255,.08);
@@ -439,21 +438,21 @@ button {color:inherit}
 }
 
 .card-team-logo {
-    width:45px;
-    height:45px;
+    width:60px;
+    height:60px;
     object-fit:contain;
-    filter:drop-shadow(0 3px 5px rgba(0,0,0,.25));
+    filter:drop-shadow(0 3px 7px rgba(0,0,0,.3));
 }
 
 .card-team-fallback {
-    width:45px;
-    height:45px;
+    width:60px;
+    height:60px;
     display:grid;
     place-items:center;
     border-radius:50%;
     background:#252d3b;
     color:#d3d9e3;
-    font-size:15px;
+    font-size:19px;
     font-weight:900;
 }
 
@@ -496,30 +495,23 @@ button {color:inherit}
     white-space:nowrap;
 }
 
+/* DATE AND TIME */
+
 .match-card-bottom {
     display:flex;
     align-items:center;
-    justify-content:space-between;
-    gap:8px;
-    margin-top:13px;
-    padding-top:9px;
-    border-top:1px solid rgba(255,255,255,.055);
+    justify-content:center;
+    margin-top:12px;
+    padding-top:0;
+    border-top:0;
 }
 
 .card-time {
-    color:#aeb7c7;
-    font-size:10px;
-    font-weight:700;
-}
-
-.card-sport {
-    color:#778294;
-    font-size:9px;
-    font-weight:700;
-    text-transform:uppercase;
-    white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
+    color:#c5cbd6;
+    font-size:12px;
+    font-weight:800;
+    text-align:center;
+    font-variant-numeric:tabular-nums;
 }
 
 /* STATES */
@@ -734,31 +726,6 @@ button {color:inherit}
     font-size:10px;
 }
 
-.modal-actions {
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-top:15px;
-    padding-top:13px;
-    border-top:1px solid var(--border);
-    gap:10px;
-}
-
-.player-label {
-    color:#929baa;
-    font-size:10px;
-}
-
-.open-player {
-    background:#252c39;
-    color:white;
-    text-decoration:none;
-    border-radius:7px;
-    padding:9px 12px;
-    font-size:10px;
-    font-weight:800;
-}
-
 /* RESPONSIVE */
 
 @media(max-width:1100px) {
@@ -782,14 +749,13 @@ button {color:inherit}
     .header-right {gap:10px}
     .clock {font-size:12px}
 
-    /* Одна картка на весь рядок */
     .matches-grid {
         grid-template-columns:minmax(0,1fr);
         gap:10px;
     }
 
     .match-card {
-        min-height:157px;
+        min-height:165px;
         padding:12px 13px;
     }
 
@@ -800,12 +766,13 @@ button {color:inherit}
 
     .card-team-logo,
     .card-team-fallback {
-        width:42px;
-        height:42px;
+        width:52px;
+        height:52px;
     }
 
-    .card-team-name {font-size:11px}
+    .card-team-name {font-size:12px}
     .card-score {font-size:22px}
+    .card-time {font-size:11px}
 
     .footer {padding:7px 13px}
     .modal {padding:7px}
@@ -823,13 +790,17 @@ button {color:inherit}
 
     .card-team-logo,
     .card-team-fallback {
-        width:36px;
-        height:36px;
+        width:46px;
+        height:46px;
     }
 
     .card-team-name {font-size:10px}
     .card-score {font-size:19px}
-    .match-card-teams {grid-template-columns:minmax(0,1fr) 65px minmax(0,1fr)}
+
+    .match-card-teams {
+        grid-template-columns:minmax(0,1fr) 65px minmax(0,1fr);
+    }
+
     .team-logo {width:38px;height:38px}
     .team-name {font-size:11px}
 }
@@ -841,14 +812,14 @@ button {color:inherit}
     }
 
     .match-card {
-        min-height:180px;
+        min-height:190px;
         padding:16px 18px;
     }
 
     .card-team-logo,
     .card-team-fallback {
-        width:52px;
-        height:52px;
+        width:66px;
+        height:66px;
     }
 
     .card-team-name {font-size:12px}
@@ -985,13 +956,6 @@ button {color:inherit}
 
             <div class="modal-details" id="modalDetails"></div>
 
-            <div class="modal-actions">
-                <span class="player-label">Джерело відео: KINGDOME</span>
-                <a class="open-player" id="openExternal" href="#" target="_blank" rel="noopener noreferrer">
-                    ВІДКРИТИ ОКРЕМО ↗
-                </a>
-            </div>
-
         </div>
 
     </div>
@@ -1119,7 +1083,6 @@ function getMatchTeams(name) {
 function getKickoffTimestamp(value) {
     if (!value) return 0;
 
-    // Matchora використовує Unix timestamp у секундах
     if (typeof value === "number" || /^\d{10,13}$/.test(String(value))) {
         const number = Number(value);
         return number < 100000000000 ? number * 1000 : number;
@@ -1139,18 +1102,6 @@ function formatTime(value) {
         timeZone:"Europe/Kyiv",
         day:"2-digit",
         month:"2-digit",
-        hour:"2-digit",
-        minute:"2-digit"
-    });
-}
-
-function formatClockTime(value) {
-    const timestamp = getKickoffTimestamp(value);
-
-    if (!timestamp) return "Час невідомий";
-
-    return new Date(timestamp).toLocaleTimeString("uk-UA",{
-        timeZone:"Europe/Kyiv",
         hour:"2-digit",
         minute:"2-digit"
     });
@@ -1197,13 +1148,23 @@ function getStatus(match) {
     const od = match.od;
     const now = Date.now();
 
-    if (od?.live || od?.status === "LIVE" || od?.status === "1H" ||
-        od?.status === "2H" || od?.status === "HT" ||
-        od?.status === "Q1" || od?.status === "Q2" ||
-        od?.status === "Q3" || od?.status === "Q4" ||
-        od?.status === "3P" || od?.status === "IN1" ||
-        od?.status === "IN2" || od?.status === "IN3" ||
-        od?.status === "OT" || od?.status === "ET") {
+    if (
+        od?.live ||
+        od?.status === "LIVE" ||
+        od?.status === "1H" ||
+        od?.status === "2H" ||
+        od?.status === "HT" ||
+        od?.status === "Q1" ||
+        od?.status === "Q2" ||
+        od?.status === "Q3" ||
+        od?.status === "Q4" ||
+        od?.status === "3P" ||
+        od?.status === "IN1" ||
+        od?.status === "IN2" ||
+        od?.status === "IN3" ||
+        od?.status === "OT" ||
+        od?.status === "ET"
+    ) {
         return {text:"LIVE",className:"live"};
     }
 
@@ -1268,14 +1229,12 @@ function flattenMatchora(data) {
 function mergeMatchoraData(schedule,live,scores) {
     const map = new Map();
 
-    // Основний список матчів
     schedule.forEach(event => {
         if (!event.id) return;
 
         map.set(String(event.id),{...event});
     });
 
-    // Актуальні live-дані
     live.forEach(event => {
         if (!event.id) return;
 
@@ -1288,7 +1247,6 @@ function mergeMatchoraData(schedule,live,scores) {
         });
     });
 
-    // Оновлення рахунків за ID
     scores.forEach(score => {
         if (!score.id) return;
 
@@ -1336,7 +1294,6 @@ function calculateMatchScore(kingMatch,event) {
 
     let best = Math.max(direct,reverse);
 
-    // Перевірка часу початку
     const kingTime = getKickoffTimestamp(kingMatch.kick);
     const matchoraTime = getKickoffTimestamp(event.kickoff);
 
@@ -1366,7 +1323,6 @@ function findMatchoraMatch(kingMatch) {
         }
     }
 
-    // Не прив'язуємо сумнівні збіги
     return bestScore >= 0.48 ? bestEvent : null;
 }
 
@@ -1452,7 +1408,6 @@ async function loadMatchora() {
     const liveResult = results[1];
     const scoresResult = results[2];
 
-    // Розклад є основним джерелом інформації
     if (scheduleResult.status === "rejected") {
         if (liveResult.status === "rejected") {
             throw new Error(
@@ -1500,11 +1455,58 @@ function combineMatches() {
         };
     });
 
-    allMatches.sort((a,b) => {
-        const ta = getKickoffTimestamp(a.kick) || Infinity;
-        const tb = getKickoffTimestamp(b.kick) || Infinity;
+    const now = Date.now();
 
-        return ta - tb;
+    const today = new Date().toLocaleDateString("en-CA",{
+        timeZone:"Europe/Kyiv"
+    });
+
+    function getKyivDate(timestamp) {
+        if (!timestamp) return "";
+
+        return new Date(timestamp).toLocaleDateString("en-CA",{
+            timeZone:"Europe/Kyiv"
+        });
+    }
+
+    function getSortGroup(match) {
+        const status = getStatus(match);
+        const kickoff = getKickoffTimestamp(match.kick);
+        const matchDate = getKyivDate(kickoff);
+
+        // 1. Матчі, які зараз проходять
+        if (status.className === "live") return 0;
+
+        // 2. Майбутні матчі
+        if (kickoff && kickoff > now) return 1;
+
+        // 3. Матчі без дати
+        if (!kickoff) return 2;
+
+        // 4. Завершені матчі
+        if (status.className === "finished") return 3;
+
+        // 5. Матчі з попередніх календарних днів
+        if (matchDate && matchDate < today) return 3;
+
+        // 6. Матчі поточного дня, які вже почалися
+        if (kickoff <= now) return 3;
+
+        return 2;
+    }
+
+    allMatches.sort((a,b) => {
+        const groupA = getSortGroup(a);
+        const groupB = getSortGroup(b);
+
+        if (groupA !== groupB) {
+            return groupA - groupB;
+        }
+
+        const timeA = getKickoffTimestamp(a.kick) || Infinity;
+        const timeB = getKickoffTimestamp(b.kick) || Infinity;
+
+        return timeA - timeB;
     });
 
     buildFilters();
@@ -1712,15 +1714,9 @@ function renderMatches() {
             </div>
 
             <div class="match-card-bottom">
-
                 <div class="card-time">
                     ${escapeHTML(formatTime(match.kick))}
                 </div>
-
-                <div class="card-sport">
-                    ${escapeHTML(od?.sport || match.category)}
-                </div>
-
             </div>
         `;
 
@@ -1812,30 +1808,15 @@ function openMatch(match) {
         details.push("РАХУНОК " + od.score);
     }
 
-    if (od?.sport) {
-        details.push(od.sport);
-    }
-
-    if (od?.channel_count) {
-        details.push(od.channel_count + " КАНАЛІВ MATCHORA");
-    }
-
-    if (od?.watching !== undefined) {
-        details.push("Глядачів: " + od.watching);
-    }
-
     document.getElementById("modalDetails").innerHTML =
         details.map(item =>
             `<span class="detail-tag">${escapeHTML(item)}</span>`
         ).join("");
 
-    document.getElementById("openExternal").href = match.url;
-
     modal.classList.add("open");
 
     iframe.src = "about:blank";
 
-    // Завантажуємо оригінальний KINGDOME iframe
     requestAnimationFrame(() => {
         if (currentMatch !== match) return;
 
