@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -57,7 +58,7 @@ button {color:inherit}
 
 .header {
     flex-shrink:0;
-    padding:17px 24px 13px;
+    padding:13px 24px;
     border-bottom:1px solid var(--border);
     background:rgba(9,11,16,.94);
     z-index:5;
@@ -79,15 +80,18 @@ button {color:inherit}
 }
 
 .brand-icon {
-    width:43px;
-    height:43px;
-    display:grid;
-    place-items:center;
-    background:linear-gradient(145deg,#fa4049,#941522);
-    border-radius:12px;
-    font-size:19px;
-    font-weight:900;
-    box-shadow:0 5px 25px rgba(237,52,62,.25);
+    width:48px;
+    height:48px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+}
+
+.brand-icon img {
+    width:100%;
+    height:100%;
+    object-fit:contain;
 }
 
 .brand-name {
@@ -109,10 +113,24 @@ button {color:inherit}
     gap:16px;
 }
 
+.header-datetime {
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    gap:3px;
+    white-space:nowrap;
+}
+
 .clock {
-    font-size:14px;
-    font-weight:700;
+    font-size:16px;
+    font-weight:800;
     font-variant-numeric:tabular-nums;
+}
+
+.date-label {
+    font-size:10px;
+    color:#aeb7c7;
+    font-weight:600;
 }
 
 .live-indicator {
@@ -144,7 +162,7 @@ button {color:inherit}
     width:100%;
     max-width:1450px;
     margin:auto;
-    padding:17px 24px 0;
+    padding:12px 24px 0;
     flex:1;
     min-height:0;
     display:flex;
@@ -153,92 +171,6 @@ button {color:inherit}
 
 .top-section {flex-shrink:0}
 
-.heading {
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:15px;
-    margin-bottom:15px;
-}
-
-.heading h1 {
-    font-size:clamp(19px,3vw,26px);
-    margin:0;
-    font-weight:900;
-    letter-spacing:-.6px;
-}
-
-.heading p {
-    margin:5px 0 0;
-    color:var(--muted);
-    font-size:12px;
-}
-
-.match-count {
-    font-size:11px;
-    color:var(--muted);
-    white-space:nowrap;
-}
-
-.match-count b {
-    color:white;
-    font-size:15px;
-}
-
-/* SEARCH */
-
-.search-row {
-    display:flex;
-    gap:10px;
-    margin-bottom:13px;
-}
-
-.search-box {
-    position:relative;
-    flex:1;
-}
-
-.search-box input {
-    width:100%;
-    height:43px;
-    padding:0 14px 0 42px;
-    background:#121722;
-    border:1px solid var(--border);
-    border-radius:9px;
-    color:white;
-    outline:none;
-    font-size:13px;
-    user-select:text;
-    -webkit-user-select:text;
-}
-
-.search-box input:focus {
-    border-color:rgba(237,52,62,.65);
-}
-
-.search-box input::placeholder {color:#717b8c}
-
-.search-icon {
-    position:absolute;
-    left:15px;
-    top:12px;
-    color:#8992a1;
-    font-size:16px;
-}
-
-.date-label {
-    height:43px;
-    display:flex;
-    align-items:center;
-    padding:0 13px;
-    background:#121722;
-    border:1px solid var(--border);
-    border-radius:9px;
-    font-size:11px;
-    color:#cbd0da;
-    white-space:nowrap;
-}
-
 /* FILTERS */
 
 .filters {
@@ -246,22 +178,28 @@ button {color:inherit}
     gap:7px;
     overflow-x:auto;
     scrollbar-width:none;
-    padding-bottom:13px;
+    padding:2px 0 12px;
 }
 
 .filters::-webkit-scrollbar {display:none}
 
 .filter {
     flex-shrink:0;
-    padding:9px 14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    min-height:37px;
+    padding:7px 13px;
     border:1px solid var(--border);
     background:#141923;
     color:#9da6b5;
     border-radius:7px;
     font-size:11px;
-    font-weight:700;
+    font-weight:800;
     cursor:pointer;
     transition:.2s;
+    white-space:nowrap;
 }
 
 .filter.active {
@@ -269,6 +207,22 @@ button {color:inherit}
     color:white;
     border-color:var(--red);
     box-shadow:0 4px 16px rgba(237,52,62,.2);
+}
+
+.filter-logo {
+    width:21px;
+    height:21px;
+    object-fit:contain;
+    flex-shrink:0;
+}
+
+.filter-fallback {
+    width:21px;
+    height:21px;
+    display:grid;
+    place-items:center;
+    flex-shrink:0;
+    font-size:15px;
 }
 
 /* MATCH LIST */
@@ -322,7 +276,7 @@ button {color:inherit}
     position:relative;
     width:100%;
     min-width:0;
-    min-height:175px;
+    min-height:190px;
     padding:13px 15px;
     overflow:hidden;
     border:1px solid rgba(255,255,255,.08);
@@ -424,7 +378,7 @@ button {color:inherit}
     grid-template-columns:minmax(0,1fr) 75px minmax(0,1fr);
     align-items:center;
     gap:7px;
-    margin-top:16px;
+    margin-top:12px;
 }
 
 .card-team {
@@ -432,34 +386,34 @@ button {color:inherit}
     flex-direction:column;
     align-items:center;
     justify-content:center;
-    gap:8px;
+    gap:7px;
     min-width:0;
     text-align:center;
 }
 
 .card-team-logo {
-    width:60px;
-    height:60px;
+    width:76px;
+    height:76px;
     object-fit:contain;
     filter:drop-shadow(0 3px 7px rgba(0,0,0,.3));
 }
 
 .card-team-fallback {
-    width:60px;
-    height:60px;
+    width:76px;
+    height:76px;
     display:grid;
     place-items:center;
     border-radius:50%;
     background:#252d3b;
     color:#d3d9e3;
-    font-size:19px;
+    font-size:22px;
     font-weight:900;
 }
 
 .card-team-name {
     width:100%;
     color:#e9edf4;
-    font-size:11px;
+    font-size:13px;
     font-weight:800;
     line-height:1.25;
     overflow-wrap:anywhere;
@@ -501,17 +455,31 @@ button {color:inherit}
     display:flex;
     align-items:center;
     justify-content:center;
-    margin-top:12px;
+    margin-top:11px;
     padding-top:0;
     border-top:0;
 }
 
 .card-time {
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:2px;
     color:#c5cbd6;
-    font-size:12px;
-    font-weight:800;
     text-align:center;
     font-variant-numeric:tabular-nums;
+}
+
+.card-date {
+    font-size:10px;
+    font-weight:700;
+    color:#929cad;
+}
+
+.card-hour {
+    font-size:15px;
+    font-weight:900;
+    color:#f1f3f7;
 }
 
 /* STATES */
@@ -650,8 +618,8 @@ button {color:inherit}
 }
 
 .modal-league img {
-    width:23px;
-    height:23px;
+    width:27px;
+    height:27px;
     object-fit:contain;
 }
 
@@ -676,13 +644,13 @@ button {color:inherit}
 }
 
 .team-logo {
-    width:48px;
-    height:48px;
+    width:58px;
+    height:58px;
     flex-shrink:0;
     object-fit:contain;
-    padding:5px;
-    border-radius:9px;
-    background:rgba(255,255,255,.05);
+    padding:0;
+    border-radius:0;
+    background:transparent;
 }
 
 .team-name {
@@ -735,19 +703,19 @@ button {color:inherit}
 }
 
 @media(max-width:700px) {
-    .header {padding:12px 14px}
-    .main {padding:13px 13px 0}
+    .header {padding:10px 14px}
+    .main {padding:10px 13px 0}
 
     .brand-icon {
-        width:37px;
-        height:37px;
-        border-radius:10px;
+        width:42px;
+        height:42px;
     }
 
     .brand-name {font-size:16px}
     .brand-sub {font-size:8px}
     .header-right {gap:10px}
-    .clock {font-size:12px}
+    .clock {font-size:14px}
+    .date-label {font-size:9px}
 
     .matches-grid {
         grid-template-columns:minmax(0,1fr);
@@ -755,24 +723,24 @@ button {color:inherit}
     }
 
     .match-card {
-        min-height:165px;
+        min-height:190px;
         padding:12px 13px;
     }
 
     .match-card-teams {
         grid-template-columns:minmax(0,1fr) 85px minmax(0,1fr);
-        margin-top:12px;
+        margin-top:10px;
     }
 
     .card-team-logo,
     .card-team-fallback {
-        width:52px;
-        height:52px;
+        width:70px;
+        height:70px;
     }
 
-    .card-team-name {font-size:12px}
+    .card-team-name {font-size:13px}
     .card-score {font-size:22px}
-    .card-time {font-size:11px}
+    .card-hour {font-size:14px}
 
     .footer {padding:7px 13px}
     .modal {padding:7px}
@@ -783,6 +751,11 @@ button {color:inherit}
     }
 
     .modal-info {padding:12px}
+
+    .team-logo {
+        width:52px;
+        height:52px;
+    }
 }
 
 @media(max-width:370px) {
@@ -790,18 +763,18 @@ button {color:inherit}
 
     .card-team-logo,
     .card-team-fallback {
-        width:46px;
-        height:46px;
+        width:60px;
+        height:60px;
     }
 
-    .card-team-name {font-size:10px}
+    .card-team-name {font-size:11px}
     .card-score {font-size:19px}
 
     .match-card-teams {
         grid-template-columns:minmax(0,1fr) 65px minmax(0,1fr);
     }
 
-    .team-logo {width:38px;height:38px}
+    .team-logo {width:43px;height:43px}
     .team-name {font-size:11px}
 }
 
@@ -812,17 +785,17 @@ button {color:inherit}
     }
 
     .match-card {
-        min-height:190px;
+        min-height:205px;
         padding:16px 18px;
     }
 
     .card-team-logo,
     .card-team-fallback {
-        width:66px;
-        height:66px;
+        width:82px;
+        height:82px;
     }
 
-    .card-team-name {font-size:12px}
+    .card-team-name {font-size:13px}
 }
 </style>
 </head>
@@ -834,7 +807,9 @@ button {color:inherit}
 <header class="header">
     <div class="header-inner">
         <div class="brand">
-            <div class="brand-icon">K</div>
+            <div class="brand-icon">
+                <img src="logo.png" alt="KASTA SPORTS">
+            </div>
             <div>
                 <div class="brand-name">KASTA SPORTS</div>
                 <div class="brand-sub">MATCH CENTER</div>
@@ -846,7 +821,11 @@ button {color:inherit}
                 <span class="live-dot"></span>
                 LIVE SPORTS
             </div>
-            <div class="clock" id="kyivClock">--:--:--</div>
+
+            <div class="header-datetime">
+                <div class="clock" id="kyivClock">--:--</div>
+                <div class="date-label" id="todayLabel">--</div>
+            </div>
         </div>
     </div>
 </header>
@@ -854,37 +833,9 @@ button {color:inherit}
 <main class="main">
 
     <section class="top-section">
-
-        <div class="heading">
-            <div>
-                <h1>Матчі та трансляції</h1>
-                <p>Усі спортивні події в одному місці</p>
-            </div>
-            <div class="match-count">
-                МАТЧІ <b id="totalCount">—</b>
-            </div>
-        </div>
-
-        <div class="search-row">
-            <div class="search-box">
-                <span class="search-icon">⌕</span>
-                <input
-                    id="searchInput"
-                    type="search"
-                    placeholder="Пошук команд або матчів..."
-                    autocomplete="off"
-                >
-            </div>
-
-            <div class="date-label" id="todayLabel">
-                📅 Сьогодні
-            </div>
-        </div>
-
         <div class="filters" id="filters">
             <button class="filter active" data-category="all">УСІ</button>
         </div>
-
     </section>
 
     <div class="list-header">
@@ -919,7 +870,6 @@ button {color:inherit}
         </div>
 
         <div class="player-wrap">
-
             <iframe
                 id="streamIframe"
                 src="about:blank"
@@ -928,7 +878,6 @@ button {color:inherit}
                 allowfullscreen
                 referrerpolicy="no-referrer"
             ></iframe>
-
         </div>
 
         <div class="modal-info">
@@ -991,9 +940,12 @@ let currentMatch = null;
 
 let matchoraSource = "не завантажено";
 
+/* Час першого отримання статусу завершення */
+const finishedMatchTimes = new Map();
+const FINISHED_HIDE_AFTER = 18 * 60 * 1000;
+
 const matchesScroll = document.getElementById("matchesScroll");
 const filtersBox = document.getElementById("filters");
-const searchInput = document.getElementById("searchInput");
 
 /* ==========================================
    KYIV CLOCK
@@ -1006,15 +958,15 @@ function updateClock() {
         now.toLocaleTimeString("uk-UA", {
             timeZone:"Europe/Kyiv",
             hour:"2-digit",
-            minute:"2-digit",
-            second:"2-digit"
+            minute:"2-digit"
         });
 
     document.getElementById("todayLabel").textContent =
-        "📅 " + now.toLocaleDateString("uk-UA", {
+        now.toLocaleDateString("uk-UA", {
             timeZone:"Europe/Kyiv",
             day:"2-digit",
-            month:"long"
+            month:"long",
+            year:"numeric"
         });
 }
 
@@ -1105,6 +1057,32 @@ function formatTime(value) {
         hour:"2-digit",
         minute:"2-digit"
     });
+}
+
+function formatCardDateTime(value) {
+    const timestamp = getKickoffTimestamp(value);
+
+    if (!timestamp) {
+        return {
+            date:"ДАТУ НЕ ВКАЗАНО",
+            time:"—"
+        };
+    }
+
+    const date = new Date(timestamp);
+
+    return {
+        date:date.toLocaleDateString("uk-UA",{
+            timeZone:"Europe/Kyiv",
+            day:"2-digit",
+            month:"long"
+        }),
+        time:date.toLocaleTimeString("uk-UA",{
+            timeZone:"Europe/Kyiv",
+            hour:"2-digit",
+            minute:"2-digit"
+        })
+    };
 }
 
 function escapeHTML(value) {
@@ -1210,6 +1188,39 @@ function getStatusDescription(match) {
     };
 
     return labels[od.status] || "";
+}
+
+/* ==========================================
+   FINISHED MATCH CLEANUP
+========================================== */
+
+function getFinishedKey(match) {
+    if (match.od?.id !== undefined && match.od?.id !== null) {
+        return "matchora-" + String(match.od.id);
+    }
+
+    return normalize(match.match) + "-" +
+        String(getKickoffTimestamp(match.kick));
+}
+
+function removeOldFinishedMatches() {
+    const now = Date.now();
+
+    allMatches = allMatches.filter(match => {
+        if (getStatus(match).className !== "finished") {
+            return true;
+        }
+
+        const key = getFinishedKey(match);
+
+        if (!finishedMatchTimes.has(key)) {
+            finishedMatchTimes.set(key,now);
+        }
+
+        const finishedAt = finishedMatchTimes.get(key);
+
+        return now - finishedAt < FINISHED_HIDE_AFTER;
+    });
 }
 
 /* ==========================================
@@ -1474,22 +1485,11 @@ function combineMatches() {
         const kickoff = getKickoffTimestamp(match.kick);
         const matchDate = getKyivDate(kickoff);
 
-        // 1. Матчі, які зараз проходять
         if (status.className === "live") return 0;
-
-        // 2. Майбутні матчі
         if (kickoff && kickoff > now) return 1;
-
-        // 3. Матчі без дати
         if (!kickoff) return 2;
-
-        // 4. Завершені матчі
         if (status.className === "finished") return 3;
-
-        // 5. Матчі з попередніх календарних днів
         if (matchDate && matchDate < today) return 3;
-
-        // 6. Матчі поточного дня, які вже почалися
         if (kickoff <= now) return 3;
 
         return 2;
@@ -1509,18 +1509,83 @@ function combineMatches() {
         return timeA - timeB;
     });
 
+    removeOldFinishedMatches();
     buildFilters();
     renderMatches();
 }
 
 /* ==========================================
-   FILTERS
+   CATEGORY SORTING AND FILTERS
 ========================================== */
+
+function getCategorySport(category) {
+    const matches = allMatches.filter(match => match.category === category);
+
+    const sports = matches
+        .map(match => normalize(match.od?.sport || match.category))
+        .join(" ");
+
+    const value = normalize(category + " " + sports);
+
+    if (
+        /football|soccer|футбол|premier league|la liga|serie a|bundesliga|champions league|europa league|copa|cup|uefa|fifa/.test(value)
+    ) return 0;
+
+    if (
+        /basketball|баскетбол|nba|wnba|euroleague/.test(value)
+    ) return 1;
+
+    if (
+        /hockey|хокей|nhl|khl|ice hockey/.test(value)
+    ) return 2;
+
+    if (
+        /boxing|box|бокс|mma|ufc|fighting|combat/.test(value)
+    ) return 3;
+
+    if (
+        /tennis|теніс/.test(value)
+    ) return 4;
+
+    if (
+        /volleyball|волейбол/.test(value)
+    ) return 5;
+
+    return 6;
+}
+
+function getCategoryLogo(category) {
+    const match = allMatches.find(item =>
+        item.category === category && safeImage(item.od?.league_badge)
+    );
+
+    return match ? safeImage(match.od.league_badge) : "";
+}
+
+function getCategoryIcon(category) {
+    const rank = getCategorySport(category);
+
+    if (rank === 0) return "⚽";
+    if (rank === 1) return "🏀";
+    if (rank === 2) return "🏒";
+    if (rank === 3) return "🥊";
+    if (rank === 4) return "🎾";
+    if (rank === 5) return "🏐";
+
+    return "🏆";
+}
 
 function buildFilters() {
     const categories = [
         ...new Set(allMatches.map(match => match.category))
-    ];
+    ].sort((a,b) => {
+        const rankA = getCategorySport(a);
+        const rankB = getCategorySport(b);
+
+        if (rankA !== rankB) return rankA - rankB;
+
+        return String(a).localeCompare(String(b),"uk");
+    });
 
     filtersBox.innerHTML = "";
 
@@ -1541,7 +1606,37 @@ function buildFilters() {
             "filter" + (activeCategory === category ? " active" : "");
 
         button.dataset.category = category;
-        button.textContent = category.replace(/-/g," ");
+
+        const logo = getCategoryLogo(category);
+
+        if (logo) {
+            button.innerHTML = `
+                <img
+                    class="filter-logo"
+                    src="${escapeHTML(logo)}"
+                    alt=""
+                    loading="lazy"
+                >
+                <span>${escapeHTML(category.replace(/-/g," "))}</span>
+            `;
+
+            const img = button.querySelector("img");
+
+            img.onerror = () => {
+                img.outerHTML = `
+                    <span class="filter-fallback">
+                        ${getCategoryIcon(category)}
+                    </span>
+                `;
+            };
+        } else {
+            button.innerHTML = `
+                <span class="filter-fallback">
+                    ${getCategoryIcon(category)}
+                </span>
+                <span>${escapeHTML(category.replace(/-/g," "))}</span>
+            `;
+        }
 
         filtersBox.appendChild(button);
     });
@@ -1607,27 +1702,15 @@ function leagueLogoHTML(url) {
 ========================================== */
 
 function renderMatches() {
-    const query = normalize(searchInput.value);
+    removeOldFinishedMatches();
 
     const filtered = allMatches.filter(match => {
         const categoryOK =
             activeCategory === "all" ||
             match.category === activeCategory;
 
-        const searchOK =
-            !query ||
-            normalize(match.match).includes(query) ||
-            normalize(match.category).includes(query) ||
-            normalize(match.od?.league).includes(query) ||
-            normalize(match.od?.sport).includes(query) ||
-            normalize(match.od?.home).includes(query) ||
-            normalize(match.od?.away).includes(query);
-
-        return categoryOK && searchOK;
+        return categoryOK;
     });
-
-    document.getElementById("totalCount").textContent =
-        allMatches.length;
 
     document.getElementById("listSubtitle").textContent =
         filtered.length + " подій";
@@ -1656,6 +1739,7 @@ function renderMatches() {
 
         const score = od?.score || "";
         const minute = getStatusDescription(match);
+        const dateTime = formatCardDateTime(match.kick);
 
         const card = document.createElement("button");
         card.className = "match-card";
@@ -1715,7 +1799,12 @@ function renderMatches() {
 
             <div class="match-card-bottom">
                 <div class="card-time">
-                    ${escapeHTML(formatTime(match.kick))}
+                    <span class="card-date">
+                        ${escapeHTML(dateTime.date)}
+                    </span>
+                    <span class="card-hour">
+                        ${escapeHTML(dateTime.time)}
+                    </span>
                 </div>
             </div>
         `;
@@ -1728,8 +1817,6 @@ function renderMatches() {
     matchesScroll.innerHTML = "";
     matchesScroll.appendChild(grid);
 }
-
-searchInput.addEventListener("input",renderMatches);
 
 /* ==========================================
    PLAYER MODAL
@@ -1873,22 +1960,20 @@ async function initialLoad() {
         combineMatches();
 
         if (results[1].status === "fulfilled") {
-            connection.textContent =
-                "KINGDOME + MATCHORA · " + matchoraSource;
+            connection.textContent = "ОНЛАЙН";
         } else {
-            connection.textContent =
-                "KINGDOME OK · MATCHORA OFFLINE";
+            connection.textContent = "ЧАСТКОВЕ ПІДКЛЮЧЕННЯ";
         }
 
     } catch(error) {
         console.error(error);
 
-        connection.textContent = "ПОМИЛКА API";
+        connection.textContent = "ПОМИЛКА ПІДКЛЮЧЕННЯ";
 
         matchesScroll.innerHTML = `
             <div class="state">
                 <div class="state-icon">⚠</div>
-                <strong>Не вдалося завантажити Kingdome API</strong>
+                <strong>Не вдалося завантажити спортивні події</strong>
                 <span>${escapeHTML(error.message)}</span>
             </div>`;
     }
@@ -1909,12 +1994,26 @@ async function refreshMatchora() {
         }
 
         document.getElementById("connectionStatus").textContent =
-            "KINGDOME + MATCHORA · " + matchoraSource;
+            "ОНЛАЙН";
 
     } catch(error) {
         console.warn("Matchora refresh error:",error);
     }
 }
+
+/* Перевіряємо завершені матчі також між оновленнями API */
+setInterval(() => {
+    if (!allMatches.length) return;
+
+    const previousLength = allMatches.length;
+
+    removeOldFinishedMatches();
+
+    if (allMatches.length !== previousLength) {
+        buildFilters();
+        renderMatches();
+    }
+},30000);
 
 initialLoad();
 
