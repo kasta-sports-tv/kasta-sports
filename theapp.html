@@ -1,9 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>API Sports Test</title>
+<meta name="theme-color" content="#0b0c0e">
+<title>KASTA SPORTS — API Test</title>
 
 <style>
 * {
@@ -15,6 +17,10 @@ body {
     background: #0b0c0e;
     color: #fff;
     font-family: Arial, sans-serif;
+}
+
+body.modal-open {
+    overflow: hidden;
 }
 
 header {
@@ -79,6 +85,13 @@ button {
     background: #141518;
     border: 1px solid #292b30;
     border-radius: 9px;
+    cursor: pointer;
+    transition: border-color .2s, transform .2s;
+}
+
+.card:hover {
+    border-color: #e02030;
+    transform: translateY(-2px);
 }
 
 .poster {
@@ -121,6 +134,123 @@ button {
     color: #aaa;
 }
 
+/* MODAL */
+
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+    background: rgba(0,0,0,.88);
+    overflow-y: auto;
+}
+
+.modal.active {
+    display: flex;
+}
+
+.modal-content {
+    width: 100%;
+    max-width: 950px;
+    background: #141518;
+    border: 1px solid #292b30;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 15px;
+    border-bottom: 1px solid #292b30;
+}
+
+.modal-title {
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 1.4;
+}
+
+.close-btn {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    background: #292b30;
+    color: white;
+    border-radius: 7px;
+    font-size: 22px;
+}
+
+.player-container {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    position: relative;
+}
+
+.player-container iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+    position: absolute;
+    inset: 0;
+}
+
+.player-message {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    color: #aaa;
+    text-align: center;
+    font-size: 14px;
+    background: #080808;
+}
+
+.stream-section {
+    padding: 15px;
+}
+
+.stream-label {
+    color: #aaa;
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
+.stream-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.stream-btn {
+    background: #252830;
+    border: 1px solid #353945;
+    padding: 10px 16px;
+    font-size: 13px;
+}
+
+.stream-btn.active {
+    background: #e02030;
+    border-color: #e02030;
+}
+
+.match-info {
+    padding: 0 15px 15px;
+    color: #999;
+    font-size: 12px;
+}
+
 @media(max-width: 400px) {
     .grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -130,6 +260,14 @@ button {
 
     .name {
         font-size: 12px;
+    }
+
+    .modal {
+        padding: 8px;
+    }
+
+    .modal-content {
+        border-radius: 9px;
     }
 }
 </style>
@@ -157,13 +295,60 @@ button {
 
 <div id="message">Завантаження матчів...</div>
 
+<!-- PLAYER MODAL -->
+
+<div class="modal" id="playerModal">
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+            <div class="modal-title" id="modalTitle">
+                Матч
+            </div>
+
+            <button
+                class="close-btn"
+                onclick="closePlayer()"
+                aria-label="Закрити"
+            >×</button>
+        </div>
+
+        <div class="player-container" id="playerContainer">
+
+            <div class="player-message" id="playerMessage">
+                Виберіть трансляцію
+            </div>
+
+        </div>
+
+        <div class="stream-section">
+
+            <div class="stream-label">
+                ДЖЕРЕЛА ТРАНСЛЯЦІЇ
+            </div>
+
+            <div class="stream-buttons" id="streamButtons">
+            </div>
+
+        </div>
+
+        <div class="match-info" id="matchInfo"></div>
+
+    </div>
+
+</div>
+
 <script>
 const API_URL = "https://stream-2.kasta-sports-tv.workers.dev/";
 const API_ORIGIN = "https://tvapp1.pk";
 
 let allMatches = [];
+let currentStreams = [];
+
+// ЗАВАНТАЖЕННЯ API
 
 async function loadMatches() {
+
     const status = document.getElementById("status");
     const info = document.getElementById("info");
     const message = document.getElementById("message");
@@ -173,6 +358,7 @@ async function loadMatches() {
     message.textContent = "Завантаження матчів...";
 
     try {
+
         const response = await fetch(API_URL, {
             cache: "no-store"
         });
@@ -192,24 +378,27 @@ async function loadMatches() {
         status.textContent = "API підключено ✓";
         status.style.color = "#35cc80";
 
-        info.textContent =
-            "Завантажено подій: " + allMatches.length;
-
         renderMatches();
 
     } catch (error) {
+
         console.error("API error:", error);
 
         status.textContent = "Помилка підключення до API";
         status.style.color = "#ff5252";
 
         info.textContent = "Джерело: " + API_URL;
+
         message.textContent =
             "Не вдалося завантажити дані: " + error.message;
     }
 }
 
+
+// ВІДОБРАЖЕННЯ МАТЧІВ
+
 function renderMatches() {
+
     const container = document.getElementById("matches");
     const message = document.getElementById("message");
 
@@ -229,7 +418,6 @@ function renderMatches() {
 
     filtered.forEach(match => {
 
-        // Підставляємо домен до відносного шляху постера
         const poster = match.poster
             ? new URL(match.poster, API_ORIGIN).href
             : "";
@@ -285,6 +473,13 @@ function renderMatches() {
         }
 
         card.append(img, details);
+
+        // НАТИСКАННЯ НА ПОСТЕР
+
+        card.addEventListener("click", () => {
+            openPlayer(match);
+        });
+
         container.appendChild(card);
     });
 
@@ -293,12 +488,262 @@ function renderMatches() {
         " | Знайдено: " + filtered.length;
 }
 
+
+// ВІДКРИТТЯ ПЛЕЄРА
+
+function openPlayer(match) {
+
+    const modal = document.getElementById("playerModal");
+
+    document.getElementById("modalTitle").textContent =
+        match.title || "Матч";
+
+    document.getElementById("matchInfo").textContent =
+        (match.tagLeague || match.category || "") +
+        (match.date
+            ? " • " + new Date(match.date).toLocaleString("uk-UA", {
+                timeZone: "Europe/Kyiv",
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit"
+            })
+            : "");
+
+    // Збираємо всі доступні посилання
+
+    currentStreams = [];
+
+    if (Array.isArray(match.sources)) {
+
+        match.sources.forEach((source, index) => {
+
+            if (Array.isArray(source.urls)) {
+
+                source.urls.forEach((url, urlIndex) => {
+
+                    if (
+                        typeof url === "string" &&
+                        url.trim()
+                    ) {
+
+                        currentStreams.push({
+                            name: source.source || "Stream",
+                            url: url.trim(),
+                            index: currentStreams.length
+                        });
+
+                    }
+
+                });
+
+            }
+
+        });
+
+    }
+
+    // Відкриваємо модальне вікно
+
+    modal.classList.add("active");
+    document.body.classList.add("modal-open");
+
+    // Відображаємо кнопки джерел
+
+    renderStreamButtons();
+
+    // Автоматично запускаємо перше доступне джерело
+
+    if (currentStreams.length > 0) {
+
+        playStream(0);
+
+    } else {
+
+        showPlayerMessage(
+            "Для цього матчу немає доступних посилань трансляції."
+        );
+
+    }
+}
+
+
+// КНОПКИ ВИБОРУ ДЖЕРЕЛ
+
+function renderStreamButtons() {
+
+    const container = document.getElementById("streamButtons");
+
+    container.innerHTML = "";
+
+    currentStreams.forEach((stream, index) => {
+
+        const button = document.createElement("button");
+
+        button.className = "stream-btn";
+        button.textContent =
+            stream.name.toUpperCase() + " " + (index + 1);
+
+        button.addEventListener("click", () => {
+            playStream(index);
+        });
+
+        container.appendChild(button);
+
+    });
+
+}
+
+
+// ЗАПУСК ТРАНСЛЯЦІЇ
+
+function playStream(index) {
+
+    const stream = currentStreams[index];
+
+    if (!stream) return;
+
+    const container = document.getElementById("playerContainer");
+
+    // Видаляємо попередній iframe
+
+    const oldFrame = container.querySelector("iframe");
+
+    if (oldFrame) {
+        oldFrame.remove();
+    }
+
+    const message = document.getElementById("playerMessage");
+
+    if (message) {
+        message.remove();
+    }
+
+    // Створюємо iframe
+
+    const iframe = document.createElement("iframe");
+
+    iframe.src = stream.url;
+
+    iframe.setAttribute(
+        "allow",
+        "autoplay; fullscreen; picture-in-picture; encrypted-media"
+    );
+
+    iframe.setAttribute("allowfullscreen", "");
+
+    iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+
+    iframe.title = "Match stream";
+
+    container.appendChild(iframe);
+
+    // Активна кнопка
+
+    document
+        .querySelectorAll(".stream-btn")
+        .forEach((button, i) => {
+
+            button.classList.toggle(
+                "active",
+                i === index
+            );
+
+        });
+
+}
+
+
+// ПОВІДОМЛЕННЯ У ПЛЕЄРІ
+
+function showPlayerMessage(text) {
+
+    const container = document.getElementById("playerContainer");
+
+    const oldFrame = container.querySelector("iframe");
+
+    if (oldFrame) {
+        oldFrame.remove();
+    }
+
+    const oldMessage = document.getElementById("playerMessage");
+
+    if (oldMessage) {
+        oldMessage.remove();
+    }
+
+    const message = document.createElement("div");
+
+    message.className = "player-message";
+    message.id = "playerMessage";
+    message.textContent = text;
+
+    container.appendChild(message);
+
+}
+
+
+// ЗАКРИТТЯ ПЛЕЄРА
+
+function closePlayer() {
+
+    const modal = document.getElementById("playerModal");
+
+    const iframe = document.querySelector(
+        "#playerContainer iframe"
+    );
+
+    if (iframe) {
+        iframe.src = "about:blank";
+        iframe.remove();
+    }
+
+    modal.classList.remove("active");
+
+    document.body.classList.remove("modal-open");
+
+    currentStreams = [];
+}
+
+
+// ЗАКРИТТЯ ПРИ НАТИСКАННІ ПОЗА ВІКНОМ
+
+document.getElementById("playerModal").addEventListener(
+    "click",
+    event => {
+
+        if (event.target.id === "playerModal") {
+            closePlayer();
+        }
+
+    }
+);
+
+
+// ЗАКРИТТЯ КЛАВІШЕЮ ESCAPE
+
+document.addEventListener("keydown", event => {
+
+    if (event.key === "Escape") {
+        closePlayer();
+    }
+
+});
+
+
+// ПОШУК
+
 document.getElementById("search").addEventListener(
     "input",
     renderMatches
 );
 
+
+// ЗАПУСК
+
 loadMatches();
+
 </script>
 
 </body>
