@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -1077,6 +1076,24 @@ function getKickoffTimestamp(value) {
     return isNaN(date.getTime()) ? 0 : date.getTime();
 }
 
+/*
+   ГОЛОВНЕ ВИПРАВЛЕННЯ:
+
+   Якщо Matchora знайшов матч, використовуємо його kickoff.
+   Kingdome kick залишається резервним значенням,
+   коли Matchora не має відповідного матчу або часу.
+*/
+
+function getMatchKickoff(match) {
+    const matchoraKickoff = getKickoffTimestamp(match?.od?.kickoff);
+
+    if (matchoraKickoff) {
+        return matchoraKickoff;
+    }
+
+    return getKickoffTimestamp(match?.kick);
+}
+
 function formatTime(value) {
     const timestamp = getKickoffTimestamp(value);
 
@@ -1175,7 +1192,7 @@ function getStatus(match) {
         return {text:"LIVE",className:"live"};
     }
 
-    const start = getKickoffTimestamp(match.kick);
+    const start = getMatchKickoff(match);
 
     if (start && start > now) {
         return {text:"UPCOMING",className:"upcoming"};
@@ -1212,7 +1229,7 @@ function getStatusDescription(match) {
         "OT":"ОВЕРТАЙМ"
     };
 
-    return labels[od.status] || "";
+    return labels[String(od.status || "").toUpperCase()] || "";
 }
 
 /* ==========================================
@@ -1534,7 +1551,7 @@ function combineMatches() {
 
     function getSortGroup(match) {
         const status = getStatus(match);
-        const kickoff = getKickoffTimestamp(match.kick);
+        const kickoff = getMatchKickoff(match);
         const matchDate = getKyivDate(kickoff);
 
         if (status.className === "live") return 0;
@@ -1555,8 +1572,8 @@ function combineMatches() {
             return groupA - groupB;
         }
 
-        const timeA = getKickoffTimestamp(a.kick) || Infinity;
-        const timeB = getKickoffTimestamp(b.kick) || Infinity;
+        const timeA = getMatchKickoff(a) || Infinity;
+        const timeB = getMatchKickoff(b) || Infinity;
 
         return timeA - timeB;
     });
@@ -1807,7 +1824,14 @@ function renderMatches() {
 
         const score = od?.score || "";
         const minute = getStatusDescription(match);
-        const dateTime = formatCardDateTime(match.kick);
+
+        /*
+           Дата й час картки тепер беруться з Matchora kickoff.
+           Якщо Matchora не має kickoff — використовується Kingdome.
+        */
+        const dateTime = formatCardDateTime(
+            getMatchKickoff(match)
+        );
 
         const card = document.createElement("button");
         card.className = "match-card";
@@ -1949,8 +1973,11 @@ function openMatch(match) {
             ? `${home} ${od.score} ${away}`
             : match.match;
 
+    /*
+       У модальному вікні також використовуємо Matchora kickoff.
+    */
     document.getElementById("modalTime").textContent =
-        "Початок: " + formatTime(match.kick) + " · Київ";
+        "Початок: " + formatTime(getMatchKickoff(match)) + " · Київ";
 
     const status = getStatus(match);
 
