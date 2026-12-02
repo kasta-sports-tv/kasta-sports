@@ -4,12 +4,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kasta Sports Player</title>
+<title>KASTA SPORTS Player</title>
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/shaka-player@5.2.11/dist/controls.min.css">
 
 <style>
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
 
 html, body {
     margin: 0;
@@ -17,46 +20,366 @@ html, body {
     width: 100%;
     min-height: 100%;
     background: #000;
-    font-family: Arial, sans-serif;
+    font-family: Inter, Arial, sans-serif;
 }
 
 .player-container {
     width: 100%;
     max-width: 1100px;
-    margin: 0 auto;
     aspect-ratio: 16 / 9;
-    background: #000;
+    margin: 0 auto;
     position: relative;
     overflow: hidden;
+    background: #000;
+    color: #fff;
+    user-select: none;
 }
 
-video {
+.player-container video {
     width: 100%;
     height: 100%;
     object-fit: contain;
     background: #000;
 }
 
-#status {
+/* Приховуємо стандартні контролі Shaka */
+.shaka-controls-container,
+.shaka-controls-container * {
+    display: none !important;
+}
+
+/* Верхня панель */
+.top-bar {
     position: absolute;
-    left: 10px;
-    top: 10px;
-    z-index: 10;
-    color: white;
-    background: rgba(0,0,0,.7);
-    padding: 7px 10px;
-    border-radius: 5px;
+    z-index: 5;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 17px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(to bottom, rgba(0,0,0,.85), transparent);
+    transition: opacity .25s;
+}
+
+.brand {
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+}
+
+.brand span {
+    color: #ed1c24;
+}
+
+.live-status {
+    display: flex;
+    align-items: center;
+    gap: 7px;
     font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .8px;
+    color: #ff3535;
+    background: rgba(0,0,0,.45);
+    padding: 6px 10px;
+    border-radius: 4px;
+}
+
+.live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ff2929;
+    box-shadow: 0 0 9px #ff2929;
+    animation: pulse 1.4s infinite;
+}
+
+@keyframes pulse {
+    50% { opacity: .35; }
+}
+
+/* Центральна кнопка */
+.center-play {
+    position: absolute;
+    z-index: 6;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 68px;
+    height: 68px;
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 50%;
+    background: rgba(20,20,20,.75);
+    color: #fff;
+    font-size: 27px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.center-play:hover {
+    background: #ed1c24;
+    border-color: #ed1c24;
+    transform: translate(-50%, -50%) scale(1.08);
+}
+
+.center-play.hidden {
+    display: none;
+}
+
+/* Нижня панель */
+.bottom-panel {
+    position: absolute;
+    z-index: 7;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 38px 18px 14px;
+    background: linear-gradient(transparent, rgba(0,0,0,.92));
+    transition: opacity .25s;
+}
+
+.timeline {
+    width: 100%;
+    height: 4px;
+    appearance: none;
+    background: rgba(255,255,255,.35);
+    outline: none;
+    cursor: pointer;
+    display: block;
+    margin: 0 0 13px;
+    border-radius: 5px;
+}
+
+.timeline::-webkit-slider-thumb {
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ed1c24;
+    box-shadow: 0 0 8px rgba(237,28,36,.8);
+}
+
+.timeline::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border: none;
+    border-radius: 50%;
+    background: #ed1c24;
+}
+
+.controls-row {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.control-btn {
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+    font-size: 19px;
+    padding: 5px;
+    min-width: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.control-btn:hover {
+    color: #ed1c24;
+}
+
+.time-display {
+    font-size: 12px;
+    color: #ddd;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.spacer {
+    flex: 1;
+}
+
+.volume-box {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.volume-slider {
+    width: 75px;
+    accent-color: #ed1c24;
+    cursor: pointer;
+}
+
+.menu-wrap {
+    position: relative;
+}
+
+.menu {
+    position: absolute;
+    bottom: 42px;
+    right: 0;
+    min-width: 155px;
+    padding: 8px;
+    border: 1px solid #303030;
+    border-radius: 9px;
+    background: #171719;
+    box-shadow: 0 8px 25px rgba(0,0,0,.7);
+    display: none;
+    max-height: 230px;
+    overflow-y: auto;
+}
+
+.menu.open {
+    display: block;
+}
+
+.menu-title {
+    color: #999;
+    font-size: 11px;
+    padding: 7px 9px;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+}
+
+.menu-item {
+    width: 100%;
+    padding: 9px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #ddd;
+    text-align: left;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.menu-item:hover {
+    background: #292929;
+}
+
+.menu-item.active {
+    color: #ff3038;
+    font-weight: bold;
+}
+
+.menu-item.active::after {
+    content: "✓";
+    float: right;
+}
+
+.player-container.idle .top-bar,
+.player-container.idle .bottom-panel,
+.player-container.idle .center-play {
+    opacity: 0;
     pointer-events: none;
 }
 
-#status.error { color: #ff7777; }
+.player-container.paused .top-bar,
+.player-container.paused .bottom-panel {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.player-container.paused .center-play {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.loading {
+    position: absolute;
+    z-index: 8;
+    top: 50%;
+    left: 50%;
+    width: 42px;
+    height: 42px;
+    margin: -21px;
+    border: 3px solid rgba(255,255,255,.15);
+    border-top-color: #ed1c24;
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+    display: none;
+    pointer-events: none;
+}
+
+.loading.show {
+    display: block;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.status-message {
+    position: absolute;
+    z-index: 10;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 7px 12px;
+    border-radius: 5px;
+    background: rgba(0,0,0,.8);
+    font-size: 12px;
+    color: #fff;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .2s;
+}
+
+.status-message.show {
+    opacity: 1;
+}
+
+@media (max-width: 600px) {
+    .top-bar {
+        padding: 10px 12px;
+    }
+
+    .brand {
+        font-size: 13px;
+    }
+
+    .bottom-panel {
+        padding: 28px 10px 8px;
+    }
+
+    .controls-row {
+        gap: 7px;
+    }
+
+    .control-btn {
+        font-size: 16px;
+        min-width: 24px;
+    }
+
+    .volume-slider {
+        width: 48px;
+    }
+
+    .time-display {
+        font-size: 10px;
+    }
+
+    .center-play {
+        width: 54px;
+        height: 54px;
+        font-size: 23px;
+    }
+}
 </style>
 </head>
 
 <body>
 
 <div class="player-container"
+     id="playerContainer"
      data-shaka-player-container
      data-shaka-player-cast-receiver-id="1BA79154">
 
@@ -64,10 +387,76 @@ video {
            data-shaka-player
            autoplay
            muted
-           playsinline
-           controls></video>
+           playsinline></video>
 
-    <div id="status">Завантаження плеєра...</div>
+    <div class="top-bar">
+        <div class="brand">KASTA <span>SPORTS</span></div>
+
+        <div class="live-status" id="liveStatus">
+            <span class="live-dot"></span>
+            <span id="liveText">LIVE</span>
+        </div>
+    </div>
+
+    <button class="center-play" id="centerPlay">▶</button>
+
+    <div class="loading" id="loading"></div>
+
+    <div class="status-message" id="statusMessage"></div>
+
+    <div class="bottom-panel" id="bottomPanel">
+
+        <input class="timeline"
+               id="timeline"
+               type="range"
+               min="0"
+               max="1000"
+               value="1000"
+               step="0.1">
+
+        <div class="controls-row">
+
+            <button class="control-btn" id="playBtn" title="Play/Pause">▶</button>
+
+            <button class="control-btn" id="backBtn" title="Назад 10 секунд">↶</button>
+
+            <button class="control-btn" id="forwardBtn" title="Вперед 10 секунд">↷</button>
+
+            <div class="time-display" id="timeDisplay">LIVE</div>
+
+            <div class="spacer"></div>
+
+            <div class="volume-box">
+                <button class="control-btn" id="muteBtn" title="Звук">🔇</button>
+                <input class="volume-slider"
+                       id="volumeSlider"
+                       type="range"
+                       min="0"
+                       max="1"
+                       step="0.05"
+                       value="1">
+            </div>
+
+            <div class="menu-wrap">
+                <button class="control-btn" id="qualityBtn" title="Якість">⚙</button>
+                <div class="menu" id="qualityMenu">
+                    <div class="menu-title">Якість відео</div>
+                    <div id="qualityOptions"></div>
+                </div>
+            </div>
+
+            <div class="menu-wrap">
+                <button class="control-btn" id="speedBtn" title="Швидкість">1×</button>
+                <div class="menu" id="speedMenu">
+                    <div class="menu-title">Швидкість</div>
+                    <div id="speedOptions"></div>
+                </div>
+            </div>
+
+            <button class="control-btn" id="fullscreenBtn" title="На весь екран">⛶</button>
+
+        </div>
+    </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/shaka-player@5.2.11/dist/shaka-player.ui.min.js"></script>
@@ -85,12 +474,15 @@ const KID = '2357a3e2fe6f07c42c00ee9eec769a27';
 const KEY = '061d7a73d6f4b13160e3d9fdbc154a0a';
 
 const video = document.getElementById('video');
-const status = document.getElementById('status');
+const container = document.getElementById('playerContainer');
 
-function setStatus(message, error = false) {
-    status.textContent = message;
-    status.classList.toggle('error', error);
-}
+const el = id => document.getElementById(id);
+
+let player;
+let idleTimer;
+let seeking = false;
+let currentQuality = 'auto';
+let currentSpeed = 1;
 
 function base64url(value) {
     return btoa(unescape(encodeURIComponent(value)))
@@ -99,32 +491,241 @@ function base64url(value) {
         .replace(/=/g, '');
 }
 
-function logError(error) {
+function setMessage(message, error = false) {
+    const box = el('statusMessage');
+    box.textContent = message;
+    box.style.color = error ? '#ff5555' : '#fff';
+    box.classList.add('show');
+
+    clearTimeout(box._timer);
+    box._timer = setTimeout(() => {
+        box.classList.remove('show');
+    }, 3500);
+}
+
+function formatTime(seconds) {
+    if (!Number.isFinite(seconds) || seconds < 0) seconds = 0;
+
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = Math.floor(seconds % 60);
+
+    if (h > 0) {
+        return h + ':' + String(m).padStart(2, '0') + ':' +
+               String(s).padStart(2, '0');
+    }
+
+    return m + ':' + String(s).padStart(2, '0');
+}
+
+function togglePlay() {
+    if (video.paused) {
+        video.play().catch(() => setMessage('Не вдалося запустити відео', true));
+    } else {
+        video.pause();
+    }
+}
+
+function updatePlayButton() {
+    const paused = video.paused;
+    el('playBtn').textContent = paused ? '▶' : 'Ⅱ';
+    el('centerPlay').textContent = paused ? '▶' : 'Ⅱ';
+    container.classList.toggle('paused', paused);
+}
+
+function showControls() {
+    container.classList.remove('idle');
+    clearTimeout(idleTimer);
+
+    if (!video.paused) {
+        idleTimer = setTimeout(() => {
+            container.classList.add('idle');
+            closeMenus();
+        }, 3500);
+    }
+}
+
+function closeMenus() {
+    el('qualityMenu').classList.remove('open');
+    el('speedMenu').classList.remove('open');
+}
+
+function updateVolume() {
+    const muted = video.muted || video.volume === 0;
+
+    el('muteBtn').textContent = muted ? '🔇' :
+        video.volume < 0.5 ? '🔉' : '🔊';
+
+    el('volumeSlider').value = video.volume;
+}
+
+function updateTimeline() {
+    if (!player || seeking) return;
+
+    const live = player.isLive();
+    const range = player.seekRange();
+
+    if (live && range && Number.isFinite(range.end) &&
+        Number.isFinite(range.start)) {
+
+        const duration = Math.max(0, range.end - range.start);
+        const current = Math.max(0, video.currentTime - range.start);
+
+        el('timeline').max = Math.max(1, duration);
+        el('timeline').value = Math.min(duration, current);
+
+        const behind = Math.max(0, range.end - video.currentTime);
+
+        if (behind <= 3) {
+            el('liveText').textContent = 'LIVE';
+            el('liveStatus').style.opacity = '1';
+            el('timeDisplay').textContent = 'LIVE';
+        } else {
+            el('liveText').textContent = 'LIVE';
+            el('liveStatus').style.opacity = '1';
+            el('timeDisplay').textContent = '-' + formatTime(behind);
+        }
+
+    } else {
+        const duration = Number.isFinite(video.duration) ? video.duration : 0;
+
+        el('timeline').max = duration || 1;
+        el('timeline').value = video.currentTime || 0;
+
+        el('timeDisplay').textContent =
+            formatTime(video.currentTime) + ' / ' + formatTime(duration);
+
+        el('liveStatus').style.opacity = '0';
+    }
+}
+
+function seekToLive() {
+    if (!player || !player.isLive()) return;
+
+    const range = player.seekRange();
+    if (range && Number.isFinite(range.end)) {
+        video.currentTime = Math.max(range.start, range.end - 0.5);
+    }
+}
+
+function buildQualityMenu() {
+    if (!player) return;
+
+    const tracks = player.getVariantTracks();
+    const options = el('qualityOptions');
+    options.innerHTML = '';
+
+    const auto = document.createElement('button');
+    auto.className = 'menu-item' +
+        (currentQuality === 'auto' ? ' active' : '');
+    auto.textContent = 'Автоматично';
+
+    auto.onclick = () => {
+        player.configure({abr: {enabled: true}});
+        currentQuality = 'auto';
+        updateQualityMenu();
+        setMessage('Якість: Автоматично');
+    };
+
+    options.appendChild(auto);
+
+    const heights = [...new Set(
+        tracks
+            .filter(t => t.height > 0)
+            .map(t => t.height)
+    )].sort((a, b) => b - a);
+
+    heights.forEach(height => {
+        const button = document.createElement('button');
+        const selected = currentQuality === String(height);
+
+        button.className = 'menu-item' + (selected ? ' active' : '');
+        button.textContent = height + 'p';
+
+        button.onclick = () => {
+            const variants = tracks.filter(t => t.height === height);
+
+            if (!variants.length) return;
+
+            // Обираємо варіант із найвищим бітрейтом
+            variants.sort((a, b) => (b.bandwidth || 0) - (a.bandwidth || 0));
+
+            player.configure({abr: {enabled: false}});
+            player.selectVariantTrack(variants[0], true);
+
+            currentQuality = String(height);
+            updateQualityMenu();
+            setMessage('Якість: ' + height + 'p');
+        };
+
+        options.appendChild(button);
+    });
+
+    if (heights.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'menu-item';
+        empty.textContent = 'Якість недоступна';
+        options.appendChild(empty);
+    }
+}
+
+function updateQualityMenu() {
+    buildQualityMenu();
+}
+
+function buildSpeedMenu() {
+    const speeds = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+    const options = el('speedOptions');
+
+    options.innerHTML = '';
+
+    speeds.forEach(speed => {
+        const button = document.createElement('button');
+
+        button.className = 'menu-item' +
+            (currentSpeed === speed ? ' active' : '');
+
+        button.textContent = speed === 1 ? 'Нормальна' : speed + '×';
+
+        button.onclick = () => {
+            video.playbackRate = speed;
+            currentSpeed = speed;
+            el('speedBtn').textContent = speed + '×';
+            buildSpeedMenu();
+            closeMenus();
+            setMessage('Швидкість: ' + speed + '×');
+        };
+
+        options.appendChild(button);
+    });
+}
+
+function handleError(error) {
     console.error('[SHAKA ERROR]', error);
 
+    el('loading').classList.remove('show');
+
     if (error && error.code) {
-        setStatus('Помилка Shaka: ' + error.code, true);
+        setMessage('Помилка Shaka: ' + error.code, true);
         console.error('Категорія:', error.category);
         console.error('Дані:', error.data);
     } else {
-        setStatus('Помилка: ' + error, true);
+        setMessage('Помилка: ' + error, true);
     }
 }
 
 async function initPlayer() {
     try {
-        // UI має бути створений до цієї функції
         const ui = video.ui;
 
         if (!ui) {
-            throw new Error('Shaka UI не створив інтерфейс');
+            throw new Error('Shaka UI не ініціалізувався');
         }
 
         const controls = ui.getControls();
-        const player = controls.getPlayer();
+        player = controls.getPlayer();
 
         window.player = player;
-        window.shakaUI = ui;
 
         player.configure({
             drm: {
@@ -189,30 +790,154 @@ async function initPlayer() {
         });
 
         player.addEventListener('error', event => {
-            logError(event.detail);
+            handleError(event.detail);
         });
 
-        controls.addEventListener('error', event => {
-            logError(event.detail);
+        player.addEventListener('trackschanged', () => {
+            updateQualityMenu();
+        });
+
+        player.addEventListener('adaptation', () => {
+            if (currentQuality === 'auto') {
+                updateQualityMenu();
+            }
         });
 
         video.addEventListener('playing', () => {
-            setStatus('Відтворюється');
+            el('loading').classList.remove('show');
+            updatePlayButton();
+            showControls();
         });
 
         video.addEventListener('waiting', () => {
-            setStatus('Буферизація...');
+            el('loading').classList.add('show');
+            showControls();
         });
 
         video.addEventListener('stalled', () => {
-            setStatus('Очікування даних...');
+            el('loading').classList.add('show');
         });
 
-        video.addEventListener('pause', () => {
-            if (!video.ended) setStatus('Пауза');
+        video.addEventListener('canplay', () => {
+            el('loading').classList.remove('show');
         });
 
-        setStatus('Підключення до потоку...');
+        video.addEventListener('play', updatePlayButton);
+        video.addEventListener('pause', updatePlayButton);
+
+        video.addEventListener('volumechange', updateVolume);
+
+        video.addEventListener('timeupdate', updateTimeline);
+        video.addEventListener('durationchange', updateTimeline);
+        video.addEventListener('progress', updateTimeline);
+
+        el('playBtn').onclick = togglePlay;
+        el('centerPlay').onclick = togglePlay;
+
+        el('backBtn').onclick = () => {
+            if (player && player.isLive()) {
+                video.currentTime = Math.max(
+                    player.seekRange().start,
+                    video.currentTime - 10
+                );
+            } else {
+                video.currentTime = Math.max(0, video.currentTime - 10);
+            }
+        };
+
+        el('forwardBtn').onclick = () => {
+            if (player && player.isLive()) {
+                video.currentTime = Math.min(
+                    player.seekRange().end,
+                    video.currentTime + 10
+                );
+            } else {
+                video.currentTime = Math.min(
+                    video.duration || Infinity,
+                    video.currentTime + 10
+                );
+            }
+        };
+
+        el('muteBtn').onclick = () => {
+            video.muted = !video.muted;
+            if (!video.muted && video.volume === 0) video.volume = 1;
+            updateVolume();
+        };
+
+        el('volumeSlider').oninput = event => {
+            video.volume = Number(event.target.value);
+            video.muted = video.volume === 0;
+            updateVolume();
+        };
+
+        el('timeline').addEventListener('input', event => {
+            if (!player) return;
+
+            seeking = true;
+
+            const range = player.seekRange();
+
+            if (player.isLive()) {
+                video.currentTime = range.start + Number(event.target.value);
+            } else {
+                video.currentTime = Number(event.target.value);
+            }
+        });
+
+        el('timeline').addEventListener('change', () => {
+            seeking = false;
+            updateTimeline();
+        });
+
+        el('qualityBtn').onclick = event => {
+            event.stopPropagation();
+            el('speedMenu').classList.remove('open');
+            el('qualityMenu').classList.toggle('open');
+        };
+
+        el('speedBtn').onclick = event => {
+            event.stopPropagation();
+            el('qualityMenu').classList.remove('open');
+            el('speedMenu').classList.toggle('open');
+        };
+
+        el('fullscreenBtn').onclick = async () => {
+            try {
+                if (!document.fullscreenElement) {
+                    await container.requestFullscreen();
+                } else {
+                    await document.exitFullscreen();
+                }
+            } catch (error) {
+                console.warn('[FULLSCREEN]', error);
+            }
+        };
+
+        el('liveStatus').onclick = seekToLive;
+
+        document.addEventListener('click', event => {
+            if (!event.target.closest('.menu-wrap')) {
+                closeMenus();
+            }
+        });
+
+        container.addEventListener('mousemove', showControls);
+        container.addEventListener('touchstart', showControls, {passive: true});
+        container.addEventListener('click', event => {
+            if (event.target === video) showControls();
+        });
+
+        document.addEventListener('fullscreenchange', () => {
+            el('fullscreenBtn').textContent =
+                document.fullscreenElement ? '⛶' : '⛶';
+        });
+
+        buildSpeedMenu();
+        updateVolume();
+
+        setMessage('Підключення до трансляції...');
+        el('loading').classList.add('show');
 
         const streamUrl = PROXY_BASE + base64url(MANIFEST_URL);
 
@@ -221,29 +946,31 @@ async function initPlayer() {
         await player.load(streamUrl);
 
         console.log('[SHAKA] Потік завантажено');
-        setStatus('Потік завантажено');
+
+        buildQualityMenu();
+        el('loading').classList.remove('show');
 
         video.play().catch(error => {
             console.warn('[AUTOPLAY]', error);
-            setStatus('Натисни Play для запуску');
+            setMessage('Натисни Play для запуску');
         });
 
+        updateTimeline();
+        updatePlayButton();
+        showControls();
+
     } catch (error) {
-        logError(error);
+        handleError(error);
     }
 }
 
-function initFailed(event) {
-    console.error('[SHAKA UI LOAD FAILED]', event.detail);
-    setStatus('Не вдалося завантажити Shaka UI', true);
-}
+document.addEventListener('shaka-ui-loaded', initPlayer, {once: true});
 
-// Чекаємо, поки Shaka UI створить інтерфейс
-document.addEventListener('shaka-ui-loaded', initPlayer, { once: true });
+document.addEventListener('shaka-ui-load-failed', event => {
+    console.error('[UI FAILED]', event.detail);
+    setMessage('Не вдалося завантажити Shaka UI', true);
+});
 
-document.addEventListener('shaka-ui-load-failed', initFailed, { once: true });
-
-// Якщо подія вже відбулася до встановлення обробника
 if (video.ui) {
     initPlayer();
 }
