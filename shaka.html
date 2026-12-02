@@ -32,7 +32,7 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100%;
+      min-height: 100%;
       background: #000;
     }
 
@@ -58,20 +58,22 @@
       background: #000;
     }
 
-    .status {
+    #status {
       position: absolute;
       z-index: 10;
       top: 12px;
       left: 12px;
-      padding: 7px 12px;
+      right: 12px;
+      padding: 9px 12px;
       border-radius: 4px;
-      background: rgba(0, 0, 0, .75);
-      color: white;
+      background: rgba(0, 0, 0, .8);
+      color: #fff;
       font: 13px Arial, sans-serif;
+      overflow-wrap: anywhere;
       pointer-events: none;
     }
 
-    .status:empty {
+    #status:empty {
       display: none;
     }
 
@@ -97,7 +99,7 @@
       poster="https://peach.blender.org/wp-content/uploads/bbb-splash.png"
     ></video>
 
-    <div class="status" id="status">
+    <div id="status">
       Ініціалізація плеєра...
     </div>
 
@@ -106,17 +108,22 @@
   <script>
 
     // =========================================
-    // CONFIGURATION
+    // STREAM
     // =========================================
 
     const manifestUri =
       'https://live-pv-ta.amazon.fastly-edge.com/gru-nitro/live/clients/dash/enc//orhlovwjv8/out/v1/3fbdf8c3ec6743d085d32dace1764176/cenc.mpd';
 
+
+    // =========================================
+    // CLEARKEY
+    // =========================================
+
     const CLEARKEY_ID =
-      '061d7a73d6f4b13160e3d9fdbc154a0a';
+      '2357a3e2fe6f07c42c00ee9eec769a27';
 
     const CLEARKEY_KEY =
-      '2357a3e2fe6f07c42c00ee9eec769a27';
+      '061d7a73d6f4b13160e3d9fdbc154a0a';
 
 
     // =========================================
@@ -132,35 +139,120 @@
     let controls = null;
 
 
+    // =========================================
+    // STATUS
+    // =========================================
+
     function setStatus(message) {
+
       statusBox.textContent = message;
+
       console.log('[PLAYER]', message);
+
     }
 
 
     // =========================================
-    // ERROR HANDLING
+    // ERROR DIAGNOSTICS
     // =========================================
 
     function onPlayerErrorEvent(event) {
+
       onPlayerError(event.detail);
+
     }
 
+
     function onUIErrorEvent(event) {
+
       onPlayerError(event.detail);
+
     }
+
 
     function onPlayerError(error) {
 
+      console.error('========== SHAKA ERROR ==========');
+
+      console.error('FULL ERROR:', error);
+
+      console.error('ERROR CODE:', error.code);
+
+      console.error('ERROR CATEGORY:', error.category);
+
+      console.error('ERROR DATA:', error.data);
+
       console.error(
-        'SHAKA ERROR:',
-        error.code,
-        error
+        'ERROR MESSAGE:',
+        error.message || 'No message'
       );
 
-      setStatus(
-        'Помилка Shaka: ' + error.code
+      if (error.data && error.data.length) {
+
+        console.error('FAILED URL:', error.data[0]);
+
+        console.error('HTTP STATUS:', error.data[1]);
+
+        console.error('SERVER RESPONSE:', error.data[2]);
+
+      }
+
+      console.error('=================================');
+
+      let message = 'Помилка Shaka: ' + error.code;
+
+      if (error.code === 1001) {
+        message += ' — перевір HTTP-запит і відповідь сервера';
+      }
+
+      setStatus(message);
+
+    }
+
+
+    // =========================================
+    // NETWORK REQUEST DIAGNOSTICS
+    // =========================================
+
+    function setupNetworkDiagnostics(player) {
+
+      const networkingEngine = player.getNetworkingEngine();
+
+      if (!networkingEngine) {
+        console.error('Networking engine unavailable');
+        return;
+      }
+
+      networkingEngine.registerRequestFilter(
+        (type, request) => {
+
+          console.log(
+            '[REQUEST]',
+            'TYPE:',
+            type,
+            'URL:',
+            request.uris
+          );
+
+        }
       );
+
+      networkingEngine.registerResponseFilter(
+        (type, response) => {
+
+          console.log(
+            '[RESPONSE]',
+            'TYPE:',
+            type,
+            'URL:',
+            response.uri,
+            'STATUS:',
+            response.status
+          );
+
+        }
+      );
+
     }
 
 
@@ -169,31 +261,40 @@
     // =========================================
 
     video.addEventListener('playing', () => {
+
       setStatus('');
+
+      console.log('VIDEO PLAYING');
+
     });
 
     video.addEventListener('waiting', () => {
+
       setStatus('Буферизація...');
+
     });
 
     video.addEventListener('stalled', () => {
+
       setStatus('Очікування даних...');
+
     });
 
     video.addEventListener('canplay', () => {
+
       console.log('VIDEO CAN PLAY');
+
     });
 
     video.addEventListener('error', () => {
-      console.error(
-        'VIDEO ERROR:',
-        video.error
-      );
+
+      console.error('VIDEO ERROR:', video.error);
+
     });
 
 
     // =========================================
-    // PLAYER INITIALIZATION
+    // INITIALIZATION
     // =========================================
 
     async function init() {
@@ -203,8 +304,13 @@
       ui = video.ui;
 
       if (!ui) {
+
         setStatus('Shaka UI не ініціалізовано');
+
+        console.error('Shaka UI unavailable');
+
         return;
+
       }
 
       controls = ui.getControls();
@@ -212,7 +318,11 @@
       player = controls.getPlayer();
 
       window.player = player;
+
       window.ui = ui;
+
+
+      // Error listeners
 
       player.addEventListener(
         'error',
@@ -225,8 +335,13 @@
       );
 
 
+      // Network diagnostics
+
+      setupNetworkDiagnostics(player);
+
+
       // =====================================
-      // LIVE DASH CONFIGURATION
+      // PLAYER CONFIGURATION
       // =====================================
 
       player.configure({
@@ -292,11 +407,11 @@
 
       try {
 
-        setStatus('Завантаження Live-потоку...');
+        setStatus('Завантаження Live DASH...');
 
         await player.load(manifestUri);
 
-        console.log('STREAM LOADED');
+        console.log('========== STREAM LOADED ==========');
 
         console.log(
           'ASSET:',
@@ -314,19 +429,30 @@
         );
 
         console.log(
-          'VARIANTS:',
+          'VARIANT TRACKS:',
           player.getVariantTracks()
         );
 
         console.log(
-          'VIDEO READY:',
+          'VIDEO READY STATE:',
           video.readyState
         );
 
+        console.log(
+          'VIDEO NETWORK STATE:',
+          video.networkState
+        );
+
+        console.log('===================================');
+
         if (player.isLive()) {
+
           setStatus('LIVE — потік завантажено');
+
         } else {
+
           setStatus('Потік завантажено');
+
         }
 
       } catch (error) {
