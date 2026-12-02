@@ -1,502 +1,270 @@
 
 <!DOCTYPE html>
 <html lang="uk">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kasta Sports Player</title>
 
-  <title>Shaka Live Player</title>
+<link rel="stylesheet"
+href="https://cdn.jsdelivr.net/npm/shaka-player@5.2.11/dist/controls.min.css">
 
-  <!-- Shaka Player 5.2.11 -->
-  <script src="https://cdn.jsdelivr.net/npm/shaka-player@5.2.11/dist/shaka-player.ui.min.js"></script>
+<style>
+* {
+    box-sizing: border-box;
+}
 
-  <link
-    rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/shaka-player@5.2.11/dist/controls.min.css"
-  >
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
+    background: #000;
+    font-family: Arial, sans-serif;
+}
 
-  <!-- Chromecast -->
-  <script
-    defer
-    src="https://cdn.jsdelivr.net/npm/shaka-player@5.2.11/dist/cast-boot.js">
-  </script>
+.player-container {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    position: relative;
+    overflow: hidden;
+}
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #000;
+}
 
-    html,
-    body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      min-height: 100%;
-      background: #000;
-    }
+#status {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    z-index: 10;
+    color: white;
+    background: rgba(0,0,0,.7);
+    padding: 7px 10px;
+    border-radius: 5px;
+    font-size: 12px;
+    pointer-events: none;
+}
 
-    body {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
+#status.error {
+    color: #ff7777;
+}
 
-    [data-shaka-player-container] {
-      position: relative;
-      width: 100%;
-      max-width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #000;
-      overflow: hidden;
-    }
-
-    video[data-shaka-player] {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      background: #000;
-    }
-
-    #status {
-      position: absolute;
-      z-index: 10;
-      top: 12px;
-      left: 12px;
-      right: 12px;
-      padding: 9px 12px;
-      border-radius: 4px;
-      background: rgba(0, 0, 0, .8);
-      color: #fff;
-      font: 13px Arial, sans-serif;
-      overflow-wrap: anywhere;
-      pointer-events: none;
-    }
-
-    #status:empty {
-      display: none;
-    }
-
-    @media (max-width: 600px) {
-      [data-shaka-player-container] {
+@media (max-width: 600px) {
+    .player-container {
         width: 100%;
-      }
     }
-  </style>
+}
+</style>
 </head>
 
 <body>
 
-  <div
-    data-shaka-player-container
-    data-shaka-player-cast-receiver-id="1BA79154"
-  >
+<div class="player-container"
+     data-shaka-player-container
+     data-shaka-player-cast-receiver-id="1BA79154">
 
     <video
-      playsinline
-      data-shaka-player
-      id="video"
-      poster="https://peach.blender.org/wp-content/uploads/bbb-splash.png"
-    ></video>
+        id="video"
+        data-shaka-player
+        autoplay
+        muted
+        playsinline
+        controls>
+    </video>
 
-    <div id="status">
-      Ініціалізація плеєра...
-    </div>
+    <div id="status">Завантаження плеєра...</div>
+</div>
 
-  </div>
+<script src="https://cdn.jsdelivr.net/npm/shaka-player@5.2.11/dist/shaka-player.ui.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/shaka-player@5.2.11/dist/cast-boot.js"></script>
 
-  <script>
+<script>
+(async function () {
+    'use strict';
 
-    // =========================================
-    // STREAM
-    // =========================================
+    const MANIFEST_URL =
+        'https://live-pv-ta.amazon.fastly-edge.com/gru-nitro/live/clients/dash/enc/orhlovwjv8/out/v1/3fbdf8c3ec6743d085d32dace1764176/cenc.mpd';
 
-    const manifestUri =
-      'https://live-pv-ta.amazon.fastly-edge.com/gru-nitro/live/clients/dash/enc//orhlovwjv8/out/v1/3fbdf8c3ec6743d085d32dace1764176/cenc.mpd';
+    const PROXY_BASE =
+        'https://streamzlive.xyz/proxy.php/';
 
+    const KID =
+        '2357a3e2fe6f07c42c00ee9eec769a27';
 
-    // =========================================
-    // CLEARKEY
-    // =========================================
-
-    const CLEARKEY_ID =
-      '2357a3e2fe6f07c42c00ee9eec769a27';
-
-    const CLEARKEY_KEY =
-      '061d7a73d6f4b13160e3d9fdbc154a0a';
-
-
-    // =========================================
-    // ELEMENTS
-    // =========================================
+    const KEY =
+        '061d7a73d6f4b13160e3d9fdbc154a0a';
 
     const video = document.getElementById('video');
+    const status = document.getElementById('status');
 
-    const statusBox = document.getElementById('status');
-
-    let player = null;
-    let ui = null;
-    let controls = null;
-
-
-    // =========================================
-    // STATUS
-    // =========================================
-
-    function setStatus(message) {
-
-      statusBox.textContent = message;
-
-      console.log('[PLAYER]', message);
-
+    function setStatus(message, error = false) {
+        status.textContent = message;
+        status.classList.toggle('error', error);
     }
 
-
-    // =========================================
-    // ERROR DIAGNOSTICS
-    // =========================================
-
-    function onPlayerErrorEvent(event) {
-
-      onPlayerError(event.detail);
-
+    function base64url(value) {
+        return btoa(unescape(encodeURIComponent(value)))
+            .replace(/\+/g, '-')
+            .replace(/\//g, '_')
+            .replace(/=/g, '');
     }
 
-
-    function onUIErrorEvent(event) {
-
-      onPlayerError(event.detail);
-
+    function proxyUrl(url) {
+        return PROXY_BASE + base64url(url);
     }
 
-
-    function onPlayerError(error) {
-
-      console.error('========== SHAKA ERROR ==========');
-
-      console.error('FULL ERROR:', error);
-
-      console.error('ERROR CODE:', error.code);
-
-      console.error('ERROR CATEGORY:', error.category);
-
-      console.error('ERROR DATA:', error.data);
-
-      console.error(
-        'ERROR MESSAGE:',
-        error.message || 'No message'
-      );
-
-      if (error.data && error.data.length) {
-
-        console.error('FAILED URL:', error.data[0]);
-
-        console.error('HTTP STATUS:', error.data[1]);
-
-        console.error('SERVER RESPONSE:', error.data[2]);
-
-      }
-
-      console.error('=================================');
-
-      let message = 'Помилка Shaka: ' + error.code;
-
-      if (error.code === 1001) {
-        message += ' — перевір HTTP-запит і відповідь сервера';
-      }
-
-      setStatus(message);
-
-    }
-
-
-    // =========================================
-    // NETWORK REQUEST DIAGNOSTICS
-    // =========================================
-
-    function setupNetworkDiagnostics(player) {
-
-      const networkingEngine = player.getNetworkingEngine();
-
-      if (!networkingEngine) {
-        console.error('Networking engine unavailable');
-        return;
-      }
-
-      networkingEngine.registerRequestFilter(
-        (type, request) => {
-
-          console.log(
-            '[REQUEST]',
-            'TYPE:',
-            type,
-            'URL:',
-            request.uris
-          );
-
-        }
-      );
-
-      networkingEngine.registerResponseFilter(
-        (type, response) => {
-
-          console.log(
-            '[RESPONSE]',
-            'TYPE:',
-            type,
-            'URL:',
-            response.uri,
-            'STATUS:',
-            response.status
-          );
-
-        }
-      );
-
-    }
-
-
-    // =========================================
-    // VIDEO EVENTS
-    // =========================================
-
-    video.addEventListener('playing', () => {
-
-      setStatus('');
-
-      console.log('VIDEO PLAYING');
-
-    });
-
-    video.addEventListener('waiting', () => {
-
-      setStatus('Буферизація...');
-
-    });
-
-    video.addEventListener('stalled', () => {
-
-      setStatus('Очікування даних...');
-
-    });
-
-    video.addEventListener('canplay', () => {
-
-      console.log('VIDEO CAN PLAY');
-
-    });
-
-    video.addEventListener('error', () => {
-
-      console.error('VIDEO ERROR:', video.error);
-
-    });
-
-
-    // =========================================
-    // INITIALIZATION
-    // =========================================
-
-    async function init() {
-
-      setStatus('Підключення Shaka Player...');
-
-      ui = video.ui;
-
-      if (!ui) {
-
-        setStatus('Shaka UI не ініціалізовано');
-
-        console.error('Shaka UI unavailable');
-
-        return;
-
-      }
-
-      controls = ui.getControls();
-
-      player = controls.getPlayer();
-
-      window.player = player;
-
-      window.ui = ui;
-
-
-      // Error listeners
-
-      player.addEventListener(
-        'error',
-        onPlayerErrorEvent
-      );
-
-      controls.addEventListener(
-        'error',
-        onUIErrorEvent
-      );
-
-
-      // Network diagnostics
-
-      setupNetworkDiagnostics(player);
-
-
-      // =====================================
-      // PLAYER CONFIGURATION
-      // =====================================
-
-      player.configure({
-
-        streaming: {
-
-          bufferingGoal: 30,
-
-          rebufferingGoal: 2,
-
-          bufferBehind: 30,
-
-          retryParameters: {
-
-            maxAttempts: 4,
-
-            baseDelay: 1000,
-
-            backoffFactor: 2,
-
-            fuzzFactor: 0.5,
-
-            timeout: 30000
-
-          }
-
-        },
-
-        manifest: {
-
-          retryParameters: {
-
-            maxAttempts: 4,
-
-            baseDelay: 1000,
-
-            backoffFactor: 2,
-
-            fuzzFactor: 0.5,
-
-            timeout: 30000
-
-          }
-
-        },
-
-        drm: {
-
-          clearKeys: {
-
-            [CLEARKEY_ID]: CLEARKEY_KEY
-
-          }
-
-        }
-
-      });
-
-
-      // =====================================
-      // LOAD STREAM
-      // =====================================
-
-      try {
-
-        setStatus('Завантаження Live DASH...');
-
-        await player.load(manifestUri);
-
-        console.log('========== STREAM LOADED ==========');
-
-        console.log(
-          'ASSET:',
-          player.getAssetUri()
-        );
-
-        console.log(
-          'IS LIVE:',
-          player.isLive()
-        );
-
-        console.log(
-          'KEY SYSTEM:',
-          player.keySystem()
-        );
-
-        console.log(
-          'VARIANT TRACKS:',
-          player.getVariantTracks()
-        );
-
-        console.log(
-          'VIDEO READY STATE:',
-          video.readyState
-        );
-
-        console.log(
-          'VIDEO NETWORK STATE:',
-          video.networkState
-        );
-
-        console.log('===================================');
-
-        if (player.isLive()) {
-
-          setStatus('LIVE — потік завантажено');
-
+    function logError(error) {
+        console.error('[SHAKA ERROR]', error);
+
+        if (error && error.code) {
+            setStatus(
+                'Помилка Shaka: ' + error.code,
+                true
+            );
+
+            console.error('Категорія:', error.category);
+            console.error('Дані:', error.data);
         } else {
+            setStatus('Помилка: ' + error, true);
+        }
+    }
 
-          setStatus('Потік завантажено');
+    try {
+        shaka.polyfill.installAll();
 
+        if (!shaka.Player.isBrowserSupported()) {
+            throw new Error('Браузер не підтримує Shaka Player');
         }
 
-      } catch (error) {
+        const ui = video.ui;
 
-        onPlayerError(error);
+        if (!ui) {
+            throw new Error('Shaka UI не ініціалізувався');
+        }
 
-      }
+        const controls = ui.getControls();
+        const player = controls.getPlayer();
 
+        player.configure({
+            drm: {
+                clearKeys: {
+                    [KID]: KEY
+                }
+            },
+
+            manifest: {
+                retryParameters: {
+                    maxAttempts: 4,
+                    baseDelay: 500,
+                    backoffFactor: 2,
+                    fuzzFactor: 0.5,
+                    timeout: 20000
+                },
+                dash: {
+                    ignoreMinBufferTime: true
+                }
+            },
+
+            streaming: {
+                rebufferingGoal: 2,
+                bufferingGoal: 20,
+                bufferBehind: 20,
+
+                retryParameters: {
+                    maxAttempts: 5,
+                    baseDelay: 500,
+                    backoffFactor: 1.6,
+                    fuzzFactor: 0.5,
+                    timeout: 20000,
+                    stallTimeout: 5000
+                },
+
+                jumpLargeGaps: true,
+                smallGapLimit: 0.5,
+                stallEnabled: true,
+                stallThreshold: 1,
+                stallSkip: 0.1,
+                lowLatencyMode: false,
+                ignoreTextStreamFailures: true
+            },
+
+            abr: {
+                enabled: true,
+                defaultBandwidthEstimate: 1500000,
+                switchInterval: 8,
+                bandwidthUpgradeTarget: 0.85,
+                bandwidthDowngradeTarget: 0.95
+            }
+        });
+
+        // Діагностика мережевих запитів
+        const networking = player.getNetworkingEngine();
+
+        networking.registerRequestFilter((type, request) => {
+            console.log('[REQUEST]', type, request.uris);
+        });
+
+        networking.registerResponseFilter((type, response) => {
+            console.log(
+                '[RESPONSE]',
+                type,
+                response.status,
+                response.uri
+            );
+        });
+
+        player.addEventListener('error', event => {
+            logError(event.detail);
+        });
+
+        video.addEventListener('playing', () => {
+            setStatus('Відтворюється');
+        });
+
+        video.addEventListener('waiting', () => {
+            setStatus('Буферизація...');
+        });
+
+        video.addEventListener('stalled', () => {
+            setStatus('Очікування даних...');
+        });
+
+        video.addEventListener('pause', () => {
+            if (!video.ended) {
+                setStatus('Пауза');
+            }
+        });
+
+        setStatus('Підключення до потоку...');
+
+        const streamUrl = proxyUrl(MANIFEST_URL);
+
+        console.log('[MANIFEST]', streamUrl);
+
+        await player.load(streamUrl);
+
+        console.log('[SHAKA] Потік завантажено');
+
+        setStatus('Потік завантажено');
+
+        video.play().catch(error => {
+            console.warn('[AUTOPLAY]', error);
+            setStatus('Натисни Play для запуску');
+        });
+
+    } catch (error) {
+        logError(error);
     }
-
-
-    // =========================================
-    // INITIALIZATION FAILURE
-    // =========================================
-
-    function initFailed(event) {
-
-      console.error(
-        'SHAKA UI LOAD FAILED:',
-        event.detail
-      );
-
-      setStatus('Не вдалося завантажити Shaka UI');
-
-    }
-
-
-    // =========================================
-    // SHAKA EVENTS
-    // =========================================
-
-    document.addEventListener(
-      'shaka-ui-loaded',
-      init,
-      { once: true }
-    );
-
-    document.addEventListener(
-      'shaka-ui-load-failed',
-      initFailed,
-      { once: true }
-    );
-
-  </script>
+})();
+</script>
 
 </body>
 </html>
