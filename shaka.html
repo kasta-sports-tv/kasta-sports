@@ -1,25 +1,34 @@
-
 <!DOCTYPE html>
 <html lang="uk">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>Shaka Player</title>
 
-  <!-- Shaka Player UI -->
-  <script src="https://cdn.jsdelivr.net/npm/shaka-player@latest/dist/shaka-player.ui.js"></script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/shaka-player@latest/dist/controls.css">
+  <!-- Shaka Player UI 5.2.11 -->
+  <script src="https://cdn.jsdelivr.net/npm/shaka-player@5.2.11/dist/shaka-player.ui.min.js"></script>
+
+  <!-- Original Shaka UI CSS -->
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/shaka-player@5.2.11/dist/controls.min.css"
+  >
 
   <!-- Chromecast -->
-  <script defer src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js"></script>
+  <script
+    defer
+    src="https://cdn.jsdelivr.net/npm/shaka-player@5.2.11/dist/cast-boot.js">
+  </script>
 
   <style>
     * {
       box-sizing: border-box;
     }
 
-    html, body {
+    html,
+    body {
       margin: 0;
       padding: 0;
       width: 100%;
@@ -56,14 +65,18 @@
       }
     }
   </style>
+
 </head>
 
 <body>
+
+  <!-- Shaka Player Container -->
 
   <div
     data-shaka-player-container
     data-shaka-player-cast-receiver-id="1BA79154"
   >
+
     <video
       autoplay
       playsinline
@@ -71,19 +84,22 @@
       poster="https://peach.blender.org/wp-content/uploads/bbb-splash.png"
       id="video"
     ></video>
+
   </div>
 
   <script>
-    // =====================================
-    // STREAM CONFIGURATION
-    // =====================================
+
+    // =========================================
+    // STREAM URL
+    // =========================================
 
     const manifestUri =
       'https://live-pv-ta.amazon.fastly-edge.com/gru-nitro/live/clients/dash/enc//orhlovwjv8/out/v1/3fbdf8c3ec6743d085d32dace1764176/cenc.mpd';
 
-    // =====================================
-    // CLEARKEY CONFIGURATION
-    // =====================================
+
+    // =========================================
+    // CLEARKEY
+    // =========================================
 
     const CLEARKEY_ID =
       '2357a3e2fe6f07c42c00ee9eec769a27';
@@ -91,34 +107,50 @@
     const CLEARKEY_KEY =
       '061d7a73d6f4b13160e3d9fdbc154a0a';
 
-    // =====================================
+
+    // =========================================
     // PLAYER INITIALIZATION
-    // =====================================
+    // =========================================
 
     async function init() {
+
       const video = document.getElementById('video');
 
-      const ui = video.ui;
+      const ui = video['ui'];
 
       if (!ui) {
-        console.error('Shaka UI was not initialized!');
+        console.error('Shaka UI not initialized!');
         return;
       }
 
       const controls = ui.getControls();
+
       const player = controls.getPlayer();
 
-      // Console access
+      // Global access
+
       window.player = player;
       window.ui = ui;
 
       // Player errors
-      player.addEventListener('error', onPlayerErrorEvent);
+
+      player.addEventListener(
+        'error',
+        onPlayerErrorEvent
+      );
 
       // UI errors
-      controls.addEventListener('error', onUIErrorEvent);
 
-      // ClearKey DRM
+      controls.addEventListener(
+        'error',
+        onUIErrorEvent
+      );
+
+
+      // =====================================
+      // CLEARKEY CONFIGURATION
+      // =====================================
+
       player.configure({
         drm: {
           clearKeys: {
@@ -127,63 +159,93 @@
         }
       });
 
-      // Load DASH stream
+
+      // =====================================
+      // LOAD MANIFEST
+      // =====================================
+
       try {
+
         await player.load(manifestUri);
 
-        console.log('The video has now been loaded!');
+        console.log(
+          'The video has now been loaded!'
+        );
 
       } catch (error) {
+
         onPlayerError(error);
+
       }
+
     }
 
-    // =====================================
-    // ERROR HANDLING
-    // =====================================
+
+    // =========================================
+    // PLAYER ERROR HANDLING
+    // =========================================
 
     function onPlayerErrorEvent(event) {
+
       onPlayerError(event.detail);
+
     }
 
-    function onUIErrorEvent(event) {
-      onPlayerError(event.detail);
-    }
 
     function onPlayerError(error) {
+
       console.error(
-        'Shaka Player Error:',
+        'Error code:',
         error.code,
+        'object:',
         error
       );
+
     }
 
-    // =====================================
-    // SHAKA UI EVENTS
-    // =====================================
+
+    // =========================================
+    // UI ERROR HANDLING
+    // =========================================
+
+    function onUIErrorEvent(event) {
+
+      onPlayerError(event.detail);
+
+    }
+
+
+    // =========================================
+    // SHAKA INITIALIZATION FAILURE
+    // =========================================
 
     function initFailed(event) {
+
       console.error(
-        'Unable to load Shaka Player UI!',
+        'Unable to load the UI library!',
         event.detail
       );
+
     }
 
-    // Wait for Shaka UI
+
+    // =========================================
+    // SHAKA UI EVENTS
+    // =========================================
+
     document.addEventListener(
       'shaka-ui-loaded',
-      init,
-      { once: true }
+      init
     );
 
-    // UI loading failure
+
     document.addEventListener(
       'shaka-ui-load-failed',
-      initFailed,
-      { once: true }
+      initFailed
     );
 
   </script>
 
 </body>
+
 </html>
