@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KWP1 HLS Test</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+html, body {
+    margin: 0;
+    padding: 0;
+    background: #08090b;
+    color: #fff;
+    font-family: Arial, sans-serif;
+}
+body {
+    padding: 15px;
+}
+h2 {
+    font-size: 19px;
+    margin: 5px 0 15px;
+}
+.player {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: #000;
+    position: relative;
+}
+video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 12px 0;
+    background: #17191d;
+    color: #fff;
+    border: 1px solid #34373d;
+    border-radius: 6px;
+    font-size: 13px;
+}
+button {
+    padding: 12px 18px;
+    background: #b51f2b;
+    color: white;
+    border: 0;
+    border-radius: 6px;
+    font-weight: bold;
+}
+#status {
+    margin-top: 15px;
+    padding: 12px;
+    background: #17191d;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+#log {
+    margin-top: 10px;
+    padding: 10px;
+    background: #101114;
+    border-radius: 6px;
+    color: #aaa;
+    font-size: 11px;
+    max-height: 180px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+}
+</style>
+</head>
+
+<body>
+
+<h2>KWP1 Stream Player Test</h2>
+
+<div class="player">
+    <video id="video" controls playsinline></video>
+</div>
+
+<input id="url" type="text"
+value="https://prod-e2.tonzoidio.st/hmk/01a29064005ac46cc8522d1b4e0d3212560d82f4cbe223cbedad3a538b911f98/out/v1/channel(cgm0x3w0)/index.m3u8"
+placeholder="Встав URL m3u8">
+
+<button onclick="startPlayer()">ЗАПУСТИТИ</button>
+<button onclick="stopPlayer()">ЗУПИНИТИ</button>
+
+<div id="status">Очікування запуску...</div>
+<div id="log"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.15/dist/hls.min.js"></script>
+
+<script>
+const pngSignature = [137,80,78,71,13,10,26,10];
+
+function writeLog(message) {
+    const log = document.getElementById('log');
+    log.textContent += message + '\n';
+    log.scrollTop = log.scrollHeight;
+}
+
+function setStatus(message) {
+    document.getElementById('status').textContent = message;
+    writeLog(message);
+}
+
+/* =========================
+   KWP1 DECODER
+========================= */
+
+async function decodeStreamSegment(data) {
+    const bytes = new Uint8Array(data);
+
+    const png = pngSignature.every(
+        (value,index) => bytes[index] === value
+    );
+
+    const webp =
+        bytes[0] === 82 &&
+        bytes[1] === 73 &&
+        bytes[2] === 70 &&
+        bytes[3] === 70 &&
+        bytes[8] === 87 &&
+        bytes[9] === 69 &&
+        bytes[10] === 66 &&
+        bytes[11] === 80;
+
+    if (!png && !webp) return data;
+
+    const bitmap = await createImageBitmap(
+        new Blob([data], {
+            type: png ? 'image/png' : 'image/webp'
+        }),
+        {
+            colorSpaceConversion: 'none',
+            premultiplyAlpha: 'none'
+        }
+    );
+
+    try {
+        if (
+            !bitmap.width ||
+            !bitmap.height ||
+            bitmap.width * bitmap.height > 16777216
+        ) {
+            throw new Error('Invalid stream segment dimensions');
+        }
+
+        const canvas =
+            typeof OffscreenCanvas === 'function'
+            ? new OffscreenCanvas(bitmap.width, bitmap.height)
+            : document.createElement('canvas');
+
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
+
+        const context = canvas.getContext('2d', {
+            willReadFrequently: true
+        });
+
+        if (!context) {
+            throw new Error('Could not decode stream segment');
+        }
+
+        context.drawImage(bitmap, 0, 0);
+
+        const rgba = context.getImageData(
+            0, 0, bitmap.width, bitmap.height
+        ).data;
+
+        const rgb = new Uint8Array(
+            bitmap.width * bitmap.height * 3
+        );
+
+        for (
+            let pixel = 0, offset = 0;
+            pixel < rgba.length;
+            pixel += 4
+        ) {
+            rgb[offset++] = rgba[pixel];
+            rgb[offset++] = rgba[pixel + 1];
+            rgb[offset++] = rgba[pixel + 2];
+        }
+
+        if (
+            rgb[0] !== 75 ||
+            rgb[1] !== 87 ||
+            rgb[2] !== 80 ||
+            rgb[3] !== 49
+        ) {
+            throw new Error('Unsupported stream segment format');
+        }
+
+        const size = new DataView(rgb.buffer).getUint32(4);
+
+        if (
+            !size ||
+            size > rgb.length - 8 ||
+            size % 188 !== 0 ||
+            rgb[8] !== 71 ||
+            (size > 188 && rgb[196] !== 71)
+        ) {
+            throw new Error('Incomplete stream segment');
+        }
+
+        writeLog(
+            'KWP1 decoded: ' + size + ' bytes MPEG-TS'
+        );
+
+        return rgb.buffer.slice(8, 8 + size);
+
+    } finally {
+        bitmap.close();
+    }
+}
+
+/* =========================
+   CUSTOM HLS FRAGMENT LOADER
+========================= */
+
+function createStreamHls(Hls) {
+
+    class StreamFragmentLoader extends Hls.DefaultConfig.loader {
+
+        generation = 0;
+
+        load(context, config, callbacks) {
+
+            const generation = ++this.generation;
+
+            super.load(context, config, {
+                ...callbacks,
+
+                onProgress: undefined,
+
+                onSuccess: (
+                    response,
+                    stats,
+                    loadedContext,
+                    networkDetails
+                ) => {
+
+                    decodeStreamSegment(response.data).then(data => {
+
+                        if (generation !== this.generation) return;
+
+                        callbacks.onProgress?.(
+                            stats,
+                            loadedContext,
+                            data,
+                            networkDetails
+                        );
+
+                        callbacks.onSuccess(
+                            {...response, data},
+                            stats,
+                            loadedContext,
+                            networkDetails
+                        );
+
+                    }).catch(error => {
+
+                        if (generation !== this.generation) return;
+
+                        writeLog('DECODE ERROR: ' + error.message);
+
+                        callbacks.onError(
+                            {
+                                code: 0,
+                                text: error.message
+                            },
+                            loadedContext,
+                            networkDetails,
+                            stats
+                        );
+                    });
+                }
+            });
+        }
+
+        abort() {
+            this.generation++;
+            super.abort();
+        }
+
+        destroy() {
+            this.generation++;
+            super.destroy();
+        }
+    }
+
+    return new Hls({
+        maxBufferLength: 30,
+        backBufferLength: 30,
+        progressive: false,
+        fLoader: StreamFragmentLoader
+    });
+}
+
+/* =========================
+   PLAYER CONTROL
+========================= */
+
+let hls = null;
+
+function stopPlayer() {
+    if (hls) {
+        hls.destroy();
+        hls = null;
+    }
+
+    const video = document.getElementById('video');
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+
+    setStatus('Плеєр зупинено');
+}
+
+function startPlayer() {
+
+    stopPlayer();
+
+    document.getElementById('log').textContent = '';
+
+    const url = document.getElementById('url').value.trim();
+    const video = document.getElementById('video');
+
+    if (!url) {
+        setStatus('Вкажи URL трансляції');
+        return;
+    }
+
+    if (!window.Hls || !Hls.isSupported()) {
+        setStatus('HLS.js або Media Source Extensions недоступні');
+        return;
+    }
+
+    setStatus('Створення HLS-плеєра...');
+
+    hls = createStreamHls(Hls);
+
+    hls.on(Hls.Events.MEDIA_ATTACHED, () => {
+        setStatus('Відео підключено. Завантаження потоку...');
+    });
+
+    hls.on(Hls.Events.MANIFEST_PARSED, () => {
+        setStatus('MANIFEST OK. Декодер готовий. Натисни Play.');
+    });
+
+    hls.on(Hls.Events.FRAG_LOADED, (event, data) => {
+        writeLog(
+            'FRAGMENT LOADED: ' +
+            data.frag.duration + ' сек.'
+        );
+    });
+
+    hls.on(Hls.Events.ERROR, (event, data) => {
+
+        writeLog(
+            'HLS ERROR: ' +
+            data.type + ' / ' +
+            data.details + ' / fatal=' +
+            data.fatal
+        );
+
+        if (data.fatal) {
+            setStatus('Критична помилка HLS: ' + data.details);
+
+            if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+                hls.startLoad();
+            } else if (
+                data.type === Hls.ErrorTypes.MEDIA_ERROR
+            ) {
+                hls.recoverMediaError();
+            }
+        }
+    });
+
+    hls.attachMedia(video);
+    hls.loadSource(url);
+
+    setStatus('Запит маніфесту...');
+}
+</script>
+
+</body>
+</html>
