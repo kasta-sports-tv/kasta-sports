@@ -84,7 +84,7 @@ button {
 </div>
 
 <input id="url" type="text"
-value="https://prod-e2.tonzoidio.st/hmk/01a29064005ac46cc8522d1b4e0d3212560d82f4cbe223cbedad3a538b911f98/out/v1/channel(cgm0x3w0)/index.m3u8"
+value="https://prod-e2.tonzoidio.st/hmk/01a290791c9e44670bfbaafc28d08a5d7be35b9dd4aebd0a417e314205a4c374/out/v1/channel(ifcjolcv)/index.m3u8"
 placeholder="Встав URL m3u8">
 
 <button onclick="startPlayer()">ЗАПУСТИТИ</button>
