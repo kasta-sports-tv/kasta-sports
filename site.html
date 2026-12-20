@@ -416,6 +416,7 @@ button {color:inherit}
     color:#55dca9;
 }
 
+ .match-card-teams.single-event{grid-template-columns:minmax(0,1fr)}
 .match-card-teams {
     display:grid;
     grid-template-columns:minmax(0,1fr) 75px minmax(0,1fr);
@@ -666,6 +667,7 @@ button {color:inherit}
     object-fit:contain;
 }
 
+ .teams.single-event{grid-template-columns:1fr}
 .teams {
     display:grid;
     grid-template-columns:1fr auto 1fr;
@@ -1067,7 +1069,7 @@ function collectEvents(payload) {
     if(Array.isArray(v)){v.forEach(walk);return;}
     if(!v||typeof v!=="object")return;
     const home=v.home?.name||v.home,away=v.away?.name||v.away,id=v.id??v.matchId??v.eventId;
-    if(id!==undefined&&home&&away&&!seen.has(String(id))){seen.add(String(id));found.push(v);}
+    if(id!==undefined&&(home||away)&&!seen.has(String(id))){seen.add(String(id));found.push(v);}
     Object.values(v).forEach(x=>{if(x&&typeof x==="object")walk(x);});
   }
   walk(payload); return found;
@@ -1090,7 +1092,9 @@ async function loadPPVPosters() {
   catch(error) { console.warn("PPV posters unavailable:",error); return []; }
 }
 function getEventTeams(event) {
-  return {home:event.home?.name||event.homeTeam||event.home||"",away:event.away?.name||event.awayTeam||event.away||""};
+  const home=event.home?.name||event.homeTeam||event.home||"";
+  const away=event.away?.name||event.awayTeam||event.away||"";
+  return {home:typeof home==="string"?home:String(home?.name||""),away:typeof away==="string"?away:String(away?.name||"")};
 }
 function findPoster(event,posters) {
   const {home,away}=getEventTeams(event);
@@ -1260,9 +1264,10 @@ function renderMatches() {
     const card=document.createElement("button");card.className="match-card"+(poster?" has-poster":"");
     if(!poster){card.style.setProperty("--home-color",getTeamColor(home));card.style.setProperty("--away-color",getTeamColor(away));}
     else {card.style.backgroundImage="linear-gradient(rgba(9,11,16,.12),rgba(9,11,16,.22)),url('"+poster.replace(/'/g,"%27")+"')";card.style.backgroundSize="cover";card.style.backgroundPosition="center";}
+    const soloEvent=!away;
     card.innerHTML='<div class="match-card-top"><div class="league-info">'+leagueLogoHTML(match.leagueLogo)+'<span class="league-name">'+escapeHTML(league)+'</span></div><span class="status '+status.className+'">'+status.text+'</span></div>'+
       '<div class="match-card-bottom"><div class="card-time"><span class="card-date">'+escapeHTML(dt.date)+'</span><span class="card-hour">'+escapeHTML(dt.time)+'</span></div></div>'+
-      '<div class="match-card-teams"><div class="card-team">'+teamLogoHTML(match.homeLogo,home)+'<div class="card-team-name">'+escapeHTML(home)+'</div></div><div class="card-center">'+(score?'<div class="card-score">'+escapeHTML(score)+'</div>':'<div class="card-vs">VS</div>')+(minute?'<div class="card-minute">'+escapeHTML(minute)+'</div>':'')+'</div><div class="card-team">'+teamLogoHTML(match.awayLogo,away)+'<div class="card-team-name">'+escapeHTML(away)+'</div></div></div>';
+      '<div class="match-card-teams'+(soloEvent?' single-event':'')+'"><div class="card-team">'+teamLogoHTML(match.homeLogo,home)+'<div class="card-team-name">'+escapeHTML(home)+'</div></div>'+(soloEvent?'':'<div class="card-center">'+(score?'<div class="card-score">'+escapeHTML(score)+'</div>':'<div class="card-vs">VS</div>')+(minute?'<div class="card-minute">'+escapeHTML(minute)+'</div>':'')+'</div><div class="card-team">'+teamLogoHTML(match.awayLogo,away)+'<div class="card-team-name">'+escapeHTML(away)+'</div></div>')+'</div>';
     card.addEventListener("click",()=>openMatch(match));grid.appendChild(card);
   });
   matchesScroll.innerHTML="";matchesScroll.appendChild(grid);
@@ -1277,9 +1282,16 @@ async function openMatch(match) {
   currentMatch=match;
   const league=match.league||match.category||"SPORT",badge=safeImage(match.leagueLogo);
   document.getElementById("modalLeague").innerHTML=(badge?'<img src="'+escapeHTML(badge)+'" alt="">':"")+'<span>'+escapeHTML(league)+'</span>';
-  document.getElementById("homeName").textContent=match.homeName;
-  document.getElementById("awayName").textContent=match.awayName;
+  document.getElementById("homeName").textContent=match.homeName||match.awayName||"Подія";
+  document.getElementById("awayName").textContent=match.awayName||"";
   setModalLogo("homeLogo",match.homeLogo);setModalLogo("awayLogo",match.awayLogo);
+  const teamsBox=document.querySelector(".modal-info .teams");
+  const awayBox=document.querySelector(".modal-info .team.away");
+  const vsBox=document.querySelector(".modal-info .vs");
+  const soloEvent=!(match.awayName||"").trim();
+  teamsBox.classList.toggle("single-event",soloEvent);
+  awayBox.style.display=soloEvent?"none":"";
+  vsBox.style.display=soloEvent?"none":"";
   modal.classList.add("open");
   document.body.style.overflow="hidden";
   const channelBox=document.getElementById("modalChannelsList");
@@ -1358,7 +1370,7 @@ async function loadAll() {
         poster:safeImage(event.poster)||findPoster(event,posters),
         embed_url:event.embed_url||event.embedUrl||""
       };
-    }).filter(m=>m.homeName&&m.awayName&&!/cricket|крикет/i.test(m.category));
+    }).filter(m=>(m.homeName||m.awayName)&&!/cricket|крикет/i.test(m.category));
     allMatches.sort((a,b)=>{
       const ra=getStatus(a).className==="live"?0:getStatus(a).className==="upcoming"?1:2;
       const rb=getStatus(b).className==="live"?0:getStatus(b).className==="upcoming"?1:2;
