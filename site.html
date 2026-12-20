@@ -914,7 +914,7 @@ button {color:inherit}
             <button class="close" id="closeModal">×</button>
         </div>
 
-        <div class="player-wrap">
+        <div class="player-wrap" id="playerContainer">
             <iframe
                 id="streamIframe"
                 title="KASTA SPORTS Player"
@@ -1033,20 +1033,14 @@ async function loadMatchora() {
   return [...map.values()];
 }
 async function loadPPVPosters() {
-  let lastError=null;
-  for(const domain of PPV_DOMAINS) {
-    try {
-      const data=await fetchJSON("https://api."+domain+"/api/streams",15000);
-      if(data?.success&&Array.isArray(data.streams)) {
-        const items=[];
-        data.streams.forEach(category=>(category.streams||[]).forEach(item=>items.push({...item,category:category.category||category.category_name||""})));
-        return items;
-      }
-      lastError=new Error("Невідомий формат PPV API");
-    } catch(e) { lastError=e; }
-  }
-  console.warn("PPV posters unavailable:",lastError);
-  return [];
+  const attempts=PPV_DOMAINS.map(domain=>fetchJSON("https://api."+domain+"/api/streams",9000).then(data=>{
+    if(!data?.success||!Array.isArray(data.streams))throw new Error("Невідомий формат PPV API");
+    const items=[];
+    data.streams.forEach(category=>(category.streams||[]).forEach(item=>items.push({...item,category:category.category||category.category_name||""})));
+    return items;
+  }));
+  try { return await Promise.any(attempts); }
+  catch(error) { console.warn("PPV posters unavailable:",error); return []; }
 }
 function getEventTeams(event) {
   return {home:event.home?.name||event.homeTeam||event.home||"",away:event.away?.name||event.awayTeam||event.away||""};
