@@ -1,821 +1,1612 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="uk">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Kasta Sports</title>
-    <link href="https://vjs.zencdn.net/8.10.0/video-js.css" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=VT323&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --yellow: #FFD700;
-            --bg: #1a1a00;
-            --panel: rgba(30,30,0,0.98);
-            --border: 1px solid var(--yellow);
-        }
-        * {
-            margin:0;
-            padding:0;
-            box-sizing:border-box;
-            font-family:'VT323', monospace;
-            text-transform:uppercase;
-            user-select:none;
-            -webkit-tap-highlight-color: transparent;
-        }
-        body {
-            background:var(--bg);
-            color:var(--yellow);
-            height:100vh;
-            display:flex;
-            flex-direction:column;
-            overflow:hidden;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#090b10">
+<title>KASTA SPORTS — Match Center</title>
 
-        /* HEADER */
-        header {
-            flex-shrink: 0;
-            padding:10px 15px;
-            display:flex;
-            justify-content:space-between;
-            align-items:center;
-            border-bottom:1px solid var(--yellow);
-            background:#111100;
-            z-index:100;
-        }
-        .logo {
-            font-family:'Orbitron';
-            font-size:22px;
-            letter-spacing:1px;
-            text-shadow:0 0 10px var(--yellow);
-            cursor:pointer;
-        }
-        .search-wrap {
-            position:relative;
-        }
-        .search {
-            background:#222200;
-            border:1px solid var(--yellow);
-            color:var(--yellow);
-            padding:5px 10px;
-            width:150px;
-            font-size:16px;
-            outline:none;
-            border-radius:4px;
-            transition:0.3s;
-        }
-        .search:focus {
-            box-shadow:0 0 10px var(--yellow);
-            width:180px;
-        }
+<style>
+:root {
+    --bg:#090b10;
+    --panel:#11151d;
+    --card:#171c26;
+    --border:rgba(255,255,255,.075);
+    --muted:#858d9c;
+    --text:#f3f5f9;
+    --red:#ed343e;
+    --red-dark:#a91e2b;
+    --green:#35d49a;
+}
 
-        /* CONTAINER */
-        .container {
-            flex:1;
-            display:grid;
-            grid-template-columns:3fr 1.2fr;
-            gap:15px;
-            padding:15px;
-            overflow:hidden;
-            max-width:1600px;
-            margin:0 auto;
-            width:100%;
-        }
+* {
+    box-sizing:border-box;
+    -webkit-tap-highlight-color:transparent;
+}
 
-        /* PLAYER SECTION */
-        .player-wrap {
-            display:flex;
-            flex-direction:column;
-            border:1px solid var(--yellow);
-            background:#000;
-            overflow:hidden;
-            height:100%;
-        }
-        .video-container {
-            position:relative;
-            width:100%;
-            background:#000;
-            flex-shrink:0;
-        }
-        .aspect-ratio {
-            padding-top: 56.25%;
-            position: relative;
-        }
-        .video-js {
-            position:absolute;
-            top:0;
-            left:0;
-            width:100%;
-            height:100%;
-            font-family:'VT323';
-            color:var(--yellow);
-        }
-        .vjs-error-display {
-            color: #ff9900 !important;
-            font-family: 'Orbitron';
-            font-size: 16px;
-            background: #000;
-        }
+html,body {
+    width:100%;
+    height:100%;
+    margin:0;
+    overflow:hidden;
+    overscroll-behavior:none;
+}
 
-        .info-bar {
-            padding:10px;
-            background:#222200;
-            border-top:1px solid var(--yellow);
-            display:flex;
-            justify-content:space-between;
-            align-items:center;
-        }
-        .ch-info h2 {
-            font-family:'Orbitron';
-            font-size:16px;
-            margin:0;
-            color:#fff;
-            white-space:nowrap;
-            overflow:hidden;
-            text-overflow:ellipsis;
-        }
-        .live-badge {
-            background:#ff4444;
-            color:#fff;
-            padding:1px 5px;
-            font-size:10px;
-            border-radius:2px;
-            animation:blink 1s infinite;
-            margin-right:5px;
-            vertical-align:middle;
-        }
-        #watermark {
-            font-family:'Orbitron';
-            border:1px solid var(--yellow);
-            padding:2px 8px;
-            font-size:12px;
-            opacity:0.8;
-            color:var(--yellow);
-        }
+body {
+    background:
+        radial-gradient(ellipse at 50% -25%,rgba(173,35,48,.17),transparent 55%),
+        var(--bg);
+    color:var(--text);
+    font-family:Inter,Arial,sans-serif;
+    user-select:none;
+    -webkit-user-select:none;
+}
 
-        /* LIST SECTION */
-        .list-wrap {
-            display:flex;
-            flex-direction:column;
-            border:1px solid var(--yellow);
-            background:var(--panel);
-            overflow:hidden;
-            height:100%;
-        }
-        .marquee {
-            background:#111100;
-            color:#ffcc00;
-            padding:5px;
-            font-size:14px;
-            border-bottom:1px solid #444400;
-            white-space:nowrap;
-            overflow:hidden;
-        }
+button,input {font:inherit}
+button {color:inherit}
 
-        .cat-bar {
-            background:#0a0a00;
-            padding:8px;
-            overflow-x:auto;
-            white-space:nowrap;
-            border-bottom:1px solid #333300;
-            scrollbar-width:none;
-            flex-shrink:0;
-        }
-        .cat-bar::-webkit-scrollbar {
-            display:none;
-        }
-        .cat-btn {
-            background:transparent;
-            color:#888800;
-            border:1px solid #444400;
-            padding:5px 12px;
-            margin-right:5px;
-            cursor:pointer;
-            font-size:14px;
-            font-family:'Orbitron';
-            border-radius:4px;
-        }
-        .cat-btn.active {
-            color:#000;
-            background:var(--yellow);
-            font-weight:bold;
-            border-color:var(--yellow);
-        }
+#app {
+    height:100%;
+    height:100dvh;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+}
 
-        .list-items {
-            overflow-y:auto;
-            flex:1;
-            padding:0;
-        }
-        .item {
-            display:flex;
-            align-items:center;
-            padding:12px 10px;
-            border-bottom:1px solid #333300;
-            cursor:pointer;
-            transition:0.2s;
-        }
-        .item:hover {
-            background:rgba(255,215,0,0.1);
-        }
-        .item.active {
-            background:rgba(255,215,0,0.2);
-            border-left:4px solid var(--yellow);
-        }
-        .c-icon {
-            width:40px;
-            height:40px;
-            background:#fff;
-            margin-right:12px;
-            object-fit:contain;
-            border-radius:4px;
-            border:1px solid #666600;
-            flex-shrink:0;
-        }
-        .c-txt-icon {
-            width:40px;
-            height:40px;
-            background:#111100;
-            color:var(--yellow);
-            border:1px solid var(--yellow);
-            display:grid;
-            place-items:center;
-            margin-right:12px;
-            font-weight:bold;
-            flex-shrink:0;
-        }
-        .c-meta {
-            flex:1;
-            overflow:hidden;
-        }
-        .c-name {
-            font-weight:bold;
-            font-size:16px;
-            white-space:nowrap;
-            overflow:hidden;
-            text-overflow:ellipsis;
-            color:#ffcc00;
-        }
-        .c-cat {
-            font-size:11px;
-            color:#888800;
-        }
+/* HEADER */
 
-        /* FOOTER */
-        footer {
-            flex-shrink:0;
-            background:#111100;
-            border-top:1px solid var(--yellow);
-            padding:5px 10px;
-            font-size:12px;
-            display:flex;
-            justify-content:space-between;
-            align-items:center;
-            color:#888800;
-        }
+.header {
+    flex-shrink:0;
+    padding:13px 24px;
+    border-bottom:1px solid var(--border);
+    background:rgba(9,11,16,.94);
+    z-index:5;
+}
 
-        /* MOBILE LAYOUT */
-        @media(max-width: 900px) {
-            body {
-                height: 100vh;
-                display: flex;
-                flex-direction: column;
-                overflow: hidden;
-            }
-            header {
-                padding: 8px 10px;
-            }
-            .logo {
-                font-size: 20px;
-            }
-            .search {
-                width: 120px;
-                padding: 4px 8px;
-                font-size: 14px;
-            }
-            .search:focus {
-                width: 140px;
-            }
+.header-inner {
+    max-width:1450px;
+    margin:auto;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:15px;
+}
 
-            .container {
-                display: flex;
-                flex-direction: column;
-                padding: 0;
-                gap: 0;
-                flex: 1;
-                overflow: hidden;
-            }
-            .player-wrap {
-                border: none;
-                border-bottom: 2px solid var(--yellow);
-                height: auto;
-                flex-shrink: 0;
-                border-radius: 0;
-            }
-            .list-wrap {
-                border: none;
-                border-radius: 0;
-                flex: 1;
-                height: auto;
-            }
-            .info-bar {
-                padding: 8px;
-            }
-            .ch-info h2 {
-                font-size: 14px;
-            }
-            .item {
-                padding: 12px 15px;
-            }
-            .cat-btn {
-                padding: 6px 14px;
-                font-size: 13px;
-            }
-            footer {
-                display: none;
-            }
-        }
+.brand {
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
 
-        ::-webkit-scrollbar {
-            width:4px;
-            background:#111100;
-        }
-        ::-webkit-scrollbar-thumb {
-            background:var(--yellow);
-        }
-        @keyframes blink {
-            50% { opacity:0.5; }
-        }
-    </style>
+.brand-icon {
+    width:48px;
+    height:48px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+}
+
+.brand-icon img {
+    width:100%;
+    height:100%;
+    object-fit:contain;
+}
+
+.brand-name {
+    font-size:19px;
+    font-weight:900;
+    letter-spacing:1.4px;
+}
+
+.brand-sub {
+    margin-top:3px;
+    font-size:9px;
+    color:var(--muted);
+    letter-spacing:2.3px;
+}
+
+.header-right {
+    display:flex;
+    align-items:center;
+    gap:16px;
+}
+
+.header-datetime {
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    gap:3px;
+    white-space:nowrap;
+}
+
+.clock {
+    font-size:16px;
+    font-weight:800;
+    font-variant-numeric:tabular-nums;
+}
+
+.date-label {
+    font-size:10px;
+    color:#aeb7c7;
+    font-weight:600;
+}
+
+.live-indicator {
+    display:flex;
+    align-items:center;
+    gap:7px;
+    color:#ff6068;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:1px;
+}
+
+.live-dot {
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:var(--red);
+    box-shadow:0 0 12px var(--red);
+    animation:pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    50% {opacity:.35}
+}
+
+/* MAIN */
+
+.main {
+    width:100%;
+    max-width:1450px;
+    margin:auto;
+    padding:12px 24px 0;
+    flex:1;
+    min-height:0;
+    display:flex;
+    flex-direction:column;
+}
+
+.top-section {flex-shrink:0}
+
+/* FILTERS */
+
+.filters {
+    display:flex;
+    gap:7px;
+    overflow-x:auto;
+    scrollbar-width:none;
+    padding:2px 0 12px;
+}
+
+.filters::-webkit-scrollbar {display:none}
+
+.filter {
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    min-height:37px;
+    padding:7px 13px;
+    border:1px solid var(--border);
+    background:#141923;
+    color:#9da6b5;
+    border-radius:7px;
+    font-size:11px;
+    font-weight:800;
+    cursor:pointer;
+    transition:.2s;
+    white-space:nowrap;
+}
+
+.filter.active {
+    background:var(--red);
+    color:white;
+    border-color:var(--red);
+    box-shadow:0 4px 16px rgba(237,52,62,.2);
+}
+
+.filter-logo {
+    width:21px;
+    height:21px;
+    object-fit:contain;
+    flex-shrink:0;
+}
+
+.filter-fallback {
+    width:21px;
+    height:21px;
+    display:grid;
+    place-items:center;
+    flex-shrink:0;
+    font-size:15px;
+}
+
+/* MATCH LIST */
+
+.list-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:10px 2px;
+    border-top:1px solid var(--border);
+    flex-shrink:0;
+}
+
+.list-title {
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:1.4px;
+}
+
+.list-subtitle {
+    font-size:10px;
+    color:var(--muted);
+}
+
+.matches-scroll {
+    flex:1;
+    min-height:0;
+    overflow-y:auto;
+    overflow-x:hidden;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+    scrollbar-color:#353b49 transparent;
+    padding:7px 2px 22px;
+}
+
+.matches-scroll::-webkit-scrollbar {width:5px}
+.matches-scroll::-webkit-scrollbar-thumb {
+    background:#353b49;
+    border-radius:10px;
+}
+
+/* MATCH CARDS */
+
+.matches-grid {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:14px;
+}
+
+.match-card {
+    position:relative;
+    width:100%;
+    min-width:0;
+    min-height:160px;
+    padding:13px 15px;
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:11px;
+    background:
+        radial-gradient(ellipse at 50% 100%,rgba(237,52,62,.065),transparent 65%),
+        linear-gradient(145deg,#191f2a,#121721);
+    cursor:pointer;
+    text-align:left;
+    transition:transform .2s,border-color .2s,background .2s;
+}
+
+/* ДВІ КОЛЬОРОВІ ПОЛОВИНИ КАРТКИ */
+
+.match-card::before {
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+    background:linear-gradient(
+        90deg,
+        var(--home-color,#202b3b) 0%,
+        var(--home-color,#202b3b) 49.7%,
+        rgba(255,255,255,.13) 50%,
+        var(--away-color,#302333) 50.3%,
+        var(--away-color,#302333) 100%
+    );
+    opacity:.48;
+    transition:opacity .2s;
+}
+
+.match-card > * {
+    position:relative;
+    z-index:1;
+}
+
+.match-card:hover {
+    transform:translateY(-3px);
+    border-color:rgba(237,52,62,.55);
+    background:
+        radial-gradient(ellipse at 50% 100%,rgba(237,52,62,.11),transparent 65%),
+        linear-gradient(145deg,#1d2430,#141923);
+}
+
+.match-card:hover::before {
+    opacity:.7;
+}
+
+/* Якщо є готовий постер — не накладаємо командні фони та логотипи */
+.match-card.has-poster::before {
+    display:none;
+}
+
+.match-card.has-poster .card-team-logo,
+.match-card.has-poster .card-team-fallback {
+    visibility:hidden;
+}
+
+.match-card:active {transform:scale(.99)}
+
+.match-card-top {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    min-height:24px;
+}
+
+.league-info {
+    display:flex;
+    align-items:center;
+    gap:7px;
+    min-width:0;
+}
+
+.league-logo {
+    width:23px;
+    height:23px;
+    flex-shrink:0;
+    object-fit:contain;
+}
+
+.league-fallback {
+    width:23px;
+    height:23px;
+    flex-shrink:0;
+    display:grid;
+    place-items:center;
+    border-radius:5px;
+    background:#252c39;
+    color:#aeb7c7;
+    font-size:10px;
+    font-weight:900;
+}
+
+.league-name {
+    color:#aeb7c7;
+    font-size:10px;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.45px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+
+.status {
+    flex-shrink:0;
+    padding:5px 8px;
+    border-radius:5px;
+    font-size:9px;
+    font-weight:900;
+    letter-spacing:.5px;
+    white-space:nowrap;
+    background:#252c39;
+    color:#c5ccda;
+}
+
+.status.live {
+    background:var(--red);
+    color:white;
+    box-shadow:0 0 13px rgba(237,52,62,.2);
+}
+
+.status.upcoming {
+    background:rgba(16,95,145,.35);
+    color:#8dd4ff;
+}
+
+.status.finished {
+    background:rgba(53,212,154,.12);
+    color:#55dca9;
+}
+
+.match-card-teams {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 75px minmax(0,1fr);
+    align-items:center;
+    gap:7px;
+    margin-top:0;
+}
+
+.card-team {
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    min-width:0;
+    text-align:center;
+}
+
+.card-team-logo {
+    width:76px;
+    height:76px;
+    object-fit:contain;
+    filter:drop-shadow(0 3px 7px rgba(0,0,0,.3));
+}
+
+.card-team-fallback {
+    width:76px;
+    height:76px;
+    display:grid;
+    place-items:center;
+    border-radius:50%;
+    background:#252d3b;
+    color:#d3d9e3;
+    font-size:22px;
+    font-weight:900;
+}
+
+.card-team-name {
+    width:100%;
+    color:#e9edf4;
+    font-size:13px;
+    font-weight:800;
+    line-height:1.25;
+    overflow-wrap:anywhere;
+}
+
+.card-center {
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    min-width:0;
+}
+
+.card-score {
+    font-size:23px;
+    font-weight:900;
+    letter-spacing:1px;
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap;
+}
+
+.card-vs {
+    color:#737e90;
+    font-size:18px;
+    font-weight:900;
+}
+
+.card-minute {
+    margin-top:4px;
+    color:#ff6971;
+    font-size:10px;
+    font-weight:900;
+    white-space:nowrap;
+}
+
+/* DATE AND TIME */
+
+.match-card-bottom {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-top:5px;
+    padding-top:0;
+    border-top:0;
+}
+
+.card-time {
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:2px;
+    color:#c5cbd6;
+    text-align:center;
+    font-variant-numeric:tabular-nums;
+}
+
+.card-date {
+    font-size:10px;
+    font-weight:700;
+    color:#929cad;
+}
+
+.card-hour {
+    font-size:15px;
+    font-weight:900;
+    color:#f1f3f7;
+}
+
+/* STATES */
+
+.state {
+    min-height:190px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    gap:10px;
+    color:var(--muted);
+    text-align:center;
+    font-size:13px;
+}
+
+.state-icon {
+    font-size:30px;
+    opacity:.6;
+}
+
+.loader {
+    width:28px;
+    height:28px;
+    border:3px solid #292e39;
+    border-top-color:var(--red);
+    border-radius:50%;
+    animation:spin .8s linear infinite;
+}
+
+@keyframes spin {to {transform:rotate(360deg)}}
+
+/* FOOTER */
+
+.footer {
+    flex-shrink:0;
+    min-height:36px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    padding:7px 24px;
+    border-top:1px solid var(--border);
+    color:#626b7b;
+    font-size:9px;
+    letter-spacing:.5px;
+    background:#090b10;
+}
+
+/* MODAL */
+
+.modal {
+    position:fixed;
+    inset:0;
+    z-index:20;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    background:rgba(0,0,0,.88);
+    backdrop-filter:blur(12px);
+}
+
+.modal.open {display:flex}
+
+.modal-box {
+    width:min(1050px,100%);
+    max-height:94%;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,.1);
+    border-radius:14px;
+    background:#10141c;
+    box-shadow:0 25px 100px rgba(0,0,0,.65);
+}
+
+.modal-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:13px 17px;
+    border-bottom:1px solid var(--border);
+    flex-shrink:0;
+}
+
+.modal-brand {
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:1.2px;
+}
+
+.close {
+    width:34px;
+    height:34px;
+    border:1px solid var(--border);
+    border-radius:8px;
+    background:#202631;
+    font-size:20px;
+    cursor:pointer;
+}
+
+.player-wrap {
+    width:100%;
+    aspect-ratio:16/9;
+    background:#000;
+    position:relative;
+    flex-shrink:0;
+}
+
+.player-wrap iframe {
+    width:100%;
+    height:100%;
+    border:0;
+    display:block;
+    background:#000;
+}
+
+.modal-info {
+    padding:17px;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+}
+
+.modal-league {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    color:#ff6a73;
+    font-size:10px;
+    font-weight:900;
+    letter-spacing:1.2px;
+    margin-bottom:13px;
+    text-align:center;
+}
+
+.modal-league img {
+    width:27px;
+    height:27px;
+    object-fit:contain;
+}
+
+.teams {
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
+    align-items:center;
+    gap:12px;
+    margin-bottom:17px;
+}
+
+.team {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-width:0;
+}
+
+.team.away {
+    justify-content:flex-end;
+    text-align:right;
+}
+
+.team-logo {
+    width:58px;
+    height:58px;
+    flex-shrink:0;
+    object-fit:contain;
+    padding:0;
+    border-radius:0;
+    background:transparent;
+}
+
+.team-name {
+    font-size:13px;
+    font-weight:800;
+    overflow-wrap:anywhere;
+}
+
+.vs {
+    color:#626b7b;
+    font-size:11px;
+    font-weight:900;
+}
+
+.modal-match-title {
+    text-align:center;
+    font-size:17px;
+    font-weight:900;
+    margin-bottom:8px;
+}
+
+.modal-time {
+    text-align:center;
+    color:#a4adbc;
+    font-size:11px;
+}
+
+.modal-details {
+    display:flex;
+    justify-content:center;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:13px;
+}
+
+.detail-tag {
+    background:#1b222e;
+    color:#b7c0cf;
+    padding:7px 10px;
+    border-radius:6px;
+    font-size:10px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:1100px) {
+    .matches-grid {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+}
+
+@media(max-width:700px) {
+    .header {padding:10px 14px}
+    .main {padding:10px 13px 0}
+
+    .brand-icon {
+        width:42px;
+        height:42px;
+    }
+
+    .brand-name {font-size:16px}
+    .brand-sub {font-size:8px}
+    .header-right {gap:10px}
+    .clock {font-size:14px}
+    .date-label {font-size:9px}
+
+    .matches-grid {
+        grid-template-columns:minmax(0,1fr);
+        gap:10px;
+    }
+
+    .match-card {
+        min-height:150px;
+        padding:10px 13px;
+    }
+
+    .match-card-teams {
+        grid-template-columns:minmax(0,1fr) 85px minmax(0,1fr);
+        margin-top:7px;
+    }
+
+    .card-team-logo,
+    .card-team-fallback {
+        width:70px;
+        height:70px;
+    }
+
+    .card-team-name {font-size:13px}
+    .card-score {font-size:22px}
+    .card-hour {font-size:14px}
+
+    .footer {padding:7px 13px}
+    .modal {padding:7px}
+
+    .modal-box {
+        max-height:96%;
+        border-radius:10px;
+    }
+
+    .modal-info {padding:12px}
+
+    .team-logo {
+        width:52px;
+        height:52px;
+    }
+}
+
+@media(max-width:370px) {
+    .live-indicator {display:none}
+
+    .card-team-logo,
+    .card-team-fallback {
+        width:60px;
+        height:60px;
+    }
+
+    .card-team-name {font-size:11px}
+    .card-score {font-size:19px}
+
+    .match-card-teams {
+        grid-template-columns:minmax(0,1fr) 65px minmax(0,1fr);
+    }
+
+    .team-logo {width:43px;height:43px}
+    .team-name {font-size:11px}
+}
+
+@media(min-width:1500px) {
+    .matches-grid {
+        grid-template-columns:repeat(3,minmax(0,1fr));
+        gap:17px;
+    }
+
+    .match-card {
+        min-height:190px;
+        padding:16px 18px;
+    }
+
+    .card-team-logo,
+    .card-team-fallback {
+        width:82px;
+        height:82px;
+    }
+
+    .card-team-name {font-size:13px}
+}
+</style>
 </head>
-<body oncontextmenu="return false;">
 
-<header>
-    <div class="logo" onclick="location.reload()">Kasta Sports</div>
-    <div class="search-wrap"><input type="text" class="search" placeholder="SEARCH..." onkeyup="search(this.value)"></div>
-</header>
+<body>
 
-<div class="container">
-    <!-- PLAYER -->
-    <div class="player-wrap" id="playerTarget">
-        <div class="video-container">
-            <div class="aspect-ratio">
-                <video-js id="vid" class="video-js vjs-big-play-centered" controls preload="auto" playsinline data-setup='{"fluid":true}'></video-js>
+<div id="app">
+
+<header class="header">
+    <div class="header-inner">
+        <div class="brand">
+            <div class="brand-icon">
+                <img src="https://raw.githubusercontent.com/kasta-sports-tv/iptv/main/logo/k-logo.png" alt="KASTA SPORTS">
+            </div>
+            <div>
+                <div class="brand-name">KASTA SPORTS</div>
+                <div class="brand-sub">MATCH CENTER</div>
             </div>
         </div>
-        <div class="info-bar">
-            <div class="ch-info">
-                <h2><span class="live-badge">ON</span> <span id="chName">SELECT CHANNEL</span></h2>
+
+        <div class="header-right">
+            <div class="live-indicator">
+                <span class="live-dot"></span>
+                LIVE SPORTS
             </div>
-            <div id="watermark">Kasta Sports</div>
+
+            <div class="header-datetime">
+                <div class="clock" id="kyivClock">--:--</div>
+                <div class="date-label" id="todayLabel">--</div>
+            </div>
         </div>
     </div>
+</header>
 
-    <!-- LIST -->
-    <div class="list-wrap">
-        <marquee class="marquee" id="noticeText" scrollamount="4">WELCOME TO Kasta Sports - SYSTEM ONLINE</marquee>
-        <div class="cat-bar" id="catMenu">
-            <button class="cat-btn active" onclick="setCat('All')">ALL</button>
+<main class="main">
+
+    <section class="top-section">
+        <div class="filters" id="filters">
+            <button class="filter active" data-category="all">УСІ</button>
         </div>
-        <div class="list-items" id="chList"></div>
+    </section>
+
+    <div class="list-header">
+        <div class="list-title">РОЗКЛАД ТРАНСЛЯЦІЙ</div>
+        <div class="list-subtitle" id="listSubtitle">Завантаження...</div>
+    </div>
+
+    <section class="matches-scroll" id="matchesScroll">
+        <div class="state">
+            <div class="loader"></div>
+            Завантажуємо спортивні події...
+        </div>
+    </section>
+
+</main>
+
+<footer class="footer">
+    <span>KASTA SPORTS © 2026</span>
+    <span id="connectionStatus">ПІДКЛЮЧЕННЯ...</span>
+</footer>
+
+</div>
+
+<!-- PLAYER MODAL -->
+
+<div class="modal" id="playerModal">
+    <div class="modal-box">
+
+        <div class="modal-header">
+            <div class="modal-brand">KASTA SPORTS / PLAYER</div>
+            <button class="close" id="closeModal">×</button>
+        </div>
+
+        <div class="player-wrap">
+            <iframe
+                id="streamIframe"
+                title="KASTA SPORTS Player"
+                src="about:blank"
+                loading="eager"
+                sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen; screen-orientation"
+                allowfullscreen
+                referrerpolicy="no-referrer"
+            ></iframe>
+        </div>
+
+        <div class="modal-info">
+
+            <div class="modal-league" id="modalLeague">SPORT</div>
+
+            <div class="teams">
+
+                <div class="team">
+                    <img class="team-logo" id="homeLogo" src="" alt="">
+                    <div class="team-name" id="homeName">—</div>
+                </div>
+
+                <div class="vs">VS</div>
+
+                <div class="team away">
+                    <div class="team-name" id="awayName">—</div>
+                    <img class="team-logo" id="awayLogo" src="" alt="">
+                </div>
+
+            </div>
+
+            <div class="modal-match-title" id="modalMatchTitle"></div>
+            <div class="modal-time" id="modalTime"></div>
+
+            <div class="modal-details" id="modalDetails"></div>
+
+        </div>
+
     </div>
 </div>
 
-<footer>
-    <span>VISITORS: 6184</span>
-    <span>STATUS: <span style="color:var(--yellow)">ONLINE</span></span>
-</footer>
-
-<script src="https://vjs.zencdn.net/8.10.0/video.min.js"></script>
 <script>
-    const db = {
-        "notice":"WELCOME TO Kasta Sports - Kasta Sports ",
-        "watermark_text":"Kasta Sports",
-        "watermark_color":"#FFD700",
-        "channels":[
-            {"name":"BTV World","group":"Bangla","logo":"https://raw.githubusercontent.com/subirkumarpaul/Logo/main/BTV%20National.png","url":"http://103.230.105.252:1935/live/btv/manifest.m3u8","icon":"BT"},
-            {"name":"Gazi TV","group":"Bangla","logo":"https://raw.githubusercontent.com/subirkumarpaul/Logo/main/Gazi%20TV.jpg","url":"https://app24.jagobd.com.bd/c3VydmVyX8RpbEU9Mi8xNy8yMFDDEHGcfRgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcEdsEfeDeKiNkVN3PTOmdFsaWRtaW51aiPhnPTI2/gazibdz.stream/tracks-v1a1/mono.m3u8","icon":"GA"},
-            {"name":"ATN Bangla UK","group":"Bangla","logo":"https://raw.githubusercontent.com/subirkumarpaul/Logo/main/ATN%20Bangla.png","url":"https://app.ncare.live/c3VydmVyX8RpbEU9Mi8xNy8yMDE0GIDU6RgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcGVMZEJCTEFWeVN3PTOmdFsaWRtaW51aiPhnPTI2/atnbanglauk-off.stream/playlist.m3u8","icon":"AT"},
-            {"name":"NTV UK","group":"Bangla","logo":"https://raw.githubusercontent.com/subirkumarpaul/Logo/main/NTV.png","url":"https://app.ncare.live/c3VydmVyX8RpbEU9Mi8xNy8yMDE0GIDU6RgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcGVMZEJCTEFWeVN3PTOmdFsaWRtaW51aiPhnPTI2/ntvuk00332211.stream/playlist.m3u8","icon":"NT"},
-            {"name":"Deepto TV","group":"Bangla","logo":"https://raw.githubusercontent.com/subirkumarpaul/Logo/main/Deepto%20TV.jpeg","url":"https://byphdgllyk.gpcdn.net/hls/deeptotv/index.m3u8","icon":"DE"},
-            {"name":"Bangla TV Europe","group":"Bangla","logo":"https://raw.githubusercontent.com/subirkumarpaul/Logo/main/Bangla%20TV.png","url":"https://byphdgllyk.gpcdn.net/hls/banglatveurope/index.m3u8","icon":"BA"},
-            {"name":"Green TV","group":"Bangla","logo":"https://raw.githubusercontent.com/subirkumarpaul/Logo/main/Green%20TV.png","url":"https://app.ncare.live/c3VydmVyX8RpbEU9Mi8xNy8yMDE0GIDU6RgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcGVMZEJCTEFWeVN3PTOmdFsaWRtaW51aiPhnPTI2/greentv.stream/live-orgin/greentv.stream/chunks.m3u8","icon":"GR"},
-            {"name":"Channel S UK HD","group":"Bangla","logo":"https://raw.githubusercontent.com/subirkumarpaul/Logo/main/Channel%20S.jpeg","url":"https://app.ncare.live/c3VydmVyX8RpbEU9Mi8xNy8yMDE0GIDU6RgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcGVMZEJCTEFWeVN3PTOmdFsaWRtaW51aiPhnPTI/chsukoff.stream/playlist.m3u8","icon":"CH"},
-            {"name":"Srk Tv","group":"Bangla","logo":"","url":"https://srknowapp.ncare.live/srktvhlswodrm/srktv.stream/playlist.m3u8","icon":"SR"},
-            {"name":"Channel S HD","group":"Bangla","logo":"https://i.ibb.co/QmPPKgg/20240826-231747.png","url":"https://app24.jagobd.com.bd/c3VydmVyX8RpbEU9Mi8xNy8yMFDDEHGcfRgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcEdsEfeDeKiNkVN3PTOmdFsaWRtaW51aiPhnPTI2/channels.stream/tracks-v1a1/mono.m3u8","icon":"CH"},
-            {"name":"Channel S UK","group":"Bangla","logo":"https://i.ibb.co/QmPPKgg/20240826-231747.png","url":"https://app24.jagobd.com.bd/c3VydmVyX8RpbEU9Mi8xNy8yMFDDEHGcfRgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcEdsEfeDeKiNkVN3PTOmdFsaWRtaW51aiPhnPTI2/chsukoff.stream/tracks-v1a1/mono.m3u8","icon":"CH"},
-            {"name":"BONGO DRAMAS","group":"Bangla","logo":"https://i.ibb.co.com/4VtHQpf/20240907-023221.png","url":"https://admin.himel-op.top/Join-Telegram-@HimelOP_Official/bongo-op.m3u8?id=bongo-dramas","icon":"BO"},
-            {"name":"Ekhone TV","group":"Bangla News","logo":"https://raw.githubusercontent.com/subirkumarpaul/Logo/main/Ekhon%20TV.png","url":"https://app24.jagobd.com.bd/c3VydmVyX8RpbEU9Mi8xNy8yMFDDEHGcfRgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcEdsEfeDeKiNkVN3PTOmdFsaWRtaW51aiPhnPTI2/globaltv.stream/tracks-v1a1/mono.m3u8","icon":"EK"},
-            {"name":"Jago News 24","group":"Jagobd","logo":"https://raw.githubusercontent.com/subirkumarpaul/Logo/main/Jago%20News%2024.jpeg","url":"https://app24.jagobd.com.bd/c3VydmVyX8RpbEU9Mi8xNy8yMFDDEHGcfRgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcEdsEfeDeKiNkVN3PTOmdFsaWRtaW51aiPhnPTI2/jagonews24.stream/tracks-v1a1/mono.m3u8","icon":"JA"},
-            {"name":"RTV Music","group":"Bangla Music","logo":"","url":"https://raw.githubusercontent.com/gift4bd/ytm/main/RTVMusic.m3u8","icon":"RT"},
-            {"name":"Music Bangla","group":"Bangla Music","logo":"","url":"https://app24.jagobd.com.bd/c3VydmVyX8RpbEU9Mi8xNy8yMFDDEHGcfRgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcEdsEfeDeKiNkVN3PTOmdFsaWRtaW51aiPhnPTI2/musicbangla2025.stream/tracks-v1a1/mono.m3u8","icon":"MU"},
-            {"name":"Bengali Beats","group":"Bangla Music","logo":"","url":"https://tplay.live/originals/bengali-beats/index.m3u8","icon":"BE"},
-            {"name":"Peace TV Bangla","group":"Relagion Channel","logo":"https://i.ibb.co/Gfw89mC/20240804-033102.png","url":"https://dzkyvlfyge.erbvr.com/PeaceTvBangla/tracks-v2a1/mono.m3u8","icon":"PE"},
-            {"name":"Peace TV English","group":"Relagion Channel","logo":"https://i.ibb.co/598TYnC/20240827-092020.png","url":"https://dzkyvlfyge.erbvr.com/PeaceTvEnglish/index.m3u8","icon":"PE"},
-            {"name":"Peace TV Urdu","group":"Relagion Channel","logo":"https://i.ibb.co/598TYnC/20240827-092020.png","url":"https://dzkyvlfyge.erbvr.com/PeaceTvUrdu/index.m3u8","icon":"PE"},
-            {"name":"Islam bangla","group":"Islamic","logo":"","url":"https://app24.jagobd.com.bd/c3VydmVyX8RpbEU9Mi8xNy8yMFDDEHGcfRgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcEdsEfeDeKiNkVN3PTOmdFsaWRtaW51aiPhnPTI2/islamchbangla.stream/tracks-v1a1/mono.m3u8","icon":"IS"},
-            {"name":"Madani TV","group":"Relagion Channel","logo":"https://i.ibb.co/7jrjkW1/20240813-112630.png","url":"https://streaming.madanichannel.tv/static/streaming-playlists/hls/d3e49b76-ac06-4689-a641-9200445b647f/1.m3u8","icon":"MA"},
-            {"name":"Makkah TV","group":"Relagion Channel","logo":"https://i.ibb.co/TtHtGkW/20240803-172601.png","url":"https://app.ncare.live/c3VydmVyX8RpbEU9Mi8xNy8yMDE0GIDU6RgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcGVMZEJCTEFWeVN3PTOmdFsaWRtaW51aiPhnPTI2/makkahtv.stream/playlist.m3u8","icon":"MA"},
-            {"name":"AL Sunnah TV","group":"Relagion Channel","logo":"https://i.ibb.co/rtkWYHV/20240827-092043.png","url":"http://m.live.net.sa:1935/live/sunnah/chunklist.m3u8?v=1","icon":"AL"},
-            {"name":"God TV","group":"Relagion Channel","logo":"","url":"https://hlsb-us.god.tv/GODTV/USA-480.m3u8","icon":"GO"},
-            {"name":"Arihant TV","group":"Relagion Channel","logo":"","url":"https://aasthaott.akamaized.net/110923/smil:arihant.smil/chunklist_b1928000.m3u8","icon":"AR"},
-            {"name":"Movie Bangla","group":"Bangla Movies","logo":"","url":"http://alvetv.com/moviebanglatv/8080/index.m3u8","icon":"MO"},
-            {"name":"Gopal Bhar","group":"Kolkata Bangla","logo":"","url":"https://cloudfrontnet.vercel.app/tplay/playout/209611/master.m3u8","icon":"GO"},
-            {"name":"Enter 10 Bangla","group":"Kolkata Bangla","logo":"https://raw.githubusercontent.com/subirkumarpaul/Logo/main/Enter%2010%20Bangla.jpeg","url":"https://live-bangla.akamaized.net/liveabr/pub-iobanglakp3sff/live_720p/chunks.m3u8","icon":"EN"},
-            {"name":"Ruposhi Bangla","group":"Kolkata Bangla","logo":"https://raw.githubusercontent.com/subirkumarpaul/Logo/main/Ruposhi%20Bangla.jpeg","url":"https://cdn-4.pishow.tv/live/1039/master.m3u8","icon":"RU"},
-            {"name":"R Plus Gold","group":"Kolkata Bangla","logo":"","url":"https://cdn-4.pishow.tv/live/1231/1231_1.m3u8","icon":"RP"},
-            {"name":"AAKASH AATH","group":"Kolkata Bangla","logo":"http://tv.digitalview.live:8080/images/COkEO-FWL6Un57bQno1oDDZsiBeWCSjxPVZv0hLJ3dQmW5aAA-8mIeuB88P0SUdrjBBSFEHQ2ZXiddKtVfnJCQ.png","url":"https://cdn-4.pishow.tv/live/969/master.m3u8","icon":"AA"},
-            {"name":"DD Bangla","group":"Kolkata Bangla","logo":"https://raw.githubusercontent.com/subirkumarpaul/Logo/main/Dd%20Bangla.png","url":"https://d3eyhgoylams0m.cloudfront.net/v1/manifest/93ce20f0f52760bf38be911ff4c91ed02aa2fd92/ed7bd2c7-8d10-4051-b397-2f6b90f99acb/2e9e32a4-c4f7-49c3-96d6-c4e3660c7e3f/2.m3u8","icon":"DD"},
-            {"name":"Bangla Movies","group":"Kolkata Bangla Movies","logo":"","url":"https://cloudfrontnet.vercel.app/tplay/playout/209627/master.m3u8","icon":"BA"},
-            {"name":"Tara Bangla Cinema","group":"Kolkata Bangla Movies","logo":"","url":"http://103.145.48.150:90/laosat24/taratv/index.m3u8","icon":"TA"},
-            {"name":"Bangla +","group":"Kolkata Bangla Movies","logo":"","url":"https://live-stream.utkalbongo.com/hls/livebanglatvstream.m3u8","icon":"BA"},
-            {"name":"Dhoom Music","group":"Kolkata Bangla Music","logo":"","url":"https://cdn-1.pishow.tv/live/1456/1456_1.m3u8","icon":"DH"},
-            {"name":"ABP Ananda","group":"Indian Bangla News","logo":"","url":"https://amg01448-samsungin-abpananda-samsungin-ad-pw.amagi.tv/playlist/amg01448-samsungin-abpananda-samsungin/playlist.m3u8","icon":"AB"},
-            {"name":"News18 Bangla News","group":"Indian Bangla News","logo":"https://jio.dinesh29.com.np/smart/ardinesh/logos/news18-bangla-news.png","url":"https://amg01448-samsungin-news18bangla-samsungin-ad-qy.amagi.tv/playlist/amg01448-samsungin-news18bangla-samsungin/playlist.m3u8","icon":"NE"},
-            {"name":"R Plus News","group":"Indian Bangla News","logo":"","url":"https://thelegitpro.in/pntv/rplusnews24x7/tracks-v1a1/mono.m3u8","icon":"RP"},
-            {"name":"Calcutta News","group":"Indian Bangla News","logo":"https://jio.dinesh29.com.np/smart/ardinesh/logos/calcutta-news.png","url":"https://akdnetwork.co.in/live/cnnew/index.m3u8","icon":"CA"},
-            {"name":"Kolkata TV","group":"Indian Bangla News","logo":"https://jio.dinesh29.com.np/smart/ardinesh/logos/kolkata-tv.png","url":"https://cdn.ottlive.co.in/kolkatatv/index.m3u8","icon":"KO"},
-            {"name":"TV9 Bangla","group":"Indian Bangla News","logo":"https://jio.dinesh29.com.np/smart/ardinesh/logos/tv9-bangla.png","url":"https://amg01448-samsungin-tv9bangla-samsungin-9lgnh.amagi.tv/playlist/amg01448-samsungin-tv9bangla-samsungin/playlist.m3u8","icon":"TV"},
-            {"name":"NK","group":"Indian Bangla News","logo":"","url":"https://amg01218-republictvfast-amg01218c1-samsung-in-1918.playouts.now.amagi.tv/playlist/amg01218-republictvfast-rbangla-samsungin/playlist.m3u8","icon":"NK"},
-            {"name":"NK TV Bangla","group":"Indian Bangla News","logo":"","url":"https://nktv.smartstream.video/smartstream-us/nkbangla/nkbangla/playlist.m3u8","icon":"NK"},
-            {"name":"Hinde Movies","group":"Hindi Movies","logo":"","url":"https://cloudfrontnet.vercel.app/tplay/playout/209612/master.m3u8","icon":"HI"},
-            {"name":"Hinde Movies 2","group":"Hindi Movies","logo":"","url":"https://cloudfrontnet.vercel.app/tplay/playout/209622/master.m3u8","icon":"HI"},
-            {"name":"Hinde Dabbing Movies","group":"Hindi Movies","logo":"","url":"https://cloudfrontnet.vercel.app/tplay/playout/209593/master.m3u8","icon":"HI"},
-            {"name":"The Movie Club","group":"Hindi Movies","logo":"","url":"https://cc-r5hupcym5oehh.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-r5hupcym5oehh/SBUM/RunnTV/BollyFlix_IN/BollyFlix_IN.m3u8","icon":"TH"},
-            {"name":"Zee Anmol Cinema 2","group":"Hindi Movies","logo":"https://static.wikia.nocookie.net/logopedia/images/0/09/Zee_Anmol_Cinema_2_logo_2024.png/revision/latest/scale-to-width-down/300?cb=20240421093954","url":"http://110.39.27.47:8001/play/a03w/index.m3u8","icon":"ZE"},
-            {"name":"B4U Movies","group":"Hindi Movies","logo":"https://raw.githubusercontent.com/subirkumarpaul/Logo/main/B4U%20Movies.png","url":"https://cdnb4u.wiseplayout.com/B4U_Movies/HD1080/HD1080.m3u8","icon":"BU"},
-            {"name":"B4U Kadak","group":"Hindi Movies","logo":"https://raw.githubusercontent.com/subirkumarpaul/Logo/main/B4U%20Movies.png","url":"https://cdn-2.pishow.tv/live/227/master.m3u8","icon":"BU"},
-            {"name":"Sheemaroo Bollywood","group":"Hindi Movies","logo":"https://i.ibb.co/KjjqnRH/Picsart-23-06-30-21-35-20-283.png","url":"https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg00864-shemarooenterta-shemabollywood-ono/playlist.m3u8","icon":"SH"},
-            {"name":"Joo Music","group":"Hindi Movies","logo":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSisiK50nT9KXOAVZcRYy4aTrv4cVP9btrY4_s2KvXzXaSzGeUEmvgE3Gj4&s=10","url":"https://livecdn.live247stream.com/joomusic/tv/playlist.m3u8","icon":"JO"},
-            {"name":"Goldmines","group":"Hindi Movies","logo":"https://static.wikia.nocookie.net/jhmovie/images/7/7b/Goldmines_logo.png/revision/latest?cb=20240404141630","url":"https://cdn-2.pishow.tv/live/1459/master.m3u8","icon":"GO"},
-            {"name":"Goldmines Movies","group":"Hindi Movies","logo":"","url":"https://cdn-2.pishow.tv/live/1461/master.m3u8","icon":"GO"},
-            {"name":"Goldmines Movies 2","group":"Hindi Movies","logo":"","url":"https://cdn-2.pishow.tv/live/1460/master.m3u8","icon":"GO"},
-            {"name":"Bollywood HD","group":"Hindi Movies","logo":"","url":"https://d35j504z0x2vu2.cloudfront.net/v1/manifest/0bc8e8376bd8417a1b6761138aa41c26c7309312/bollywood-hd/d3227daf-ea13-48c9-95a4-1619862d136e/0.m3u8","icon":"BO"},
-            {"name":"Bollywood Classic HD","group":"Hindi Movies","logo":"","url":"https://d35j504z0x2vu2.cloudfront.net/v1/master/0bc8e8376bd8417a1b6761138aa41c26c7309312/bollywood-classic/manifest.m3u8","icon":"BO"},
-            {"name":"DD Sports 2.0","group":"Sports","logo":"","url":"https://d3qs3d2rkhfqrt.cloudfront.net/out/v1/b17adfe543354fdd8d189b110617cddd/index.m3u8","icon":"DD"},
-            {"name":"RTA Sports","group":"Sports","logo":"","url":"https://rtatv.akamaized.net/Content/HLS/Live/channel(RTA3)/variant.m3u8","icon":"RT"},
-            {"name":"Discovery UK","group":"Information","logo":"https://raw.githubusercontent.com/subirkumarpaul/Logo/main/Discovery%20.png","url":"http://fl1.moveonjoy.com/Discovery_Channel/index.m3u8","icon":"DI"},
-            {"name":"Nat Geo HD","group":"Information","logo":"https://raw.githubusercontent.com/subirkumarpaul/Logo/main/National%20Geographic%20Channel.png","url":"http://151.80.18.177:86/National_Geo_HD/index.m3u8","icon":"NA"},
-            {"name":"BBC Earth","group":"Information","logo":"","url":"https://d3u3pfhhvuad9k.cloudfront.net/playlist/amg00793-bbcstudios-bbcearta-lgus/playlist.m3u8","icon":"BB"},
-            {"name":"BBC Earth","group":"Information","logo":"","url":"https://amg00793-bbcstudios-amg00793c3-lg-us-2528.playouts.now.amagi.tv/playlist/amg00793-bbcstudios-bbcearta-lgus/playlist.m3u8","icon":"BB"},
-            {"name":"BBC Earth","group":"Information","logo":"","url":"http://65.108.239.207/bbc/index.m3u8","icon":"BB"},
-            {"name":"Travel XP English EU","group":"Information","logo":"https://raw.githubusercontent.com/subirkumarpaul/Logo/main/Travel%20XP.png","url":"https://travelxp-travelxp-1-eu.rakuten.wurl.tv/playlist.m3u8","icon":"TR"},
-            {"name":"Travel XP English NZ","group":"Information","logo":"https://raw.githubusercontent.com/subirkumarpaul/Logo/main/Travel%20XP.png","url":"https://travelxp-travelxp-1-nz.samsung.wurl.tv/playlist.m3u8","icon":"TR"},
-            {"name":"4K Travel","group":"Information","logo":"","url":"https://d35j504z0x2vu2.cloudfront.net/v1/master/0bc8e8376bd8417a1b6761138aa41c26c7309312/4k-travel-tv/manifest.m3u8","icon":"KT"},
-            {"name":"Wild Earth","group":"Documentary","logo":"","url":"https://wildearth-plex.amagi.tv/master.m3u8","icon":"WI"},
-            {"name":"Trave Channel","group":"Information","logo":"","url":"https://od.lk/s/ODRfNzIxOTE5NjRf/TRVL_Channel.m3u8","icon":"TR"},
-            {"name":"4k Nature","group":"Infotainment Channels","logo":"","url":"https://d35j504z0x2vu2.cloudfront.net/v1/master/0bc8e8376bd8417a1b6761138aa41c26c7309312/4k-travel-tv/manifest.m3u8","icon":"KN"},
-            {"name":"DMAX","group":"Information","logo":"","url":"https://od.lk/s/ODRfNzIxOTE5Njhf/DMAX.m3u8","icon":"DM"},
-            {"name":"Food Network","group":"Information","logo":"","url":"https://raw.githubusercontent.com/subirkumarpaul/My-iptv/main/Food-Network.m3u8","icon":"FO"},
-            {"name":"Drone tv","group":"Documentary","logo":"https://photos.prnewswire.com/prnfull/20150515/10122924","url":"https://d35j504z0x2vu2.cloudfront.net/v1/master/0bc8e8376bd8417a1b6761138aa41c26c7309312/dronetv/playlist.m3u8","icon":"DR"},
-            {"name":"Discover Pakistan TV","group":"Information","logo":"","url":"https://app.ncare.live/c3VydmVyX8RpbEU9Mi8xNy8yMDE0GIDU6RgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcGVMZEJCTEFWeVN3PTOmdFsaWRtaW51aiPhnPTI2/discoverpakistan.stream/playlist.m3u8","icon":"DI"},
-            {"name":"Motu Patlu","group":"KIDS","logo":"https://upload.wikimedia.org/wikipedia/sco/c/cc/Motu_Patlu_official_logo.png","url":"https://cloudfrontnet.vercel.app/tplay/playout/209622/master.m3u8","icon":"MO"},
-            {"name":"Zoo Moo","group":"KIDS","logo":"","url":"https://amg01553-blueantmediaasi-zoomoonz-samsungnz-rdufn.amagi.tv/playlist/amg01553-blueantmediaasi-zoomoonz-samsungnz/playlist.m3u8","icon":"ZO"},
-            {"name":"Rongeen TV","group":"KIDS","logo":"","url":"https://server.thelegitpro.in/rongeentv/rongeentv/tracks-v1a1/mono.m3u8","icon":"RO"},
-            {"name":"Jungle Book","group":"KIDS","logo":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSdYDuOawIs57oT6PcXREjNLnVUF58DK9qrsQ&s","url":"https://cc-4bhi5osabejc9.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-4bhi5osabejc9/junglebook.m3u8","icon":"JU"},
-            {"name":"Lotus","group":"English Movies","logo":"","url":"https://cdn1.skygo.mn/live/disk1/Lotus/HLSv3-FTA/Lotus-avc1_2089200=342-mp4a_256000_eng=343.m3u8","icon":"LO"},
-            {"name":"Action Hollywood Movies","group":"English Movies","logo":"https://raw.githubusercontent.com/subirkumarpaul/Logo/main/English%20Movies.jpeg","url":"https://amg01076-lightningintern-actionhollywood-samsungnz-82rry.amagi.tv/playlist/amg01076-lightningintern-actionhollywood-samsungnz/playlist.m3u8","icon":"AC"},
-            {"name":"YRF Music HD","group":"","logo":"","url":"https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01412-xiaomiasia-yrfmusic-xiaomi/playlist.m3u8","icon":"YR"},
-            {"name":"Hindi Hits HD","group":"Hindi Music","logo":"","url":"http://146.59.253.52:8080/hindihitshd/index.m3u8","icon":"HI"},
-            {"name":"9X Jalwa","group":"Hindi Music","logo":"https://rawcomthubusercontent.com/subirkumarpaul/Logo/main/9X%20Jalwa.png","url":"https://d35j504z0x2vu2.cloudfront.net/v1/manifest/0bc8e8376bd8417a1b6761138aa41c26c7309312/9x-jalwa/47bdb49d-f6f3-4927-a9ea-12c4c5afc732/0.m3u8","icon":"XJ"},
-            {"name":"B4U Music","group":"Hindi Music","logo":"https://raw.githubusercontent.com/subirkumarpaul/Logo/main/B4U%20Music.png","url":"https://d3kdywbtdfbp9z.cloudfront.net/v1/manifest/93ce20f0f52760bf38be911ff4c91ed02aa2fd92/dff423e0-3c82-46d6-9ecb-3baa96b5694a/4598c408-0e38-488c-9b64-fc845d1ea2b6/0.m3u8","icon":"BU"},
-            {"name":"B4U Music","group":"Hindi Music","logo":"","url":"https://d3kdywbtdfbp9z.cloudfront.net/v1/manifest/93ce20f0f52760bf38be911ff4c91ed02aa2fd92/dff423e0-3c82-46d6-9ecb-3baa96b5694a/4598c408-0e38-488c-9b64-fc845d1ea2b6/1.m3u8","icon":"BU"},
-            {"name":"Zoom","group":"Hindi Music","logo":"https://raw.githubusercontent.com/subirkumarpaul/Logo/main/ZOOM.png","url":"https://d35j504z0x2vu2.cloudfront.net/v1/master/0bc8e8376bd8417a1b6761138aa41c26c7309312/zoom-tv/master.m3u8","icon":"ZO"},
-            {"name":"CNN","group":"English News","logo":"","url":"https://amg01448-samsungin-cnnnow-samsungin-4npqg.amagi.tv/playlist/amg01448-samsungin-cnnnow-samsungin/playlist.m3u8","icon":"CN"},
-            {"name":"CGTN News","group":"English News","logo":"","url":"https://app.ncare.live/c3VydmVyX8RpbEU9Mi8xNy8yMDE0GIDU6RgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcGVMZEJCTEFWeVN3PTOmdFsaWRtaW51aiPhnPTI2/cgtn.stream/playlist.m3u8","icon":"CG"},
-            {"name":"DW Naws","group":"English News","logo":"","url":"https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8","icon":"DW"},
-            {"name":"Fox News Now","group":"English News","logo":"","url":"https://fox-foxnewsnow-samsungus.amagi.tv/playlist.m3u8","icon":"FO"},
-            {"name":"France 24","group":"English News","logo":"https://upload.wikimedia.org/wikipedia/en/thumb/6/65/FRANCE_24_logo.svg/1200px-FRANCE_24_logo.svg.png","url":"https://app.ncare.live/c3VydmVyX8RpbEU9Mi8xNy8yMDE0GIDU6RgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcGVMZEJCTEFWeVN3PTOmdFsaWRtaW51aiPhnPTI2/fr24.stream/playlist.m3u8","icon":"FR"},
-            {"name":"RT Now","group":"English News","logo":"","url":"https://rt-glb.rttv.com/live/rtnews/playlist.m3u8","icon":"RT"},
-            {"name":"Sky News","group":"English News","logo":"","url":"https://d39chvnxm26pgp.cloudfront.net/v1/master/72588bff830dec7b26d7cbbf5f3c24928aec5c03/cc-sthen6ms4vxgv-stage/WNSFO/ABR.m3u8","icon":"SK"},
-            {"name":"CNA News","group":"English News","logo":"","url":"https://d2e1asnsl7br7b.cloudfront.net/7782e205e72f43aeb4a48ec97f66ebbe/index_5.m3u8","icon":"CN"},
-            {"name":"Utsav Gold","group":"","logo":"","url":"http://45.148.145.57/IN_STU/index.m3u8","icon":"UT"},
-            {"name":"A SPORTS","group":"","logo":"","url":"http://163.61.227.29:8000/play/a03t/index.m3u8","icon":"AS"},
-            {"name":"FAST SPORTS","group":"","logo":"","url":"http://163.61.227.29:8000/play/a001/index.m3u8","icon":"FA"},
-            {"name":"M4 SPORTS","group":"","logo":"","url":"http://dvr1.kablova.tv/M4/index.m3u8","icon":"MS"},
-            {"name":"PTV SPORTS HD","group":"","logo":"","url":"http://163.61.227.29:8000/play/a05l/index.m3u8","icon":"PT"},
-            {"name":"EURO SPORTS HD","group":"","logo":"","url":"http://84.54.128.52:9090/play/4003/index.m3u8","icon":"EU"},
-            {"name":"ESPN 7","group":"","logo":"","url":"http://201.230.121.186:8000/play/a0dz/index.m3u8","icon":"ES"},
-            {"name":"Makka TV","group":"","logo":"","url":"https://media2.streambrothers.com:1936/8122/8122/playlist.m3u8","icon":"MA"},
-            {"name":"Colors Cineplex Superhits","group":"","logo":"","url":"http://163.61.227.29:8000/play/a04c/index.m3u8","icon":"CO"},
-            {"name":"HBO","group":"","logo":"","url":"http://200.80.230.124:8000/play/a06o/index.m3u8","icon":"HB"},
-            {"name":"HBO","group":"","logo":"","url":"http://185.18.56.26:8888/hbo1/index.m3u8","icon":"HB"},
-            {"name":"HBO2","group":"","logo":"","url":"http://200.80.230.124:8000/play/a06q/index.m3u8","icon":"HB"},
-            {"name":"HBO2","group":"","logo":"","url":"http://185.18.56.26:8888/hbo2/index.m3u8","icon":"HB"},
-            {"name":"HBO3","group":"","logo":"","url":"http://185.18.56.26:8888/hbo3/index.m3u8","icon":"HB"},
-            {"name":"HBO FAMILY","group":"","logo":"","url":"https://fl1.moveonjoy.com/HBO_FAMILY/index.m3u8","icon":"HB"},
-            {"name":"HBO Zone","group":"","logo":"","url":"http://200.80.230.124:8000/play/a06p/index.m3u8","icon":"HB"},
-            {"name":"HBO XTREME HD","group":"","logo":"","url":"http://200.80.230.124:8000/play/a02b/index.m3u8","icon":"HB"},
-            {"name":"AXN","group":"","logo":"","url":"http://185.18.56.26:8888/axn/index.m3u8","icon":"AX"},
-            {"name":"AXN BLACK","group":"","logo":"","url":"http://84.54.128.52:9090/play/1008/index.m3u8","icon":"AX"},
-            {"name":"LOTUS MACAU","group":"","logo":"","url":"http://163.61.227.29:8000/play/a03u/index.m3u8","icon":"LO"},
-            {"name":"B4U MUSIC","group":"","logo":"","url":"http://163.61.227.29:8000/play/a046/index.m3u8","icon":"BU"},
-            {"name":"AAN TV","group":"","logo":"","url":"http://163.61.227.29:8000/play/a02c/index.m3u8","icon":"AA"},
-            {"name":"Epic","group":"","logo":"","url":"http://epiconvh.akamaized.net/live/epic/master.m3u8","icon":"EP"},
-            {"name":"ARY MUSIK","group":"","logo":"","url":"http://163.61.227.29:8000/play/a03r/index.m3u8","icon":"AR"},
-            {"name":"ZEE ANMOL CINEMA","group":"","logo":"","url":"http://163.61.227.29:8000/play/a04j/index.m3u8","icon":"ZE"},
-            {"name":"FILMAX","group":"","logo":"","url":"http://163.61.227.29:8000/play/a02o/index.m3u8","icon":"FI"},
-            {"name":"FILMAZIA","group":"","logo":"","url":"http://163.61.227.29:8000/play/a02l/index.m3u8","icon":"FI"},
-            {"name":"B4U MOVIES","group":"","logo":"","url":"http://163.61.227.29:8000/play/a047/index.m3u8","icon":"BU"},
-            {"name":"GOLDMINES MOVIES","group":"","logo":"","url":"http://163.61.227.29:8000/play/a04l/index.m3u8","icon":"GO"},
-            {"name":"Movies Thriller","group":"","logo":"","url":"https://shls-live-enc.edgenextcdn.net/out/v1/f6d718e841f8442f8374de47f18c93a7/index.m3u8","icon":"MO"},
-            {"name":"START WORLD","group":"","logo":"","url":"https://livetv.mylifeisgood.net.ru/channels/strvf.m3u8","icon":"ST"},
-            {"name":"START AIR","group":"","logo":"","url":"https://livetv.mylifeisgood.net.ru/channels/strwc.m3u8","icon":"ST"},
-            {"name":"TRT 1","group":"","logo":"","url":"https://tv-trt1.medya.trt.com.tr/master_1080.m3u8","icon":"TR"},
-            {"name":"TRT 2 HD","group":"","logo":"","url":"https://tv-trt2.medya.trt.com.tr/master.m3u8","icon":"TR"},
-            {"name":"ATV HD","group":"","logo":"","url":"http://89.187.191.41/ATV-HD-TR/video.m3u8","icon":"AT"},
-            {"name":"TRT TURK","group":"","logo":"","url":"https://tv-trtturk.medya.trt.com.tr/master_720.m3u8","icon":"TR"},
-            {"name":"ARY Zindagi","group":"","logo":"","url":"http://163.61.227.29:8000/play/a03o/index.m3u8","icon":"AR"},
-            {"name":"BIG MAGIC","group":"","logo":"","url":"http://163.61.227.29:8000/play/a04f/index.m3u8","icon":"BI"},
-            {"name":"ARY DIGITAL","group":"","logo":"","url":"http://163.61.227.29:8000/play/a03p/index.m3u8","icon":"AR"},
-            {"name":"Play HD","group":"","logo":"","url":"http://163.61.227.29:8000/play/a03c/index.m3u8","icon":"PL"},
-            {"name":"Aur Life HD","group":"","logo":"","url":"http://163.61.227.29:8000/play/a03e/index.m3u8","icon":"AU"},
-            {"name":"VENUS ENTERTAINMENT","group":"","logo":"","url":"http://163.61.227.29:8000/play/a02y/index.m3u8","icon":"VE"},
-            {"name":"Dangal","group":"","logo":"","url":"https://live-dangal.akamaized.net/liveabr/playlist.m3u8","icon":"DA"},
-            {"name":"Dangal 2","group":"","logo":"","url":"http://163.61.227.29:8000/play/a04b/index.m3u8","icon":"DA"},
-            {"name":"Hi Dost!","group":"","logo":"","url":"https://mumt03.tangotv.in/HIDOST/index.m3u8","icon":"HI"},
-            {"name":"Express HD","group":"","logo":"","url":"http://163.61.227.29:8000/play/a05i/index.m3u8","icon":"EX"},
-            {"name":"ZEE ANMOL","group":"","logo":"","url":"http://163.61.227.29:8000/play/a04a/index.m3u8","icon":"ZE"},
-            {"name":"A plus","group":"","logo":"","url":"http://163.61.227.29:8000/play/a03l/index.m3u8","icon":"AP"},
-            {"name":"Discover Pakistan","group":"","logo":"","url":"http://163.61.227.29:8000/play/a03b/index.m3u8","icon":"DI"},
-            {"name":"DISCOVERY","group":"","logo":"","url":"http://163.61.227.29:8000/play/a01i/index.m3u8","icon":"DI"},
-            {"name":"DISCOVERY TURBO","group":"","logo":"","url":"http://163.61.227.29:8000/play/a01w/index.m3u8","icon":"DI"},
-            {"name":"National Geographic","group":"","logo":"","url":"http://151.80.18.177:86/National_Geo_HD/index.m3u8","icon":"NA"},
-            {"name":"National Geographic","group":"","logo":"","url":"http://163.61.227.29:8000/play/a01d/index.m3u8","icon":"NA"},
-            {"name":"5 NEWS HD","group":"","logo":"","url":"http://163.61.227.29:8000/play/a03m/index.m3u8","icon":"NE"},
-            {"name":"Zee 24 Ghanta","group":"","logo":"","url":"https://d2dsoyvkr33m05.cloudfront.net/index_1.m3u8","icon":"ZE"},
-            {"name":"Green Entertainment","group":"","logo":"","url":"http://163.61.227.29:8000/play/a02v/index.m3u8","icon":"GR"},
-            {"name":"AAKASH AATH","group":"","logo":"","url":"https://mumt03.tangotv.in/AAKASHAATH/index.m3u8","icon":"AA"},
-            {"name":"Tara Cinema Bangla","group":"","logo":"","url":"http://103.145.48.150:90/laosat24/taratv/index.m3u8","icon":"TA"},
-            {"name":"Padma Tv","group":"","logo":"","url":"https://padmaonline.duckdns.org:8088/pcv/index.m3u8","icon":"PA"},
-            {"name":"ENTER10 BANGLA","group":"","logo":"","url":"https://cdn-4.pishow.tv/live/241/master.m3u8","icon":"EN"},
-            {"name":"PTV HOME","group":"","logo":"","url":"http://163.61.227.29:8000/play/a05k/index.m3u8","icon":"PT"},
-            {"name":"Hum Masala","group":"","logo":"","url":"http://163.61.227.29:8000/play/a02g/index.m3u8","icon":"HU"},
-            {"name":"The Q Kahaniyan","group":"","logo":"","url":"http://163.61.227.29:8000/play/a04v/index.m3u8","icon":"TH"},
-            {"name":"BBC NEWS","group":"","logo":"","url":"http://45.148.145.57/IN_BN/index.m3u8","icon":"BB"},
-            {"name":"FOX NEWS","group":"","logo":"","url":"https://fox-foxnewsnow-vizio.amagi.tv/playlist.m3u8","icon":"FO"},
-            {"name":"SANGEET BANGLA","group":"","logo":"","url":"https://cdn-4.pishow.tv/live/1143/master.m3u8","icon":"SA"},
-            {"name":"Dhoom Music","group":"","logo":"","url":"https://mumt03.tangotv.in/DHOOM/index.m3u8","icon":"DH"},
-            {"name":"SHOWBOX","group":"","logo":"","url":"http://163.61.227.29:8000/play/a045/index.m3u8","icon":"SH"},
-            {"name":"SANGEET BANGLA","group":"","logo":"","url":"https://mumt05.tangotv.in/SANGEETBANGLA/index.m3u8","icon":"SA"},
-            {"name":"MANORANJAN MOVIES","group":"","logo":"","url":"https://cdn-2.pishow.tv/live/228/master.m3u8","icon":"MA"},
-            {"name":"Food Food","group":"","logo":"","url":"https://mumt03.tangotv.in/FOODFOOD/index.m3u8","icon":"FO"},
-            {"name":"FASHION TV","group":"","logo":"","url":"http://163.61.227.29:8000/play/a03v/index.m3u8","icon":"FA"},
-            {"name":"PLANET FUN","group":"","logo":"","url":"http://163.61.227.29:8000/play/a03w/index.m3u8","icon":"PL"},
-            {"name":"GUBBARE","group":"","logo":"","url":"https://epiconvh.akamaized.net/live/gubbare/master.m3u8","icon":"GU"},
-            {"name":"KIDS ZONE","group":"","logo":"","url":"http://163.61.227.29:8000/play/a03x/index.m3u8","icon":"KI"},
-            {"name":"AL SUNNAH AL NABAWIYAH TV","group":"Islamic","logo":"","url":"https://cdn-globecast.akamaized.net/live/eds/saudi_quran/hls_roku/index.m3u8","icon":"AL"},
-            {"name":"Makka live","group":"Islamic","logo":"","url":"https://cdn-globecast.akamaized.net/live/eds/saudi_sunnah/hls_roku/index.m3u8","icon":"MA"},
-            {"name":"COLORS BANGLA","group":"Live Tv","logo":"","url":"https://tvsen3.aynaott.com/u3LkNQ7UHhFX/index.m3u8","icon":"CO"},
-            {"name":"দূরন্ত টিভি","group":"","logo":"https://upload.wikimedia.org/wikipedia/en/d/d7/Duronto_TV_Logo.png","url":"https://tvsen4.aynaott.com/durontotv/index.m3u8","icon":""},
-            {"name":"Doraemon","group":"Kids🍭🎯🎉","logo":"","url":"https://cloudfrontnet.vercel.app/tplay/playout/209902/master.m3u8","icon":"DO"},
-            {"name":"DIPPTO","group":"Live Tv","logo":"","url":"https://byphdgllyk.gpcdn.net/hls/deeptotv/0_1/index.m3u8","icon":"DI"},
-            {"name":"ETV TV","group":"Live Tv","logo":"","url":"https://ekusheyserver.com/hls-live/livepkgr/_definst_/liveevent/livestream1.m3u8","icon":"ET"},
-            {"name":"US-BD Journal 24 TV","group":"","logo":"","url":"http://208.86.19.13:81/510.stream/index.m3u8?","icon":"US"},
-            {"name":"NATIONAL GEOGRAPHI","group":"Live Tv","logo":"","url":"http://143.244.60.30/Nat_Geo_Wild/index.m3u8","icon":"NA"},
-            {"name":"Travel xp","group":"Documentary","logo":"https://photos.prnewswire.com/prnfull/20150515/10122924","url":"https://travelxp-travelxp-1-eu.rakuten.wurl.tv/playlist.m3u8","icon":"TR"},
-            {"name":"Histoire HD","group":"","logo":"","url":"http://151.80.18.177:86/Histoire/index.m3u8","icon":"HI"},
-            {"name":"Live Quran TV 🎯 📡","group":"Cricket 🏏","logo":"","url":"https://live.kwikmotion.com/sharjahtvquranlive/shqurantv.smil/playlist.m3u8","icon":"LI"},
-            {"name":"WAZ TV 🎯 📡","group":"Cricket 🏏","logo":"","url":"https://tplay.live/originals/ilm-tv/index.m3u8","icon":"WA"},
-            {"name":"Azan TV 🎯 📡","group":"Cricket 🏏","logo":"","url":"https://dbcanada.sonarbanglatv.com/azantv/atv/index.m3u8","icon":"AZ"},
-            {"name":"স্পাইস FM Radio মোবাইল লক করা অবস্থায়ও চলতে থাকবে","group":"Cricket 🏏","logo":"","url":"https://stream.spicefmbd.com/stream.m3u8","icon":"FM"},
-            {"name":"🚨BPL 2026 🎯 📡 Fancode","group":"Cricket 🏏","logo":"","url":"http://116.204.149.16/nagorik/index.m3u8","icon":"BP"},
-            {"name":"Lemar AGF","group":"Cricket 🏏","logo":"","url":"http://cors.tundracast.com:2000/https://tgn.bozztv.com/eshgtv-dvrfl05/gin-lemar/index.m3u8","icon":"LE"},
-            {"name":"ATN AFG","group":"Cricket 🏏","logo":"","url":"https://tgn.bozztv.com/eshgtv-dvrfl05/gin-ariana/index.m3u8","icon":"AT"},
-            {"name":"Sky Sports Mix","group":"Cricket 🏏","logo":"","url":"http://cors.tundracast.com:2000/http://178.33.239.54:8080/507a/index.m3u8","icon":"SK"},
-            {"name":"Sky Sports Mix","group":"Cricket 🏏","logo":"","url":"http://178.33.239.54:8080/507a/index.m3u8","icon":"SK"},
-            {"name":"Sky SPORT Cricket HD 🚨🎯 📡 ⚙️ 📺 🚨","group":"Cricket 🏏","logo":"","url":"http://178.33.239.54:8080/503a/index.m3u8","icon":"SK"},
-            {"name":"🚨 ATN AFG 🚨","group":"Cricket 🏏","logo":"","url":"http://cors.tundracast.com:2000/https://tgn.bozztv.com/eshgtv-dvrfl05/gin-ariana/index.m3u8","icon":"AT"},
-            {"name":"DD SPORTS","group":"Cricket 🏏","logo":"","url":"https://d3qs3d2rkhfqrt.cloudfront.net/out/v1/b17adfe543354fdd8d189b110617cddd/index_3.m3u8","icon":"DD"},
-            {"name":"RTA Sports HD","group":"Cricket 🏏","logo":"https://i.ibb.co/4jQHgVj/download-5.png","url":"https://rtatv.akamaized.net/Content/HLS/Live/channel(RTA3)/variant.m3u8","icon":"RT"},
-            {"name":"Redbull TV","group":"Cricket 🏏","logo":"","url":"https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master_3360.m3u8","icon":"RE"},
-            {"name":"Motor Vision","group":"Cricket 🏏","logo":"","url":"https://mvg-mv-xumo.otteravision.com/mvg/mv/mv.m3u8","icon":"MO"},
-            {"name":"Bein Sports 1🎯","group":"Football","logo":"","url":"https://live20.bozztv.com/giatv/giatv-tsports/tsports/chunks.m3u8","icon":"BE"},
-            {"name":"BIS HABER","group":"Football","logo":"https://i.ibb.co/BfM21nC/beinhaber.png","url":"https://raw.githubusercontent.com/tecotv2025/tecotv/refs/heads/main/playlist/Bein_Spor_Haber.m3u8","icon":"BI"},
-            {"name":"A SPOR","group":"Football","logo":"https://i.ibb.co/xSjB51j/aspor.png","url":"https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor_480p.m3u8","icon":"AS"},
-            {"name":"TRT SPOR","group":"Football","logo":"https://i.ibb.co/3WmLjwG/trtspor22c.png","url":"https://trn03.tulix.tv/gt-trt-spor1/playlist.m3u8","icon":"TR"},
-            {"name":"PSN 1 Sports","group":"Football","logo":"https://s3.aynaott.com/storage/b0befd2d80789976ef317aeb5ef935b9","url":"https://cdn4.skygo.mn/live/disk1/SPSPrime/HLSv3-FTA/SPSPrime.m3u8","icon":"PS"},
-            {"name":"PSN 2 Sports","group":"Football","logo":"https://s3.aynaott.com/storage/a6a66023b1ce294c3d0e8ebf256fa5f7","url":"https://cdn4.skygo.mn/live/disk1/SPSPlay/HLSv3-FTA/SPSPlay.m3u8","icon":"PS"},
-            {"name":"PSN 4 Sports","group":"Football","logo":"https://s3.aynaott.com/storage/bcfc4d063ae30626ae0ffe998c74c272","url":"https://cdn4.skygo.mn/live/disk1/SPSFight/HLSv3-FTA/SPSFight.m3u8","icon":"PS"},
-            {"name":"PSN 5 Sports","group":"Football","logo":"https://s3.aynaott.com/storage/3c3b41f4c5f83f82011b90203c813508","url":"https://cdn4.skygo.mn/live/disk1/SPSPlus/HLSv3-FTA/SPSPlus.m3u8","icon":"PS"},
-            {"name":"Bein Sports 1🎯","group":"Football","logo":"","url":"http://135.125.109.73:9000/beinsport1_.m3u8","icon":"BE"},
-            {"name":"Sharjah Sports 🎯","group":"Football","logo":"","url":"https://svs.itworkscdn.net/smc4sportslive/smc4.smil/smc4sportspublish/smc4tv_720p/chunks.m3u8","icon":"SH"},
-            {"name":"PRO Sport International �","group":"Football","logo":"","url":"https://proshls.wns.live/hls/stream.m3u8","icon":"PR"},
-            {"name":"Russia Football 1 HD","group":"Football","logo":"","url":"http://cdntv.online/low/9mlxywika2/55.m3u8","icon":"RU"},
-            {"name":"Russia Football 2 HD","group":"Football","logo":"","url":"http://cdntv.online/low/9mlxywika2/56.m3u8","icon":"RU"},
-            {"name":"Russia Football 3 HD","group":"Football","logo":"","url":"http://cdntv.online/low/9mlxywika2/57.m3u8","icon":"RU"},
-            {"name":"Real Madrid tv Football","group":"Football","logo":"","url":"https://rmtv.akamaized.net/hls/live/2043153/rmtv-es-web/bitrate_3.m3u8","icon":"RE"},
-            {"name":"FIFA+","group":"Football","logo":"","url":"https://37b4c228.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWZyX0ZJRkFQbHVzRnJlbmNoX0hMUw/playlist.m3u8","icon":"FI"},
-            {"name":"Arena_Sport","group":"Football","logo":"","url":"http://178.23.88.55/Arena_sport/index.m3u8","icon":"AR"},
-            {"name":"Sport 1 HD","group":"Football","logo":"","url":"http://178.23.88.55/Sport1/index.m3u8","icon":"SP"},
-            {"name":"Nova_Sport","group":"Football","logo":"","url":"http://178.23.88.55/Nova_Sport/index.m3u8","icon":"NO"},
-            {"name":"Eurosport_2","group":"Football","logo":"","url":"http://178.23.88.55/Eurosport_2/index.m3u8","icon":"EU"},
-            {"name":"ТНТ4 International","group":"Movies","logo":"","url":"https://cdn4.skygo.mn/live/disk1/TNT4/HLSv3-FTA/TNT4.m3u8","icon":"IN"},
-            {"name":"ТНТ International","group":"Movies","logo":"","url":"https://cdn4.skygo.mn/live/disk1/THT/HLSv3-FTA/THT.m3u8","icon":"IN"},
-            {"name":"Arabica TV","group":"Bangladeshi 🇧🇩","logo":"","url":"http://istream.binarywaves.com:8081/hls/arabica/playlist.m3u8","icon":"AR"},
-            {"name":"DBC টিভি 🇧🇩","group":"Bangladeshi 🇧🇩","logo":"","url":"http://tvn3.chowdhury-shaheb.com/dbc/index.m3u8","icon":"DB"},
-            {"name":"pcv","group":"Bangladeshi 🇧🇩","logo":"","url":"https://padmaonline.duckdns.org:8088/pcv/index.m3u8","icon":"PC"},
-            {"name":"Deepto TV","group":"Bangladeshi 🇧🇩","logo":"","url":"https://byphdgllyk.gpcdn.net/hls/deeptotv/0_1/index.m3u8","icon":"DE"},
-            {"name":"24/7 Gopal Bhar","group":"Bangladeshi 🇧🇩","logo":"","url":"https://cloudfrontnet.vercel.app/tplay/playout/209611/master.m3u8","icon":"GO"},
-            {"name":"24/7 Motu Patlu","group":"Bangladeshi 🇧🇩","logo":"","url":"https://cloudfrontnet.vercel.app/tplay/playout/209622/master.m3u8","icon":"MO"},
-            {"name":"24/7 Shinchan","group":"Bangladeshi 🇧🇩","logo":"","url":"https://cloudfrontnet.vercel.app/tplay/playout/209901/master.m3u8","icon":"SH"},
-            {"name":"4/7 Doraemon","group":"Bangladeshi 🇧🇩","logo":"","url":"https://cloudfrontnet.vercel.app/tplay/playout/209902/master.m3u8","icon":"DO"},
-            {"name":"Sony Aath","group":"Bangladeshi 🇧🇩","logo":"","url":"https://cloudfrontnet.vercel.app/tplay/playout/209611/master.m3u8","icon":"SO"},
-            {"name":"Kolkata Movies","group":"Bangladeshi 🇧🇩","logo":"","url":"https://cloudfrontnet.vercel.app/tplay/playout/209627/master.m3u8","icon":"KO"},
-            {"name":"Bollywood Movies","group":"Bangladeshi 🇧🇩","logo":"","url":"https://cloudfrontnet.vercel.app/tplay/playout/209612/master.m3u8","icon":"BO"},
-            {"name":"Bollywood Movies","group":"Bangladeshi 🇧🇩","logo":"","url":"https://cloudfrontnet.vercel.app/tplay/playout/209593/master.m3u8","icon":"BO"},
-            {"name":"Jio Chinema","group":"Bangladeshi 🇧🇩","logo":"","url":"https://cloudfrontnet.vercel.app/tplay/playout/209622/master.m3u8","icon":"JI"},
-            {"name":"Catoons","group":"Bangladeshi 🇧🇩","logo":"","url":"https://cloudfrontnet.vercel.app/tplay/playout/209901/master.m3u8","icon":"CA"},
-            {"name":"Dorymon","group":"Bangladeshi 🇧🇩","logo":"","url":"https://cloudfrontnet.vercel.app/tplay/playout/209902/master.m3u8","icon":"DO"},
-            {"name":"BBC Cbeebies","group":"Kids","logo":"","url":"https://live20.bozztv.com/giatvplayout7/giatv-209622/index.m3u8","icon":"BB"},
-            {"name":"Duck TV","group":"Kids","logo":"","url":"https://d2lmgfyblo9rak.cloudfront.net/playlist.m3u8","icon":"DU"},
-            {"name":"Nick","group":"Kids","logo":"","url":"http://fl1.moveonjoy.com/NICKELODEON/index.m3u8","icon":"NI"},
-            {"name":"PBS Kids","group":"Kids","logo":"","url":"https://2-fss-2.streamhoster.com/pl_140/amlst:200914-1298290/playlist.m3u8","icon":"PB"},
-            {"name":"Zoo Moo","group":"Kids","logo":"","url":"https://zoomoo-samsungau.amagi.tv/playlist.m3u8","icon":"ZO"},
-            {"name":"Saudi Quran","group":"ISLAMIC CHANNELS","logo":"","url":"https://cdn-globecast.akamaized.net/live/eds/saudi_quran/hls_roku/index.m3u8","icon":"SA"},
-            {"name":"Madina live","group":"ISLAMIC CHANNELS","logo":"https://images-na.ssl-images-amazon.com/images/I/71CywdrFaZL.png","url":"https://cdn-globecast.akamaized.net/live/eds/saudi_sunnah/hls_roku/index.m3u8","icon":"MA"},
-            {"name":"Peace tv Bangla","group":"ISLAMIC CHANNELS","logo":"https://images-na.ssl-images-amazon.com/images/I/71CywdrFaZL.png","url":"https://dzkyvlfyge.erbvr.com/PeaceTvBangla/tracks-v3a1/mono.m3u8?sid=s7AaNdTzDE2912wNcPLejQ","icon":"PE"},
-            {"name":"Mizanur Rahman Ajhari","group":"ISLAMIC CHANNELS","logo":"https://images-na.ssl-images-amazon.com/images/I/71CywdrFaZL.png","url":"https://cloudfrontnet.vercel.app/tplay/playout/209617/master.m3u8","icon":"MI"},
-            {"name":"Noor Tv","group":"ISLAMIC CHANNELS","logo":"","url":"https://cdn.bestream.io:19360/elfaro4/elfaro4.m3u8","icon":"NO"},
-            {"name":"Madani Tv","group":"ISLAMIC CHANNELS","logo":"","url":"https://streaming.madanichannel.tv/static/streaming-playlists/hls/d3e49b76-ac06-4689-a641-9200445b647f/master.m3u8","icon":"MA"},
-            {"name":"Sunnah Tv","group":"ISLAMIC CHANNELS","logo":"","url":"http://m.live.net.sa:1935/live/sunnah/chunklist.m3u8?v=1","icon":"SU"},
-            {"name":"QURAN","group":"ISLAMIC CHANNELS","logo":"https://i.ibb.co/GnfgKbs/alquran.png","url":"http://m.live.net.sa:1935/live/quran/playlist.m3u8","icon":"QU"},
-            {"name":"QURAN","group":"ISLAMIC CHANNELS","logo":"https://i.ibb.co/GnfgKbs/alquran.png","url":"https://cdn-globecast.akamaized.net/live/eds/saudi_quran/hls_roku/index.m3u8","icon":"QU"},
-            {"name":"BAHRAIN QURAN","group":"ISLAMIC CHANNELS","logo":"https://i.ibb.co/cygNtwH/bahrain-quaran.png","url":"https://5c7b683162943.streamlock.net/live/ngrp:bahrainquran_all/playlist.m3u8","icon":"BA"},
-            {"name":"SHARJAH QURAN","group":"ISLAMIC CHANNELS","logo":"https://i.ibb.co/2qdGPCh/Sharjahtvquran.png","url":"https://live.kwikmotion.com/sharjahtvquranlive/shqurantv.smil/playlist.m3u8","icon":"SH"},
-            {"name":"QURAN RADIOTV SMC","group":"ISLAMIC CHANNELS","logo":"https://i.ibb.co/2qdGPCh/Sharjahtvquran.png","url":"https://live.kwikmotion.com/smcquranlive/quranradiolive/playlist.m3u8","icon":"QU"},
-            {"name":"AL QAMAR","group":"ISLAMIC CHANNELS","logo":"https://i.ibb.co/dQtMFVT/qamar.jpg","url":"https://streamer3.premio.link/alqamar/playlist.m3u8","icon":"AL"},
-            {"name":"ALMASIRA MUBASHER","group":"ISLAMIC CHANNELS","logo":"https://i.ibb.co/ypj95gJ/almasirah.png","url":"https://svs.itworkscdn.net/almasiramubacherlive/almasira.smil/playlist.m3u8","icon":"AL"},
-            {"name":"ALMASIRA MUBASHER","group":"ISLAMIC CHANNELS","logo":"https://i.ibb.co/ypj95gJ/almasirah.png","url":"https://live2.cdnbridge.tv/AlmasirahMubasher/Mubasher_All/playlist.m3u8","icon":"AL"},
-            {"name":"AL EKHBARIA","group":"ISLAMIC CHANNELS","logo":"https://i.ibb.co/TkVK043/ekbariya.png","url":"https://al-ekhbaria-prod-dub.shahid.net/out/v1/d443f3203b444032896e3233cb6eaa84/index.m3u8","icon":"AL"},
-            {"name":"AL EKHBARIA","group":"ISLAMIC CHANNELS","logo":"https://i.ibb.co/TkVK043/ekbariya.png","url":"https://cdn-globecast.akamaized.net/live/eds/al_ekhbariya/hls_roku/index.m3u8","icon":"AL"},
-            {"name":"AL EKHBARIA","group":"ISLAMIC CHANNELS","logo":"https://i.ibb.co/TkVK043/ekbariya.png","url":"https://shd-gcp-live.edgenextcdn.net/live/bitmovin-al-ekhbaria/297b3ef1cd0633ad9cfba7473a686a06/index.m3u8","icon":"AL"},
-            {"name":"AL SUNNAH TV","group":"ISLAMIC CHANNELS","logo":"https://i.ibb.co/MctgDQ8/sunnah.png","url":"https://sbc-prod-dub-enc.edgenextcdn.net/out/v1/b09bbb8d9b684763be4211b088168de7/index.m3u8","icon":"AL"},
-            {"name":"AL SUNNAH TV","group":"ISLAMIC CHANNELS","logo":"https://i.ibb.co/MctgDQ8/sunnah.png","url":"http://m.live.net.sa:1935/live/sunnah/playlist.m3u8","icon":"AL"},
-            {"name":"AL SUNNAH TV","group":"ISLAMIC CHANNELS","logo":"https://i.ibb.co/MctgDQ8/sunnah.png","url":"https://cdn-globecast.akamaized.net/live/eds/saudi_sunnah/hls_roku/index.m3u8","icon":"AL"},
-            {"name":"QURAN KAREEM TV","group":"ISLAMIC CHANNELS","logo":"https://i.ibb.co/f0cKj4S/kareem.jpg","url":"https://al-ekhbaria-prod-dub.shahid.net/out/v1/9885cab0a3ec4008b53bae57a27ca76b/index.m3u8","icon":"QU"},
-            {"name":"AL ISTIQAMA","group":"ISLAMIC CHANNELS","logo":"https://i.ibb.co/HPzRmd3/alistiqama.png","url":"https://jmc-live.ercdn.net/alistiqama/alistiqama.m3u8","icon":"AL"},
-            {"name":"Discovery HD","group":"Infotainment Channels","logo":"","url":"https://svs.itworkscdn.net/asharqdiscoverylive/asharqd.smil/playlist_dvr.m3u8","icon":"DI"},
-            {"name":"Sochi 24 HD 🇷🇺","group":"Infotainment Channels","logo":"","url":"http://serv30.vintera.tv:8081/sochi/sochi24_tv/playlist.m3u8","icon":"SO"},
-            {"name":"Wild Life","group":"Infotainment Channels","logo":"","url":"https://wildearth-plex.amagi.tv/master.m3u8","icon":"WI"},
-            {"name":"Discovery Channel","group":"Infotainment Channels","logo":"","url":"http://fl1.moveonjoy.com/Discovery_Channel/index.m3u8","icon":"DI"},
-            {"name":"Destination America","group":"Infotainment Channels","logo":"","url":"http://fl1.moveonjoy.com/Destination_America/index.m3u8","icon":"DE"},
-            {"name":"DISCOVERY FAMILY CHANNEL","group":"Infotainment Channels","logo":"","url":"http://fl1.moveonjoy.com/DISCOVERY_FAMILY_CHANNEL/index.m3u8","icon":"DI"},
-            {"name":"DISCOVERY LIFE","group":"Infotainment Channels","logo":"","url":"http://fl1.moveonjoy.com/DISCOVERY_LIFE/index.m3u8","icon":"DI"},
-            {"name":"DISNEY JR","group":"Infotainment Channels","logo":"","url":"http://fl1.moveonjoy.com/DISNEY_JR/index.m3u8","icon":"DI"},
-            {"name":"BBC Earth US","group":"Infotainment Channels","logo":"","url":"https://amg00793-bbcstudios-amg00793c3-lg-us-2528.playouts.now.amagi.tv/playlist/amg00793-bbcstudios-bbcearta-lgus/playlist.m3u8","icon":"BB"},
-            {"name":"Wild Nature","group":"Infotainment Channels","logo":"","url":"https://wildearth-plex.amagi.tv/master.m3u8","icon":"WI"},
-            {"name":"4k Nature","group":"Infotainment Channels","logo":"","url":"https://d35j504z0x2vu2.cloudfront.net/v1/master/0bc8e8376bd8417a1b6761138aa41c26c7309312/4k-travel-tv/manifest.m3u8?v=1%20#EXTINF:-1%20,Wild%20Earth","icon":"KN"},
-            {"name":"ACCU WEATHER","group":"Infotainment Channels","logo":"","url":"https://cdn-ue1-prod.tsv2.amagi.tv/linear/amg00684-accuweather-accuweather-plex/playlist.m3u8?v=1","icon":"AC"},
-            {"name":"Discovery","group":"Infotainment Channels","logo":"https://i.ibb.co/V2gtYfH/download-1.png","url":"http://stvlive.net:8080/discovery/index.m3u8","icon":"DI"},
-            {"name":"Travel XP English","group":"Infotainment Channels","logo":"","url":"https://travelxp-travelxp-1-eu.rakuten.wurl.tv/playlist.m3u8","icon":"TR"},
-            {"name":"Travel XP English S","group":"Infotainment Channels","logo":"https://raw.githubusercontent.com/subirkumarpaul/Logo/main/Travel%20XP.png","url":"https://travelxp-travelxp-1-eu.rakuten.wurl.tv/playlist.m3u8","icon":"TR"},
-            {"name":"OUTDOOR CHANNEL 🇺🇸","group":"Documentary","logo":"https://i.ibb.co/jZ2NVqN/outdoorch.png","url":"https://cdn-apse1-prod.tsv2.amagi.tv/linear/amg00718-outdoorchannela-outdoortvnz-samsungnz/playlist.m3u8","icon":"OU"},
-            {"name":"REAL WILD 🇬🇧","group":"Documentary","logo":"https://i.ibb.co/sRhcqHT/realwild.png","url":"https://cdn-ue1-prod.tsv2.amagi.tv/linear/amg00426-littledotstudio-realwild-tcl/playlist.m3u8","icon":"RE"},
-            {"name":"INSIGHT","group":"Documentary","logo":"https://business.insight.tv/wp-content/uploads/7521/01/Insight-TV-Logo-small-150x150.png","url":"https://insighttv-samsung-us.amagi.tv/playlist.m3u8","icon":"IN"},
-            {"name":"TravelXP","group":"Documentary","logo":"https://img.lovepik.com/photo/50044/4947.jpg_wh300.jpg","url":"https://travelxp-travelxp-1-eu.rakuten.wurl.tv/playlist.m3u8","icon":"TR"},
-            {"name":"Colors Infinity SD","group":"Entertainment","logo":"https://gd.mdsharifulislamnayon.workers.dev/1:/TV%20LOGO/colors%20infinity.jpeg","url":"https://livecdn.live247stream.com/joomusic/tv/playlist.m3u8","icon":"CO"},
-            {"name":"Colors HD","group":"Entertainment","logo":"https://i.ibb.co/9grLJCS/fone22.png","url":"https://padmaonline.duckdns.org:8088/ColorsHD/index.m3u8","icon":"CO"},
-            {"name":"FASHION ONE","group":"Entertainment","logo":"https://i.ibb.co/9grLJCS/fone22.png","url":"https://b01c02nl.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/u_stream_5c9e2ee6997cb_1/playlist.m3u8","icon":"FA"},
-            {"name":"FASHION ONE","group":"Entertainment","logo":"https://i.ibb.co/9grLJCS/fone22.png","url":"https://b01c02nl.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/broadcast_5c9e2ee690051.smil/playlist.m3u8","icon":"FA"},
-            {"name":"France News 24","group":"NEWS INTERNASIONAL TV","logo":"","url":"https://live.france24.com/hls/live/2037179/F24_FR_HI_HLS/master_5000.m3u8","icon":"FR"},
-            {"name":"France 24 English (720p)","group":"NEWS INTERNASIONAL","logo":"","url":"https://live.france24.com/hls/live/2037218-b/F24_EN_HI_HLS/master_2300.m3u8","icon":"FR"},
-            {"name":"FOX NEWS","group":"NEWS INTERNASIONAL","logo":"","url":"https://stream.livenewsplay.com:9443/hls/foxnews/foxsd.m3u8","icon":"FO"},
-            {"name":"DW NEWS","group":"NEWS INTERNASIONAL","logo":"","url":"https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/stream02/streamPlaylist.m3u8","icon":"DW"},
-            {"name":"CNN NEWS","group":"NEWS INTERNASIONAL","logo":"","url":"https://amg01448-samsungin-cnnnow-samsungin-4npqg.amagi.tv/playlist/amg01448-samsungin-cnnnow-samsungin/playlist.m3u8","icon":"CN"},
-            {"name":"NDTV NEWS","group":"NEWS INTERNASIONAL","logo":"","url":"https://ndtv24x7elemarchana.akamaized.net/hls/live/2003678-b/ndtv24x7/master.m3u8","icon":"ND"},
-            {"name":"TRT World","group":"NEWS INTERNASIONAL","logo":"","url":"https://tv-trtworld.medya.trt.com.tr/master.m3u8","icon":"TR"},
-            {"name":"T Global News (Canada)","group":"NEWS INTERNASIONAL","logo":"","url":"https://live.corusdigitaldev.com/groupd/live/49a91e7f-1023-430f-8d66-561055f3d0f7/live.isml/master.m3u8","icon":"TG"},
-            {"name":"BBC News","group":"NEWS INTERNASIONAL","logo":"","url":"https://ythls.armelin.one/channel/UCelk6aHijZq-GJBBB9YpReA.m3u8?v=1","icon":"BB"},
-            {"name":"DW English","group":"NEWS INTERNASIONAL","logo":"","url":"https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8?v=1","icon":"DW"},
-            {"name":"FOX News (AU) 🛜","group":"NEWS INTERNASIONAL","logo":"https://i.ibb.co/whc9vkT/download-5.png","url":"https://fox-foxnewsnow-samsungus.amagi.tv/playlist720p.m3u8","icon":"FO"},
-            {"name":"RT News (EN) 🛜","group":"NEWS INTERNASIONAL","logo":"https://i.ibb.co/M7W5zRy/images.png","url":"https://rt-glb.rttv.com/live/rtnews/playlist.m3u8","icon":"RT"},
-            {"name":"RTNEWS GLOBAL","group":"NEWS INTERNASIONAL","logo":"https://i.ibb.co/M7W5zRy/images.png","url":"https://rt-rtd.rttv.com/dvr/rtdoc/playlist.m3u8?v=1","icon":"RT"},
-            {"name":"RT NEWS USA","group":"NEWS INTERNASIONAL","logo":"https://i.ibb.co/M7W5zRy/images.png","url":"https://rt-glb.rttv.com/live/rtnews/playlist.m3u8?v=1","icon":"RT"},
-            {"name":"CNBC Indonesia (EN) 🛜","group":"NEWS INTERNASIONAL","logo":"https://i.ibb.co/Tv1pgrG/download-4.png","url":"https://live.cnbcindonesia.com/livecnbc/smil:cnbctv.smil/master.m3u8","icon":"CN"},
-            {"name":"Aljazeera HD Backup 🛜v","group":"NEWS INTERNASIONAL","logo":"https://i.ibb.co/CzCnTHV/aljazeera-home-tv.png","url":"https://d1cy85syyhvqz5.cloudfront.net/v1/master/7b67fbda7ab859400a821e9aa0deda20ab7ca3d2/aljazeeraLive/AJE/index.m3u8","icon":"AL"},
-            {"name":"DW English 📶_📺","group":"NEWS INTERNASIONAL","logo":"https://i.ibb.co/7kNhrmW/dw-english-home-tv.png","url":"https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8","icon":"DW"},
-            {"name":"Breaking News","group":"NEWS INTERNASIONAL","logo":"","url":"https://cdn-ue1-prod.tsv2.amagi.tv/linear/amg02703-leadstory-leadstory-samsungau/playlist.m3u8","icon":"BR"},
-            {"name":"CGTN","group":"NEWS INTERNASIONAL","logo":"","url":"https://0472.org/hls/cgtn.m3u8","icon":"CG"},
-            {"name":"CNN (US)","group":"NEWS INTERNASIONAL","logo":"","url":"https://turnerlive.warnermediacdn.com/hls/live/586495/cnngo/cnn_slate/VIDEO_0_3564000.m3u8","icon":"CN"},
-            {"name":"Global News (US)","group":"NEWS INTERNASIONAL","logo":"","url":"https://live.corusdigitaldev.com/groupb/live/3062d0e3-ed4c-4f47-8482-95648250f4b8/live.isml/.m3u8","icon":"GL"},
-            {"name":"India Today","group":"NEWS INTERNASIONAL","logo":"","url":"https://indiatodaylive.akamaized.net/hls/live/2014320/indiatoday/indiatodaylive/playlist.m3u8","icon":"IN"},
-            {"name":"NDTV English","group":"NEWS INTERNASIONAL","logo":"","url":"https://ndtv24x7elemarchana.akamaized.net/hls/live/2003678/ndtv24x7/master.m3u8","icon":"ND"},
-            {"name":"NDTV Hindi","group":"NEWS INTERNASIONAL","logo":"","url":"https://ndtvindiaelemarchana.akamaized.net/hls/live/2003679/ndtvindia/master.m3u8","icon":"ND"},
-            {"name":"News Max 2","group":"NEWS INTERNASIONAL","logo":"","url":"https://nmxlive.akamaized.net/hls/live/529965/Live_1/index.m3u8","icon":"NE"}
-        ]
-    };
-    
-    const player = videojs('vid', {
-        html5: {
-            hls: {
-                overrideNative: true
-            }
-        }
-    });
+"use strict";
 
-    // --- AUTO ROTATE LOGIC ---
-    player.on('fullscreenchange', function() {
-        if (player.isFullscreen()) {
-            if (screen.orientation && screen.orientation.lock) {
-                screen.orientation.lock('landscape').catch((e)=>{});
-            }
-        } else {
-            if (screen.orientation && screen.orientation.unlock) {
-                screen.orientation.unlock();
-            }
-        }
-    });
+/* ==========================================
+   DATA SOURCES
+========================================== */
 
-    player.on('error', function() {
-        const errorDisplay = player.errorDisplay;
-        errorDisplay.el().setAttribute('data-content', '⛔ CHANNEL OFFLINE OR GEOLOCKED');
-        document.querySelector('.vjs-loading-spinner').style.display = 'none';
-    });
+const MATCHES_JSON_URL = "https://raw.githubusercontent.com/kasta-sports-tv/envivo-data/main/matches.json";
+const MATCHORA_API = "https://matchora.pro/api/v1";
+const MATCHORA_SCHEDULE = MATCHORA_API + "/schedule";
+const MATCHORA_LIVE = MATCHORA_API + "/live";
+const MATCHORA_REFRESH_MS = 120000;
+const PLAYER_PAGE = "./stream.html";
+const PLAYER_VERSION = "stream-20261220";
 
-    function init() {
-        document.getElementById('noticeText').innerText = db.notice || "WELCOME";
-        if(db.watermark_text) {
-            const wm = document.getElementById('watermark');
-            wm.innerText = db.watermark_text;
-            wm.style.color = db.watermark_color;
-            wm.style.borderColor = db.watermark_color;
-        }
+/* ==========================================
+   STATE
+========================================== */
 
-        const cats = new Set(db.channels.map(c => c.group || 'Others'));
-        const menu = document.getElementById('catMenu');
-        Array.from(cats).sort().forEach(c => {
-            const btn = document.createElement('button');
-            btn.className = 'cat-btn';
-            btn.innerText = c;
-            btn.onclick = () => setCat(c);
-            menu.appendChild(btn);
+let sourceMatches = [];
+let matchoraMatches = [];
+let allMatches = [];
+let activeCategory = "all";
+let currentMatch = null;
+let refreshInProgress = false;
+
+const matchesScroll = document.getElementById("matchesScroll");
+const filtersBox = document.getElementById("filters");
+const modal = document.getElementById("playerModal");
+const iframe = document.getElementById("streamIframe");
+
+/* ==========================================
+   CLOCK
+========================================== */
+
+function updateClock() {
+    const now = new Date();
+    document.getElementById("kyivClock").textContent =
+        now.toLocaleTimeString("uk-UA", {
+            timeZone:"Europe/Kyiv", hour:"2-digit", minute:"2-digit"
         });
+    document.getElementById("todayLabel").textContent =
+        now.toLocaleDateString("uk-UA", {
+            timeZone:"Europe/Kyiv", day:"2-digit", month:"long", year:"numeric"
+        });
+}
+updateClock();
+setInterval(updateClock, 1000);
 
-        render(db.channels);
-        if(db.channels.length > 0) play(db.channels[0]);
+/* ==========================================
+   HELPERS
+========================================== */
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;"
+    })[char]);
+}
+
+function safeImage(url) {
+    try {
+        const parsed = new URL(url);
+        return parsed.protocol === "https:" || parsed.protocol === "http:"
+            ? parsed.href : "";
+    } catch (_) {
+        return "";
+    }
+}
+
+function getTimestamp(value) {
+    if (value === null || value === undefined || value === "") return 0;
+    if (typeof value === "number" || /^\d{10,13}$/.test(String(value))) {
+        const n = Number(value);
+        return n < 100000000000 ? n * 1000 : n;
+    }
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? 0 : parsed.getTime();
+}
+
+function formatCardDateTime(value) {
+    const timestamp = getTimestamp(value);
+    if (!timestamp) return {date:"ДАТУ НЕ ВКАЗАНО", time:"—"};
+    const date = new Date(timestamp);
+    return {
+        date:date.toLocaleDateString("uk-UA", {
+            timeZone:"Europe/Kyiv", day:"2-digit", month:"long"
+        }),
+        time:date.toLocaleTimeString("uk-UA", {
+            timeZone:"Europe/Kyiv", hour:"2-digit", minute:"2-digit"
+        })
+    };
+}
+
+function formatTime(value) {
+    const timestamp = getTimestamp(value);
+    if (!timestamp) return "Час не вказано";
+    return new Date(timestamp).toLocaleString("uk-UA", {
+        timeZone:"Europe/Kyiv", day:"2-digit", month:"2-digit",
+        hour:"2-digit", minute:"2-digit"
+    });
+}
+
+function normalize(value) {
+    return String(value || "").toLowerCase()
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/&/g, " and ")
+        .replace(/[^a-z0-9а-яіїєґ]+/gi, " ")
+        .replace(/\b(vs|versus|fc|cf|sc|afc|club|the|team)\b/g, " ")
+        .replace(/\s+/g, " ").trim();
+}
+
+function similarity(a, b) {
+    const x = normalize(a), y = normalize(b);
+    if (!x || !y) return 0;
+    if (x === y) return 1;
+    const aa = [...new Set(x.split(" "))];
+    const bb = [...new Set(y.split(" "))];
+    const common = aa.filter(word => bb.includes(word)).length;
+    return common / Math.max(aa.length, bb.length);
+}
+
+function getStatus(match) {
+    const od = match.od || {};
+    const status = String(od.status || "").toUpperCase();
+
+    if (od.finished === true ||
+        ["FT","AET","PEN","FINAL","FINISHED","ENDED","COMPLETED","FULL_TIME","POST"].includes(status)) {
+        return {text:"ЗАВЕРШЕНО", className:"finished"};
     }
 
-    function render(list) {
-        const el = document.getElementById('chList');
-        el.innerHTML = '';
-        if(list.length===0) {
-            el.innerHTML = '<p style="padding:20px;text-align:center;">NO CHANNELS</p>';
+    if (od.live === true ||
+        ["LIVE","1H","2H","HT","Q1","Q2","Q3","Q4","3P","IN1","IN2","IN3","OT","ET","P1","P2","P3"].includes(status)) {
+        return {text:"LIVE", className:"live"};
+    }
+
+    if (["NS","NOT_STARTED","SCHEDULED","UPCOMING"].includes(status)) {
+        return {text:"UPCOMING", className:"upcoming"};
+    }
+
+    const kickoff = getTimestamp(od.kickoff || match.date);
+    if (kickoff && kickoff > Date.now()) return {text:"UPCOMING", className:"upcoming"};
+    return {text:status || "МАТЧ", className:""};
+}
+
+function getStatusDescription(match) {
+    const od = match.od || {};
+    if (od.minute !== null && od.minute !== undefined && od.minute !== "") {
+        return String(od.minute).includes("'") ? String(od.minute) : od.minute + "'";
+    }
+    const labels = {
+        "HT":"ПЕРЕРВА", "FT":"ЗАВЕРШЕНО", "AET":"ДОД. ЧАС",
+        "PEN":"ПЕНАЛЬТІ", "1H":"1-Й ТАЙМ", "2H":"2-Й ТАЙМ",
+        "Q1":"1-ША ЧВЕРТЬ", "Q2":"2-ГА ЧВЕРТЬ", "Q3":"3-ТЯ ЧВЕРТЬ",
+        "Q4":"4-ТА ЧВЕРТЬ", "3P":"3-Й ПЕРІОД", "OT":"ОВЕРТАЙМ"
+    };
+    return labels[String(od.status || "").toUpperCase()] || "";
+}
+
+function getTeamColor(name) {
+    let hash = 0;
+    const value = normalize(name);
+    for (let i = 0; i < value.length; i++) {
+        hash = ((hash << 5) - hash) + value.charCodeAt(i);
+        hash |= 0;
+    }
+    return `hsl(${Math.abs(hash) % 360}, 48%, 24%)`;
+}
+
+/* ==========================================
+   FETCH HELPERS
+========================================== */
+
+async function fetchJSON(url, timeout = 20000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeout);
+    try {
+        const response = await fetch(url, {
+            method:"GET", cache:"no-store", signal:controller.signal
+        });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        return await response.json();
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+function collectMatchoraEvents(payload) {
+    const found = [];
+    const seen = new Set();
+
+    function walk(value) {
+        if (Array.isArray(value)) {
+            value.forEach(walk);
             return;
         }
+        if (!value || typeof value !== "object") return;
 
-        list.forEach(c => {
-            const div = document.createElement('div');
-            div.className = 'item';
-            const logo = c.logo ? `<img src="${c.logo}" class="c-icon" onerror="this.nextElementSibling.style.display='grid';this.style.display='none'">` : '';
-            const txtIcon = `<div class="c-txt-icon" style="display:${c.logo?'none':'grid'}">${c.icon}</div>`;
+        const home = value.home?.name || value.home;
+        const away = value.away?.name || value.away;
+        const id = value.id ?? value.matchId ?? value.eventId;
 
-            div.innerHTML = `
-                ${logo}
-                ${txtIcon}
-                <div class="c-meta" onclick="playChannel('${c.url}', '${c.name.replace(/'/g, "\\'")}', this)">
-                    <div class="c-name">${c.name}</div>
-                    <div class="c-cat">${c.group}</div>
-                </div>
-            `;
-            el.appendChild(div);
+        if (id !== undefined && home && away) {
+            const key = String(id);
+            if (!seen.has(key)) {
+                seen.add(key);
+                found.push(value);
+            }
+        }
+
+        Object.values(value).forEach(child => {
+            if (child && typeof child === "object") walk(child);
         });
     }
 
-    function playChannel(url, name, el) {
-        document.getElementById('chName').innerText = name;
-        let type = url.includes('.mp4') ? 'video/mp4' : 'application/x-mpegURL';
-        player.src({ src: url, type: type });
-        player.play().catch(()=>{});
+    walk(payload);
+    return found;
+}
 
-        player.error(null);
+async function loadMatchora() {
+    const results = await Promise.allSettled([
+        fetchJSON(MATCHORA_SCHEDULE),
+        fetchJSON(MATCHORA_LIVE)
+    ]);
 
-        if(el) {
-            document.querySelectorAll('.item').forEach(i=>i.classList.remove('active'));
-            el.parentElement.classList.add('active');
+    const scheduleOK = results[0].status === "fulfilled";
+    const liveOK = results[1].status === "fulfilled";
+
+    if (!scheduleOK && !liveOK) {
+        throw new Error("Matchora тимчасово недоступний");
+    }
+
+    const map = new Map();
+    if (scheduleOK) {
+        collectMatchoraEvents(results[0].value).forEach(event => {
+            map.set(String(event.id ?? event.matchId ?? event.eventId), {...event});
+        });
+    }
+    if (liveOK) {
+        collectMatchoraEvents(results[1].value).forEach(event => {
+            const id = String(event.id ?? event.matchId ?? event.eventId);
+            map.set(id, {...(map.get(id) || {}), ...event});
+        });
+    }
+
+    return [...map.values()];
+}
+
+/* ==========================================
+   MATCH DATA JOIN
+========================================== */
+
+function findMatchoraForSource(source) {
+    const wantedId = String(source.matchoraId ?? source.id ?? "");
+    if (wantedId) {
+        const exact = matchoraMatches.find(event =>
+            String(event.id ?? event.matchId ?? event.eventId) === wantedId
+        );
+        if (exact) return exact;
+    }
+
+    // Резервне зіставлення за двома командами, якщо ID відсутній.
+    let best = null;
+    let bestScore = 0;
+    for (const event of matchoraMatches) {
+        const home = event.home?.name || event.home || "";
+        const away = event.away?.name || event.away || "";
+        if (!home || !away) continue;
+
+        const direct = (similarity(source.homeTeam, home) +
+                        similarity(source.awayTeam, away)) / 2;
+        const reverse = (similarity(source.homeTeam, away) +
+                         similarity(source.awayTeam, home)) / 2;
+        const score = Math.max(direct, reverse);
+        if (score > bestScore) {
+            bestScore = score;
+            best = event;
         }
-        if(window.innerWidth < 900) {
-            document.getElementById('playerTarget').scrollIntoView({behavior:'smooth'});
+    }
+    return bestScore >= 0.88 ? best : null;
+}
+
+function combineMatches() {
+    const seenEvents = new Set();
+
+    allMatches = sourceMatches.map(source => {
+        const event = findMatchoraForSource(source);
+        if (!event) return null;
+
+        const eventId = String(source.matchoraId ?? source.id ?? "");
+        const uniqueKey = eventId || [
+            normalize(source.homeTeam),
+            normalize(source.awayTeam),
+            String(source.date || "")
+        ].join("|");
+
+        // Один матч — одна картка, навіть якщо для нього є кілька потоків.
+        if (seenEvents.has(uniqueKey)) return null;
+        seenEvents.add(uniqueKey);
+
+        return {
+            ...source,
+            category:source.sport || source.league || "SPORT",
+            match:source.homeTeam + " vs. " + source.awayTeam,
+            url:source.streamUrl,
+            od:event
+        };
+    }).filter(Boolean);
+
+    allMatches.sort((a, b) => {
+        const sa = getStatus(a).className;
+        const sb = getStatus(b).className;
+        const rank = value => value === "live" ? 0 : value === "upcoming" ? 1 : value === "finished" ? 3 : 2;
+        if (rank(sa) !== rank(sb)) return rank(sa) - rank(sb);
+        return getTimestamp(a.od?.kickoff || a.date) - getTimestamp(b.od?.kickoff || b.date);
+    });
+
+    buildFilters();
+    renderMatches();
+    updateOpenModal();
+}
+
+/* ==========================================
+   FILTERS
+========================================== */
+
+function getCategoryIcon(category) {
+    const value = normalize(category);
+    if (/football|soccer|футбол|serie|liga|premier|uefa/.test(value)) return "⚽";
+    if (/basket|nba|wnba/.test(value)) return "🏀";
+    if (/hockey|nhl/.test(value)) return "🏒";
+    if (/boxing|mma|ufc/.test(value)) return "🥊";
+    if (/tennis/.test(value)) return "🎾";
+    if (/volley/.test(value)) return "🏐";
+    return "🏆";
+}
+
+function buildFilters() {
+    const categoryOrder = [
+        ["Soccer", "Футбол"],
+        ["Basketball", "Баскетбол"],
+        ["Ice Hockey", "Хокей"],
+        ["American Football", "NFL"]
+    ];
+    const available = new Set(allMatches.map(match => match.category));
+    const categories = categoryOrder.filter(([category]) => available.has(category));
+
+    if (activeCategory !== "all" && !available.has(activeCategory)) {
+        activeCategory = "all";
+    }
+
+    filtersBox.innerHTML = "";
+
+    const allButton = document.createElement("button");
+    allButton.className = "filter" + (activeCategory === "all" ? " active" : "");
+    allButton.dataset.category = "all";
+    allButton.textContent = "Усі";
+    filtersBox.appendChild(allButton);
+
+    categories.forEach(([category, label]) => {
+        const button = document.createElement("button");
+        button.className = "filter" + (activeCategory === category ? " active" : "");
+        button.dataset.category = category;
+        const match = allMatches.find(item => item.category === category && safeImage(item.leagueLogo));
+        const logo = category === "Soccer" ? "" : (match ? safeImage(match.leagueLogo) : "");
+
+        button.innerHTML = logo
+            ? `<img class="filter-logo" src="${escapeHTML(logo)}" alt=""><span>${escapeHTML(label)}</span>`
+            : `<span class="filter-fallback">${getCategoryIcon(category)}</span><span>${escapeHTML(label)}</span>`;
+
+        const img = button.querySelector("img");
+        if (img) img.onerror = () => {
+            img.outerHTML = `<span class="filter-fallback">${getCategoryIcon(category)}</span>`;
+        };
+        filtersBox.appendChild(button);
+    });
+}
+
+filtersBox.addEventListener("click", event => {
+    const button = event.target.closest(".filter");
+    if (!button) return;
+    activeCategory = button.dataset.category;
+    buildFilters();
+    renderMatches();
+});
+
+/* ==========================================
+   IMAGE HTML
+========================================== */
+
+function teamLogoHTML(url, name) {
+    const safe = safeImage(url);
+    if (safe) {
+        return `<img class="card-team-logo" src="${escapeHTML(safe)}" alt="" loading="lazy"
+            onerror="this.outerHTML='<div class=&quot;card-team-fallback&quot;>${escapeHTML((name || "?").charAt(0).toUpperCase())}</div>'">`;
+    }
+    return `<div class="card-team-fallback">${escapeHTML((name || "?").charAt(0).toUpperCase())}</div>`;
+}
+
+function leagueLogoHTML(url) {
+    const safe = safeImage(url);
+    if (safe) {
+        return `<img class="league-logo" src="${escapeHTML(safe)}" alt="" loading="lazy"
+            onerror="this.outerHTML='<div class=&quot;league-fallback&quot;>🏆</div>'">`;
+    }
+    return '<div class="league-fallback">🏆</div>';
+}
+
+/* ==========================================
+   RENDER
+========================================== */
+
+function renderMatches() {
+    const filtered = allMatches.filter(match =>
+        activeCategory === "all" || match.category === activeCategory
+    );
+
+    document.getElementById("listSubtitle").textContent = filtered.length + " подій";
+
+    if (!filtered.length) {
+        matchesScroll.innerHTML = '<div class="state"><div class="state-icon">◌</div>Матчів не знайдено</div>';
+        return;
+    }
+
+    const grid = document.createElement("div");
+    grid.className = "matches-grid";
+
+    filtered.forEach(match => {
+        const od = match.od || {};
+        const status = getStatus(match);
+        const home = match.homeTeam || od.home || "—";
+        const away = match.awayTeam || od.away || "—";
+        const league = match.league || "SPORT";
+        const score = od.score || "";
+        const minute = getStatusDescription(match);
+        const dateTime = formatCardDateTime(od.kickoff || match.date);
+        const poster = safeImage(match.poster);
+
+        const card = document.createElement("button");
+        card.className = "match-card" + (poster ? " has-poster" : "");
+        if (!poster) {
+            card.style.setProperty("--home-color", getTeamColor(home));
+            card.style.setProperty("--away-color", getTeamColor(away));
         }
-    }
 
-    function play(c) {
-        playChannel(c.url, c.name, document.querySelector('.item'));
-    }
+        if (poster) {
+            card.style.backgroundImage =
+                "linear-gradient(rgba(9,11,16,.12),rgba(9,11,16,.22)),url('" +
+                poster.replace(/'/g, "%27") + "')";
+            card.style.backgroundSize = "cover";
+            card.style.backgroundPosition = "center";
+        }
 
-    function setCat(cat) {
-        document.querySelectorAll('.cat-btn').forEach(b => b.classList.toggle('active', b.innerText === cat));
-        render(cat === 'All' ? db.channels : db.channels.filter(c => c.group === cat));
-    }
+        card.innerHTML = `
+            <div class="match-card-top">
+                <div class="league-info">
+                    ${leagueLogoHTML(match.leagueLogo)}
+                    <span class="league-name">${escapeHTML(league)}</span>
+                </div>
+                <span class="status ${status.className}">${status.text}</span>
+            </div>
+            <div class="match-card-bottom">
+                <div class="card-time">
+                    <span class="card-date">${escapeHTML(dateTime.date)}</span>
+                    <span class="card-hour">${escapeHTML(dateTime.time)}</span>
+                </div>
+            </div>
+            <div class="match-card-teams">
+                <div class="card-team">
+                    ${teamLogoHTML(match.homeLogo, home)}
+                    <div class="card-team-name">${escapeHTML(home)}</div>
+                </div>
+                <div class="card-center">
+                    ${score ? `<div class="card-score">${escapeHTML(score)}</div>` : '<div class="card-vs">VS</div>'}
+                    ${minute ? `<div class="card-minute">${escapeHTML(minute)}</div>` : ""}
+                </div>
+                <div class="card-team">
+                    ${teamLogoHTML(match.awayLogo, away)}
+                    <div class="card-team-name">${escapeHTML(away)}</div>
+                </div>
+            </div>`;
 
-    function search(t) {
-        render(db.channels.filter(c => c.name.toLowerCase().includes(t.toLowerCase())));
-    }
+        card.addEventListener("click", () => openMatch(match));
+        grid.appendChild(card);
+    });
 
-    init();
+    matchesScroll.innerHTML = "";
+    matchesScroll.appendChild(grid);
+}
+
+/* ==========================================
+   PLAYER MODAL — STREAM.HTML HANDLES STREAM
+========================================== */
+
+function setModalLogo(id, url) {
+    const element = document.getElementById(id);
+    const safe = safeImage(url);
+    if (safe) {
+        element.src = safe;
+        element.style.visibility = "visible";
+        element.onerror = () => { element.style.visibility = "hidden"; };
+    } else {
+        element.removeAttribute("src");
+        element.style.visibility = "hidden";
+    }
+}
+
+function renderModalMatch(match) {
+    const od = match.od || {};
+    const home = match.homeTeam || "";
+    const away = match.awayTeam || "";
+    const score = od.score ? String(od.score) : "";
+
+    document.getElementById("modalMatchTitle").textContent =
+        score ? home + " " + score + " " + away : home + " vs. " + away;
+    document.getElementById("modalTime").textContent =
+        "Початок: " + formatTime(od.kickoff || match.date) + " · Київ";
+
+    const details = [getStatus(match).text];
+    const minute = getStatusDescription(match);
+    if (minute) details.push(minute);
+    if (score) details.push("РАХУНОК " + score);
+
+    document.getElementById("modalDetails").innerHTML = details.map(item =>
+        `<span class="detail-tag">${escapeHTML(item)}</span>`
+    ).join("");
+}
+
+function updateOpenModal() {
+    if (!currentMatch || !modal.classList.contains("open")) return;
+
+    const currentId = String(currentMatch.matchoraId ?? currentMatch.id ?? "");
+    const fresh = allMatches.find(item =>
+        String(item.matchoraId ?? item.id ?? "") === currentId
+    );
+    if (!fresh) return;
+
+    currentMatch = fresh;
+    renderModalMatch(fresh);
+}
+
+function openMatch(match) {
+    currentMatch = match;
+    const league = match.league || "SPORT";
+    const leagueBadge = safeImage(match.leagueLogo);
+
+    document.getElementById("modalLeague").innerHTML =
+        (leagueBadge ? `<img src="${escapeHTML(leagueBadge)}" alt="">` : "") +
+        `<span>${escapeHTML(league)}</span>`;
+
+    document.getElementById("homeName").textContent = match.homeTeam || "";
+    document.getElementById("awayName").textContent = match.awayTeam || "";
+    setModalLogo("homeLogo", match.homeLogo);
+    setModalLogo("awayLogo", match.awayLogo);
+
+    renderModalMatch(match);
+    modal.classList.add("open");
+
+    const playerURL = new URL(PLAYER_PAGE, document.baseURI);
+
+    // Передаємо прямий M3U8 із matches.json у робочий KWP1-плеєр.
+    playerURL.searchParams.set("url", match.streamUrl);
+    playerURL.searchParams.set("streamType", match.streamType || "hls");
+
+    // Версія в URL не дає браузеру залишити закешований старий плеєр.
+    playerURL.searchParams.set("v", PLAYER_VERSION);
+
+    if (match.poster) playerURL.searchParams.set("poster", match.poster);
+    if (match.homeLogo) playerURL.searchParams.set("homeLogo", match.homeLogo);
+    if (match.awayLogo) playerURL.searchParams.set("awayLogo", match.awayLogo);
+
+    iframe.src = playerURL.href;
+}
+
+function closeModal() {
+    modal.classList.remove("open");
+    iframe.src = "about:blank";
+    currentMatch = null;
+}
+
+document.getElementById("closeModal").addEventListener("click", closeModal);
+modal.addEventListener("click", event => {
+    if (event.target === modal) closeModal();
+});
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && modal.classList.contains("open")) closeModal();
+});
+
+/* ==========================================
+   LOAD + SILENT TWO-MINUTE REFRESH
+========================================== */
+
+async function loadSourceMatches() {
+    const data = await fetchJSON(MATCHES_JSON_URL + "?t=" + Date.now());
+    if (!data || !Array.isArray(data.matches)) {
+        throw new Error("Неправильний формат matches.json");
+    }
+    return data.matches.filter(item =>
+        item && item.streamUrl && item.matchoraId !== undefined
+    );
+}
+
+async function initialLoad() {
+    const connection = document.getElementById("connectionStatus");
+    connection.textContent = "ЗАВАНТАЖЕННЯ...";
+
+    try {
+        const results = await Promise.all([
+            loadSourceMatches(),
+            loadMatchora()
+        ]);
+
+        sourceMatches = results[0];
+        matchoraMatches = results[1];
+        combineMatches();
+
+        connection.textContent = "ОНЛАЙН";
+    } catch (error) {
+        console.error("Initial load:", error);
+        connection.textContent = "ПОМИЛКА ПІДКЛЮЧЕННЯ";
+        matchesScroll.innerHTML = `
+            <div class="state">
+                <div class="state-icon">⚠</div>
+                <strong>Не вдалося завантажити спортивні події</strong>
+                <span>${escapeHTML(error.message)}</span>
+            </div>`;
+    }
+}
+
+async function refreshData() {
+    if (refreshInProgress) return;
+    refreshInProgress = true;
+
+    try {
+        const [freshMatches, freshMatchora] = await Promise.all([
+            loadSourceMatches(),
+            loadMatchora()
+        ]);
+
+        // Публікуємо лише повністю успішне оновлення.
+        // Якщо Matchora тимчасово недоступний — зберігаємо попередній стан.
+        sourceMatches = freshMatches;
+        matchoraMatches = freshMatchora;
+        combineMatches();
+
+        document.getElementById("connectionStatus").textContent = "ОНЛАЙН";
+    } catch (error) {
+        console.warn("Background refresh:", error);
+        document.getElementById("connectionStatus").textContent = "ОЧІКУВАННЯ ОНОВЛЕННЯ";
+    } finally {
+        refreshInProgress = false;
+    }
+}
+
+initialLoad();
+setInterval(refreshData, MATCHORA_REFRESH_MS);
+
 </script>
-    <script id="cid0020000438888683130" data-cfasync="false" async src="//st.chatango.com/js/gz/emb.js" style="width: 200px;height: 300px;">
-{"handle":"kastachat","arch":"js","styles":{"a":"CC0000","b":100,"c":"FFFFFF","d":"FFFFFF","k":"CC0000","l":"CC0000","m":"CC0000","n":"FFFFFF","p":"10","q":"CC0000","r":100,"pos":"tl","cv":1,"cvfntsz":"16px","cvfntw":"bolder","cvbg":"CC0000","cvw":71,"cvh":36}}
-    </script>
+
 </body>
 </html>
