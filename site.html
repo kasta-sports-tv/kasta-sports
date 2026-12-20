@@ -837,6 +837,16 @@ button {color:inherit}
 }
 
 #streamIframe{pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none}
+.player-wrap{position:relative;overflow:hidden}
+.player-fullscreen{position:absolute;right:12px;bottom:12px;z-index:5;padding:9px 12px;border:1px solid rgba(255,255,255,.2);border-radius:7px;background:rgba(20,23,30,.88);color:#fff;font-size:10px;font-weight:900;letter-spacing:.5px}
+.channels-section{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.channels-heading{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px;color:#9298a3;font-size:10px;font-weight:700;letter-spacing:.8px}
+#modalChannelsCount{color:#666e7c;font-weight:500;letter-spacing:0}
+.channel-list{display:flex;flex-wrap:wrap;gap:7px;max-height:112px;overflow-y:auto}
+.channel-button{padding:7px 10px;border:1px solid var(--border);border-radius:6px;background:#1b1d21;color:#c5cbd6;font-size:10px;cursor:pointer}
+.channel-button.channel-active{border-color:#aeb4be;background:#292b30;color:#fff}
+.player-wrap:fullscreen,.player-wrap:-webkit-full-screen{width:100vw;height:100vh;max-height:none;background:#000}
+.player-wrap:fullscreen #streamIframe,.player-wrap:-webkit-full-screen #streamIframe{width:100%;height:100%}
 .player-wrap{overflow:hidden}
 .player-fullscreen{position:absolute;right:12px;bottom:12px;z-index:4;padding:9px 12px;border:1px solid rgba(255,255,255,.2);border-radius:7px;background:rgba(20,23,30,.88);color:#fff;font-size:10px;font-weight:900;letter-spacing:.5px}
 .channel-list{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;max-height:105px;overflow:auto;width:100%}
@@ -920,7 +930,6 @@ button {color:inherit}
                 title="KASTA SPORTS Player"
                 src="about:blank"
                 loading="eager"
-                sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
                 allow="autoplay; encrypted-media; picture-in-picture; fullscreen; screen-orientation"
                 allowfullscreen
                 referrerpolicy="strict-origin-when-cross-origin"
@@ -1135,31 +1144,49 @@ async function openMatch(match) {
   document.getElementById("homeName").textContent=match.homeName;
   document.getElementById("awayName").textContent=match.awayName;
   setModalLogo("homeLogo",match.homeLogo);setModalLogo("awayLogo",match.awayLogo);
-  renderModalMatch(match);modal.classList.add("open");
-  document.getElementById("modalChannelsList").innerHTML='<span class="detail-tag">Завантаження каналів…</span>';
+  renderModalMatch(match);
+  modal.classList.add("open");
+  document.body.style.overflow="hidden";
+  const channelBox=document.getElementById("modalChannelsList");
+  channelBox.innerHTML='<span class="detail-tag">Завантаження каналів…</span>';
+  document.getElementById("modalChannelsCount").textContent="…";
   iframe.src=safeImage(match.embed_url)||("https://matchora.pro/api/embed/match/"+encodeURIComponent(match.id));
-  try {
-    const details=await fetchJSON(MATCHORA_API+"/events/"+encodeURIComponent(match.id));
-    if(currentMatch!==match)return;
-    const channels=Array.isArray(details.channels)?details.channels:[];
-    renderChannels(channels,match);
-  } catch(e) {
-    console.warn("Match details:",e);
-    document.getElementById("modalChannelsList").innerHTML='<span class="detail-tag">Канали завантажуються у плеєрі</span>';
+  let event=match;
+  if(!Array.isArray(event.channels)) {
+    try {
+      const details=await fetchJSON(MATCHORA_API+"/events/"+encodeURIComponent(match.id));
+      event={...event,...details};
+    } catch(error) { console.warn("Event details error:",error); }
   }
+  if(currentMatch!==match)return;
+  renderChannels(Array.isArray(event.channels)?event.channels:[],event);
 }
 function renderChannels(channels,match) {
   const box=document.getElementById("modalChannelsList");
-  if(!channels.length){box.innerHTML='<span class="detail-tag">Канали доступні в плеєрі</span>';return;}
-  box.innerHTML=channels.map((ch,i)=>'<button class="channel-button'+(i===0?" channel-active":"")+'" data-url="'+escapeHTML(ch.embed_url||"")+'">'+escapeHTML(ch.name||("Канал "+(i+1)))+'</button>').join("");
-  box.querySelectorAll(".channel-button").forEach(b=>b.addEventListener("click",()=>{const url=safeImage(b.dataset.url);if(!url)return;box.querySelectorAll(".channel-button").forEach(x=>x.classList.remove("channel-active"));b.classList.add("channel-active");iframe.src=url;}));
+  document.getElementById("modalChannelsCount").textContent=channels.length+" каналів";
+  if(!channels.length){box.innerHTML='<span class="detail-tag">Окремих каналів для цієї події немає.</span>';return;}
+  box.innerHTML=channels.map((ch,i)=>{
+    const url=safeImage(ch.embed_url||"");
+    const name=ch.name||("Канал "+(i+1));
+    return '<button type="button" class="channel-button'+(i===0?" channel-active":"")+'" data-url="'+escapeHTML(url)+'" title="'+escapeHTML(name)+'">'+
+      '<span class="channel-dot '+(ch.dead?"channel-dead":ch.playing?"channel-playing":"")+'"></span>'+
+      escapeHTML(name)+(ch.country?' · '+escapeHTML(ch.country):'')+(ch.quality?' <small>'+escapeHTML(ch.quality)+'</small>':'')+'</button>';
+  }).join("");
 }
-document.getElementById("modalChannelsList").addEventListener("click",e=>{const b=e.target.closest(".channel-button");if(!b)return;const url=safeImage(b.dataset.url);if(url)iframe.src=url;});
 function closeModal() {
   modal.classList.remove("open");iframe.src="about:blank";currentMatch=null;
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
 }
 document.getElementById("closeModal").addEventListener("click",closeModal);
+document.getElementById("modalChannelsList").addEventListener("click",e=>{
+  const button=e.target.closest(".channel-button");
+  if(!button)return;
+  const url=safeImage(button.dataset.url);
+  if(!url)return;
+  document.querySelectorAll(".channel-button").forEach(item=>item.classList.remove("channel-active"));
+  button.classList.add("channel-active");
+  iframe.src=url;
+});
 modal.addEventListener("click",e=>{if(e.target===modal)closeModal();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modal.classList.contains("open"))closeModal();});
 async function togglePlayerFullscreen() {
