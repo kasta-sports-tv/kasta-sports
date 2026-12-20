@@ -1020,12 +1020,25 @@ function formatTime(value) {
   const n=getTimestamp(value); return n?new Date(n).toLocaleString("uk-UA",{timeZone:"Europe/Kyiv",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"Час не вказано";
 }
 function normalize(value) {
-  return String(value||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/&/g," and ").replace(/[^a-z0-9а-яіїєґ]+/gi," ").replace(/\b(vs|versus|fc|cf|sc|afc|club|the|team)\b/g," ").replace(/\s+/g," ").trim();
+  let text=String(value||"").toLowerCase().normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"")
+    .replace(/&/g," and ")
+    .replace(/[^a-z0-9а-яіїєґ]+/gi," ")
+    .replace(/\b(vs|versus)\b/g," ")
+    .replace(/\s+/g," ").trim();
+
+  // Прибираємо службові префікси клубів: 1. FC, TSG, SV, VfL тощо.
+  const prefixes=new Set(["fc","cf","sc","afc","tsg","sv","vfl","fsv","ac","as","ss","fk","sk","club","the","team"]);
+  const words=text.split(" ");
+  while(words.length && (/^\d+$/.test(words[0]) || prefixes.has(words[0]))) words.shift();
+  return words.join(" ").trim();
 }
 function similarity(a,b) {
   const x=normalize(a),y=normalize(b); if(!x||!y)return 0;if(x===y)return 1;
   const aa=[...new Set(x.split(" "))],bb=[...new Set(y.split(" "))];
-  return aa.filter(w=>bb.includes(w)).length/Math.max(aa.length,bb.length);
+  const common=aa.filter(w=>bb.includes(w)).length;
+  // Додаткові слова в офіційній назві не повинні ламати збіг короткої назви.
+  return common/Math.min(aa.length,bb.length);
 }
 async function fetchJSON(url,timeout=20000) {
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
