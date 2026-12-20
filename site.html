@@ -923,7 +923,7 @@ button {color:inherit}
                 sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
                 allow="autoplay; encrypted-media; picture-in-picture; fullscreen; screen-orientation"
                 allowfullscreen
-                referrerpolicy="no-referrer"
+                referrerpolicy="strict-origin-when-cross-origin"
             ></iframe>
         </div>
 
@@ -1137,7 +1137,7 @@ async function openMatch(match) {
   setModalLogo("homeLogo",match.homeLogo);setModalLogo("awayLogo",match.awayLogo);
   renderModalMatch(match);modal.classList.add("open");
   document.getElementById("modalChannelsList").innerHTML='<span class="detail-tag">Завантаження каналів…</span>';
-  iframe.src=safeImage(match.embed_url)||("https://matchora.pro/embed/match/"+encodeURIComponent(match.id));
+  iframe.src=safeImage(match.embed_url)||("https://matchora.pro/api/embed/match/"+encodeURIComponent(match.id));
   try {
     const details=await fetchJSON(MATCHORA_API+"/events/"+encodeURIComponent(match.id));
     if(currentMatch!==match)return;
