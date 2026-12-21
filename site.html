@@ -207,10 +207,10 @@ button {color:inherit}
 }
 
 .filter.active {
-    background:var(--red);
-    color:white;
-    border-color:var(--red);
-    box-shadow:0 4px 16px rgba(237,52,62,.2);
+    background:#303946;
+    color:#f1f4f8;
+    border-color:#465365;
+    box-shadow:0 3px 10px rgba(0,0,0,.18);
 }
 
 .filter-logo {
@@ -861,14 +861,7 @@ button {color:inherit}
 .channel-dot.channel-playing{background:#4ade80;box-shadow:0 0 7px #4ade80}
 .channel-dot.channel-dead{background:#444}
 .channel-button small{font-size:9px;color:#858b96;margin-left:4px}
-.channel-list{scrollbar-width:thin;scrollbar-color:#343a46 #11151d}
-.channel-list::-webkit-scrollbar,.modal-layout>.channels-section::-webkit-scrollbar,.modal-layout>.modal-info::-webkit-scrollbar{width:6px}
-.channel-list::-webkit-scrollbar-track,.modal-layout>.channels-section::-webkit-scrollbar-track,.modal-layout>.modal-info::-webkit-scrollbar-track{background:#11151d;border-radius:8px}
-.channel-list::-webkit-scrollbar-thumb,.modal-layout>.channels-section::-webkit-scrollbar-thumb,.modal-layout>.modal-info::-webkit-scrollbar-thumb{background:#343a46;border:1px solid #11151d;border-radius:8px}
-.channel-list::-webkit-scrollbar-thumb:hover,.modal-layout>.channels-section::-webkit-scrollbar-thumb:hover,.modal-layout>.modal-info::-webkit-scrollbar-thumb:hover{background:#4b5565}
-.channel-flag{width:18px;height:13px;object-fit:cover;border-radius:2px;vertical-align:-2px;box-shadow:0 0 0 1px rgba(255,255,255,.12);flex-shrink:0}
-.channel-country{display:inline-flex;align-items:center;gap:4px;margin-left:5px;color:#8f98a7;font-size:9px}
-.filter-fallback svg{display:block}
+
 
 .player-wrap:fullscreen,.player-wrap:-webkit-full-screen{width:100vw;height:100vh;max-height:none;background:#000}
 .player-wrap:fullscreen #streamIframe,.player-wrap:-webkit-full-screen #streamIframe{width:100%;height:100%}
@@ -1205,25 +1198,14 @@ const SPORT_LABELS = {
   badminton:["Бадмінтон","tennis"], darts:["Дартс","target"], snooker:["Снукер","billiards"],
   futsal:["Футзал","soccer"], esports:["Кіберспорт","gaming"]
 };
-function sportIconSvg(kind) {
-  const shapes={
-    soccer:'<circle cx="16" cy="16" r="13" fill="#f5f7fa"/><path d="m16 8 5 3-2 6h-6l-2-6zM3 14l8-3m10 0 8 3M13 17l-4 7m10-7 4 7" fill="#202633" stroke="#202633" stroke-width="1.4"/>',
-    basketball:'<circle cx="16" cy="16" r="13" fill="#f28a2e"/><path d="M3 16h26M16 3c-5 6-5 20 0 26M6 7c6 3 14 15 20 18M26 7C20 10 12 22 6 25" fill="none" stroke="#713b20" stroke-width="1.5"/>',
-    hockey:'<circle cx="16" cy="24" r="5" fill="#343b48"/><path d="m7 4 14 20 4-2L11 2z" fill="#d9e0e9"/><path d="m19 22 7 5" stroke="#e2b45b" stroke-width="3"/>',
-    football:'<path d="M5 10 9 3h14l5 7-3 16-9 4-10-8z" fill="#8a5bd6"/><path d="m9 3 7 6 7-6M2 10l8 2 6-3 6 3 7-2M16 9v21" fill="none" stroke="#f3eaff" stroke-width="1.5"/>',
-    tennis:'<circle cx="16" cy="16" r="13" fill="#c8e84c"/><path d="M6 5c8 3 8 19 0 22M26 5c-8 3-8 19 0 22" fill="none" stroke="#fff" stroke-width="2"/>',
-    baseball:'<circle cx="16" cy="16" r="13" fill="#f8f8f5"/><path d="M8 5c6 5 6 17 0 22M24 5c-6 5-6 17 0 22" fill="none" stroke="#d94b4b" stroke-width="1.5"/>',
-    volleyball:'<circle cx="16" cy="16" r="13" fill="#f2f4f6"/><path d="M16 3c-1 8 2 11 10 13M4 10c8 1 11 4 12 12M9 27c1-8 4-11 12-12" fill="none" stroke="#e0a33c" stroke-width="4"/>',
-    handball:'<circle cx="16" cy="16" r="13" fill="#e7a04b"/><path d="M5 9c8 0 15 6 18 15M9 4c4 7 5 14 2 23" fill="none" stroke="#fff0d8" stroke-width="2"/>',
-    rugby:'<path d="M5 22C4 15 15 4 22 5c5 1 6 6 5 10-2 7-11 13-17 12-3 0-5-2-5-5z" fill="#d9e2eb" stroke="#63748a" stroke-width="1.5"/>',
-    boxing:'<path d="M5 18c0-4 3-7 7-7h3V7c0-3 5-3 5 0v5h2c4 0 6 3 5 7l-1 7H9c-3 0-4-3-4-8z" fill="#e34d59"/>',
-    racing:'<path d="m5 21 3-10h16l4 10-3 5H8z" fill="#e64b55"/><path d="m11 11 2-5h6l2 5" fill="#a9d9ff"/>',
-    target:'<circle cx="16" cy="16" r="13" fill="#e34b55"/><circle cx="16" cy="16" r="8" fill="#fff"/><circle cx="16" cy="16" r="3" fill="#e34b55"/>',
-    billiards:'<circle cx="16" cy="16" r="13" fill="#16875b"/><circle cx="16" cy="16" r="7" fill="#f6f7f4"/><text x="16" y="19" text-anchor="middle" font-size="9" font-weight="900" fill="#202633">8</text>',
-    gaming:'<path d="M7 10h18c3 0 5 3 5 7l-1 7c-.5 3-3 4-5 2l-5-4h-6l-5 4c-2 2-4 1-5-2l-1-7c0-4 2-7 5-7z" fill="#7357d8"/>',
-    other:'<path d="m16 2 4 9 10 1-7.5 6.5 2.5 10L16 23l-9 5.5 2.5-10L2 12l10-1z" fill="#e9b64e"/>'
+function sportIconUrl(kind) {
+  const icons={
+    soccer:"https://images.icon-icons.com/18/PNG/128/olympics_sport_football_ball_2277.png",
+    basketball:"https://images.icon-icons.com/18/PNG/128/olympics_sport_basket_basketball_ball_2290.png",
+    boxing:"https://images.icon-icons.com/18/PNG/128/olympics_sport_boxing_2288.png",
+    target:"https://images.icon-icons.com/18/PNG/128/olympics_sports_archery_darts_2293.png"
   };
-  return '<svg viewBox="0 0 32 32" width="21" height="21" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+(shapes[kind]||shapes.other)+'</svg>';
+  return icons[kind]||"";
 }
 const SPORT_ORDER = ["soccer","football","basketball","ice hockey","hockey","american football","nfl","tennis","baseball","volleyball","handball","rugby","mma","boxing","fighting","fight","combat","combat sports","martial arts","ufc","motorsport","formula 1","table tennis","badminton","futsal","darts","snooker","esports"];
 const LEAGUE_PRIORITY = [
@@ -1271,7 +1253,8 @@ function buildFilters() {
     const b=document.createElement("button");b.type="button";
     b.className="filter"+(active?" active":"");b.dataset[attribute]=value;
     const image=safeImage(logo);
-    const visual=image?'<img class="filter-logo" src="'+escapeHTML(image)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':(icon?sportIconSvg(icon):"");
+    const iconUrl=sportIconUrl(icon);
+    const visual=image?'<img class="filter-logo" src="'+escapeHTML(image)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':(iconUrl?'<img class="filter-logo" src="'+escapeHTML(iconUrl)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':"");
     b.innerHTML=visual+'<span>'+escapeHTML(label)+'</span>'+(count!==null?'<span class="filter-count">'+count+'</span>':"");
     box.appendChild(b);
   };
@@ -1386,25 +1369,6 @@ async function openMatch(match) {
   if(currentMatch!==match)return;
   renderChannels(Array.isArray(event.channels)?event.channels:[],event);
 }
-function channelCountryFlag(country) {
-  if(!country)return "";
-  const raw=String(country).trim();
-  let code="";
-  const cps=Array.from(raw).map(ch=>ch.codePointAt(0));
-  if(cps.length===2&&cps.every(n=>n>=0x1F1E6&&n<=0x1F1FF))
-    code=String.fromCharCode(...cps.map(n=>n-0x1F1E6+65)).toLowerCase();
-  else {
-    const upper=raw.toUpperCase().replace(/[^A-Z]/g,"");
-    if(/^[A-Z]{2}$/.test(upper)) code=upper.toLowerCase();
-    else {
-      const names={"UNITED STATES":"us","USA":"us","UNITED KINGDOM":"gb","UK":"gb","GREAT BRITAIN":"gb","ENGLAND":"gb","IRELAND":"ie","FRANCE":"fr","SPAIN":"es","GERMANY":"de","ITALY":"it","PORTUGAL":"pt","NETHERLANDS":"nl","HOLLAND":"nl","BELGIUM":"be","SWITZERLAND":"ch","AUSTRIA":"at","POLAND":"pl","UKRAINE":"ua","TURKEY":"tr","TÜRKIYE":"tr","GREECE":"gr","CZECH REPUBLIC":"cz","CZECHIA":"cz","SLOVAKIA":"sk","HUNGARY":"hu","ROMANIA":"ro","BULGARIA":"bg","CROATIA":"hr","SERBIA":"rs","DENMARK":"dk","SWEDEN":"se","NORWAY":"no","FINLAND":"fi","ICELAND":"is","JAPAN":"jp","SOUTH KOREA":"kr","KOREA":"kr","CHINA":"cn","AUSTRALIA":"au","NEW ZEALAND":"nz","CANADA":"ca","MEXICO":"mx","BRAZIL":"br","ARGENTINA":"ar","CHILE":"cl","COLOMBIA":"co","URUGUAY":"uy","MOROCCO":"ma","EGYPT":"eg","SOUTH AFRICA":"za","NIGERIA":"ng","GHANA":"gh","SENEGAL":"sn","CAMEROON":"cm","SAUDI ARABIA":"sa","UNITED ARAB EMIRATES":"ae","QATAR":"qa","IRAN":"ir","INDIA":"in","INDONESIA":"id","MALAYSIA":"my","THAILAND":"th","VIETNAM":"vn","RUSSIA":"ru","PUERTO RICO":"pr"};
-      const normalized=raw.toUpperCase().replace(/[_-]+/g," ").replace(/\s+/g," ").trim();
-      code=names[normalized]||"";
-    }
-  }
-  if(!/^[a-z]{2}(-[a-z]{3})?$/.test(code))return "";
-  return '<img class="channel-flag" src="https://flagcdn.com/24x18/'+code+'.png" alt="" loading="lazy">';
-}
 function renderChannels(channels,match) {
   const box=document.getElementById("modalChannelsList");
   document.getElementById("modalChannelsCount").textContent=channels.length+" каналів";
@@ -1414,7 +1378,7 @@ function renderChannels(channels,match) {
     const name=ch.name||("Канал "+(i+1));
     return '<button type="button" class="channel-button'+(i===0?" channel-active":"")+'" data-url="'+escapeHTML(url)+'" title="'+escapeHTML(name)+'">'+
       '<span class="channel-dot '+(ch.dead?"channel-dead":ch.playing?"channel-playing":"")+'"></span>'+
-      escapeHTML(name)+(ch.country?' <span class="channel-country">'+channelCountryFlag(ch.country)+'<span>'+escapeHTML(ch.country)+'</span></span>':'')+(ch.quality?' <small>'+escapeHTML(ch.quality)+'</small>':'')+'</button>';
+      escapeHTML(name)+(ch.country?' · '+escapeHTML(ch.country):'')+(ch.quality?' <small>'+escapeHTML(ch.quality)+'</small>':'')+'</button>';
   }).join("");
 }
 function closeModal() {
@@ -1445,6 +1409,26 @@ document.addEventListener("fullscreenchange",()=>{
   const b=document.getElementById("modalFullscreenBtn");if(!b)return;
   b.textContent=document.fullscreenElement?"Вийти з повного екрана":"ПОВНИЙ ЕКРАН";
 });
+function isRussianTournament(event,leagueName) {
+  const names=[
+    leagueName,
+    event.league?.name,event.league?.title,
+    event.competition?.name,event.competition?.title,
+    event.tournament?.name,event.tournament?.title,
+    event.league_name,event.competition_name,event.tournament_name
+  ].filter(v=>typeof v==="string").join(" ").toLowerCase();
+  if(/\b(russia|russian|россия|российск\w*|російськ\w*|росі\w*|рф)\b/i.test(names))return true;
+  if(/\b(khl|vhl|mhl|rpl|fnl)\b/i.test(names))return true;
+  const countries=[
+    event.league?.country,event.competition?.country,event.tournament?.country,
+    event.league?.country_name,event.competition?.country_name,event.tournament?.country_name,
+    event.country,event.country_name
+  ];
+  return countries.some(value=>{
+    const country=String(value?.name||value?.title||value||"").trim().toLowerCase();
+    return ["ru","rus","russia","russian federation","россия","російська федерація","росія"].includes(country);
+  });
+}
 async function loadAll() {
   const connection=document.getElementById("connectionStatus");
   connection.textContent="ЗАВАНТАЖЕННЯ...";
@@ -1467,7 +1451,7 @@ async function loadAll() {
         poster:safeImage(event.poster)||findPoster(event,posters),
         embed_url:event.embed_url||event.embedUrl||""
       };
-    }).filter(m=>(m.homeName||m.awayName)&&!/cricket|крикет/i.test(m.category));
+    }).filter(m=>(m.homeName||m.awayName)&&!/cricket|крикет/i.test(m.category)&&!isRussianTournament(m,m.league));
     allMatches.sort((a,b)=>{
       const ra=getStatus(a).className==="live"?0:getStatus(a).className==="upcoming"?1:2;
       const rb=getStatus(b).className==="live"?0:getStatus(b).className==="upcoming"?1:2;
