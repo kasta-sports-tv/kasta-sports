@@ -1489,7 +1489,7 @@ async function openMatch(match) {
     } catch(error) { console.warn("Event details error:",error); }
   }
   if(currentMatch!==match)return;
-  if(event!==match)currentMatch={...match,...event};
+  if(event!==match)Object.assign(match,event);
   renderChannels(Array.isArray(event.channels)?event.channels:[],event);
 }
 function renderChannels(channels,match) {
