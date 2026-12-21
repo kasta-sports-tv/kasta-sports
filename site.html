@@ -57,7 +57,7 @@ button {color:inherit}
 
 .header {
     flex-shrink:0;
-    padding:13px 24px;
+    padding:7px 24px;
     border-bottom:1px solid var(--border);
     background:rgba(9,11,16,.94);
     z-index:5;
@@ -75,35 +75,15 @@ button {color:inherit}
 .brand {
     display:flex;
     align-items:center;
-    gap:12px;
+    min-width:0;
 }
 
-.brand-icon {
-    width:48px;
-    height:48px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    flex-shrink:0;
-}
-
-.brand-icon img {
-    width:100%;
-    height:100%;
+.brand img {
+    display:block;
+    width:auto;
+    height:58px;
+    max-width:min(290px,62vw);
     object-fit:contain;
-}
-
-.brand-name {
-    font-size:19px;
-    font-weight:900;
-    letter-spacing:1.4px;
-}
-
-.brand-sub {
-    margin-top:3px;
-    font-size:9px;
-    color:var(--muted);
-    letter-spacing:2.3px;
 }
 
 .header-right {
@@ -769,16 +749,9 @@ button {color:inherit}
 }
 
 @media(max-width:700px) {
-    .header {padding:10px 14px}
+    .header {padding:5px 14px}
     .main {padding:10px 13px 0}
-
-    .brand-icon {
-        width:42px;
-        height:42px;
-    }
-
-    .brand-name {font-size:16px}
-    .brand-sub {font-size:8px}
+    .brand img {height:48px;max-width:62vw}
     .header-right {gap:10px}
     .clock {font-size:14px}
     .date-label {font-size:9px}
@@ -866,7 +839,7 @@ button {color:inherit}
 
 #streamIframe{pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none}
 .player-wrap{position:relative;overflow:hidden}
-.player-overlay{position:absolute;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;background:#05070b;opacity:1;visibility:visible;transition:opacity .85s ease,visibility .85s ease;pointer-events:none}
+.player-overlay{position:absolute;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;background:#05070b;opacity:1;visibility:visible;transition:opacity 1.25s cubic-bezier(.22,.61,.36,1),visibility 1.25s ease;pointer-events:none}
 .player-overlay.is-hidden{opacity:0;visibility:hidden}
 .player-overlay>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
 .player-loading-text{position:relative;z-index:1;width:100%;padding:15px 12px 17px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.76));color:#fff;text-align:center;font-size:clamp(12px,2vw,17px);font-weight:900;letter-spacing:1.1px;text-shadow:0 2px 5px #000,0 0 12px rgba(0,0,0,.9)}
@@ -939,21 +912,10 @@ button {color:inherit}
 <header class="header">
     <div class="header-inner">
         <div class="brand">
-            <div class="brand-icon">
-                <img src="https://raw.githubusercontent.com/kasta-sports-tv/iptv/main/logo/k-ny-logo.png" alt="KASTA SPORTS">
-            </div>
-            <div>
-                <div class="brand-name">KASTA SPORTS</div>
-                <div class="brand-sub">MATCH CENTER</div>
-            </div>
+            <img src="https://raw.githubusercontent.com/kasta-sports-tv/iptv/main/logo/ny_site_name.png" alt="KASTA SPORTS">
         </div>
 
         <div class="header-right">
-            <div class="live-indicator">
-                <span class="live-dot"></span>
-                LIVE SPORTS
-            </div>
-
             <div class="header-datetime">
                 <div class="clock" id="kyivClock">--:--</div>
                 <div class="date-label" id="todayLabel">--</div>
@@ -1423,7 +1385,7 @@ function hidePlayerOverlayAfterLoad(token) {
   if(playerPosterTimer)clearTimeout(playerPosterTimer);
   playerPosterTimer=setTimeout(()=>{
     if(token===playerLoadToken&&!countdownActive)playerOverlay.classList.add("is-hidden");
-  },2000);
+  },3500);
 }
 function loadPlayer(url) {
   stopCountdown();
