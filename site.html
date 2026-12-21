@@ -861,6 +861,15 @@ button {color:inherit}
 .channel-dot.channel-playing{background:#4ade80;box-shadow:0 0 7px #4ade80}
 .channel-dot.channel-dead{background:#444}
 .channel-button small{font-size:9px;color:#858b96;margin-left:4px}
+.channel-list{scrollbar-width:thin;scrollbar-color:#343a46 #11151d}
+.channel-list::-webkit-scrollbar,.modal-layout>.channels-section::-webkit-scrollbar,.modal-layout>.modal-info::-webkit-scrollbar{width:6px}
+.channel-list::-webkit-scrollbar-track,.modal-layout>.channels-section::-webkit-scrollbar-track,.modal-layout>.modal-info::-webkit-scrollbar-track{background:#11151d;border-radius:8px}
+.channel-list::-webkit-scrollbar-thumb,.modal-layout>.channels-section::-webkit-scrollbar-thumb,.modal-layout>.modal-info::-webkit-scrollbar-thumb{background:#343a46;border:1px solid #11151d;border-radius:8px}
+.channel-list::-webkit-scrollbar-thumb:hover,.modal-layout>.channels-section::-webkit-scrollbar-thumb:hover,.modal-layout>.modal-info::-webkit-scrollbar-thumb:hover{background:#4b5565}
+.channel-flag{width:18px;height:13px;object-fit:cover;border-radius:2px;vertical-align:-2px;box-shadow:0 0 0 1px rgba(255,255,255,.12);flex-shrink:0}
+.channel-country{display:inline-flex;align-items:center;gap:4px;margin-left:5px;color:#8f98a7;font-size:9px}
+.filter-fallback svg{display:block}
+
 .player-wrap:fullscreen,.player-wrap:-webkit-full-screen{width:100vw;height:100vh;max-height:none;background:#000}
 .player-wrap:fullscreen #streamIframe,.player-wrap:-webkit-full-screen #streamIframe{width:100%;height:100%}
 .player-wrap{overflow:hidden}
@@ -1357,6 +1366,25 @@ async function openMatch(match) {
   if(currentMatch!==match)return;
   renderChannels(Array.isArray(event.channels)?event.channels:[],event);
 }
+function channelCountryFlag(country) {
+  if(!country)return "";
+  const raw=String(country).trim();
+  let code="";
+  const cps=Array.from(raw).map(ch=>ch.codePointAt(0));
+  if(cps.length===2&&cps.every(n=>n>=0x1F1E6&&n<=0x1F1FF))
+    code=String.fromCharCode(...cps.map(n=>n-0x1F1E6+65)).toLowerCase();
+  else {
+    const upper=raw.toUpperCase().replace(/[^A-Z]/g,"");
+    if(/^[A-Z]{2}$/.test(upper)) code=upper.toLowerCase();
+    else {
+      const names={"UNITED STATES":"us","USA":"us","UNITED KINGDOM":"gb","UK":"gb","GREAT BRITAIN":"gb","ENGLAND":"gb","IRELAND":"ie","FRANCE":"fr","SPAIN":"es","GERMANY":"de","ITALY":"it","PORTUGAL":"pt","NETHERLANDS":"nl","HOLLAND":"nl","BELGIUM":"be","SWITZERLAND":"ch","AUSTRIA":"at","POLAND":"pl","UKRAINE":"ua","TURKEY":"tr","TÜRKIYE":"tr","GREECE":"gr","CZECH REPUBLIC":"cz","CZECHIA":"cz","SLOVAKIA":"sk","HUNGARY":"hu","ROMANIA":"ro","BULGARIA":"bg","CROATIA":"hr","SERBIA":"rs","DENMARK":"dk","SWEDEN":"se","NORWAY":"no","FINLAND":"fi","ICELAND":"is","JAPAN":"jp","SOUTH KOREA":"kr","KOREA":"kr","CHINA":"cn","AUSTRALIA":"au","NEW ZEALAND":"nz","CANADA":"ca","MEXICO":"mx","BRAZIL":"br","ARGENTINA":"ar","CHILE":"cl","COLOMBIA":"co","URUGUAY":"uy","MOROCCO":"ma","EGYPT":"eg","SOUTH AFRICA":"za","NIGERIA":"ng","GHANA":"gh","SENEGAL":"sn","CAMEROON":"cm","SAUDI ARABIA":"sa","UNITED ARAB EMIRATES":"ae","QATAR":"qa","IRAN":"ir","INDIA":"in","INDONESIA":"id","MALAYSIA":"my","THAILAND":"th","VIETNAM":"vn","RUSSIA":"ru","PUERTO RICO":"pr"};
+      const normalized=raw.toUpperCase().replace(/[_-]+/g," ").replace(/\s+/g," ").trim();
+      code=names[normalized]||"";
+    }
+  }
+  if(!/^[a-z]{2}(-[a-z]{3})?$/.test(code))return "";
+  return '<img class="channel-flag" src="https://flagcdn.com/24x18/'+code+'.png" alt="" loading="lazy">';
+}
 function renderChannels(channels,match) {
   const box=document.getElementById("modalChannelsList");
   document.getElementById("modalChannelsCount").textContent=channels.length+" каналів";
@@ -1366,7 +1394,7 @@ function renderChannels(channels,match) {
     const name=ch.name||("Канал "+(i+1));
     return '<button type="button" class="channel-button'+(i===0?" channel-active":"")+'" data-url="'+escapeHTML(url)+'" title="'+escapeHTML(name)+'">'+
       '<span class="channel-dot '+(ch.dead?"channel-dead":ch.playing?"channel-playing":"")+'"></span>'+
-      escapeHTML(name)+(ch.country?' · '+escapeHTML(ch.country):'')+(ch.quality?' <small>'+escapeHTML(ch.quality)+'</small>':'')+'</button>';
+      escapeHTML(name)+(ch.country?' <span class="channel-country">'+channelCountryFlag(ch.country)+'<span>'+escapeHTML(ch.country)+'</span></span>':'')+(ch.quality?' <small>'+escapeHTML(ch.quality)+'</small>':'')+'</button>';
   }).join("");
 }
 function closeModal() {
