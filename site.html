@@ -1417,7 +1417,7 @@ function isRussianTournament(event,leagueName) {
     event.tournament?.name,event.tournament?.title,
     event.league_name,event.competition_name,event.tournament_name
   ].filter(v=>typeof v==="string").join(" ").toLowerCase();
-  if(/\b(russia|russian|россия|российск\w*|російськ\w*|росі\w*|рф)\b/i.test(names))return true;
+  if(/(russia|russian|россия|российск\w*|російськ\w*|росі\w*|рф)/i.test(names))return true;
   if(/\b(khl|vhl|mhl|rpl|fnl)\b/i.test(names))return true;
   const countries=[
     event.league?.country,event.competition?.country,event.tournament?.country,
