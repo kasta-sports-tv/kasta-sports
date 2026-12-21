@@ -876,7 +876,7 @@ button {color:inherit}
 .filter-scroller[hidden]{display:none!important}
 
 /* MODAL LAYOUT */
-.modal-layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;grid-template-areas:"player channels" "info channels";gap:0;min-height:0;overflow:hidden}
+.modal-layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"player channels" "info channels";gap:0;flex:1;min-height:0;overflow:hidden}
 .modal-player-column{grid-area:player;min-width:0}
 .modal-layout>.channels-section{grid-area:channels;margin:0;padding:14px;border-top:0;border-left:1px solid var(--border);min-width:0;overflow-y:auto;max-height:100%;display:flex;flex-direction:column}
 .modal-layout>.modal-info{grid-area:info;min-width:0;padding:13px 17px;overflow-y:auto}
