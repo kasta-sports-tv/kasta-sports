@@ -867,6 +867,33 @@ button {color:inherit}
 .channel-list{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;max-height:105px;overflow:auto;width:100%}
 .channel-button{padding:7px 10px;border:1px solid var(--border);border-radius:6px;background:#1b222e;color:#c5cbd6;font-size:10px}
 .channel-button.channel-active{border-color:#e4e7eb;background:#303238;color:#fff}
+
+/* FILTER ROW ARROWS */
+.filter-scroller{display:flex;align-items:center;gap:6px;min-width:0}
+.filter-scroller .filters{flex:1;min-width:0}
+.filter-arrow{display:none;flex:0 0 30px;width:30px;height:34px;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:7px;background:#171c26;color:#dce2ec;font-size:23px;line-height:1;cursor:pointer}
+.filter-arrow.visible{display:flex}
+.filter-scroller[hidden]{display:none!important}
+
+/* MODAL LAYOUT */
+.modal-layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;grid-template-areas:"player channels" "info channels";gap:0;min-height:0;overflow:hidden}
+.modal-player-column{grid-area:player;min-width:0}
+.modal-layout>.channels-section{grid-area:channels;margin:0;padding:14px;border-top:0;border-left:1px solid var(--border);min-width:0;overflow-y:auto;max-height:100%;display:flex;flex-direction:column}
+.modal-layout>.modal-info{grid-area:info;min-width:0;padding:13px 17px;overflow-y:auto}
+.player-control-panel{justify-content:space-between;gap:12px}
+.player-control-panel .modal-league{justify-content:flex-start;text-align:left;margin:0;min-width:0;overflow:hidden}
+.player-control-panel .modal-league span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.modal-layout .channel-list{justify-content:flex-start;align-content:flex-start;max-height:none;overflow-y:auto}
+@media(max-width:700px){
+ .filter-arrow{display:none!important}
+ .modal-layout{display:flex;flex-direction:column;overflow-y:auto;gap:0}
+ .modal-player-column{flex:none}
+ .modal-layout>.modal-info{order:2;overflow:visible;padding:12px}
+ .modal-layout>.channels-section{order:3;overflow:visible;border-left:0;border-top:1px solid var(--border);padding:12px;margin-top:0}
+ .modal-layout .channel-list{max-height:112px;overflow-y:auto;justify-content:center}
+ .player-control-panel{padding:8px 12px}
+ .player-control-panel .modal-league{font-size:9px;letter-spacing:.6px}
+}
 </style>
 </head>
 
@@ -903,12 +930,11 @@ button {color:inherit}
 <main class="main">
 
     <section class="top-section">
-        <div class="filters" id="filters">
+        <div class="filter-scroller" id="sportsScroller"><button class="filter-arrow filter-arrow-left" type="button" aria-label="Прокрутити вліво">‹</button><div class="filters" id="filters">
             <button class="filter active" data-category="all">УСІ ВИДИ</button>
-        </div>
-        <div class="filters" id="leagueFilters" hidden></div>
+        </div><button class="filter-arrow filter-arrow-right" type="button" aria-label="Прокрутити вправо">›</button></div>
+        <div class="filter-scroller league-scroller" id="leagueScroller" hidden><button class="filter-arrow filter-arrow-left" type="button" aria-label="Прокрутити вліво">‹</button><div class="filters" id="leagueFilters"></div><button class="filter-arrow filter-arrow-right" type="button" aria-label="Прокрутити вправо">›</button></div>
         <div class="filters" id="periodFilters">
-            <button class="filter active" data-period="all">УСЕ</button>
             <button class="filter" data-period="live">LIVE</button>
             <button class="filter" data-period="today">СЬОГОДНІ</button>
             <button class="filter" data-period="tomorrow">ЗАВТРА</button>
@@ -946,24 +972,31 @@ button {color:inherit}
             <button class="close" id="closeModal">×</button>
         </div>
 
-        <div class="player-wrap" id="playerContainer">
-            <iframe
-                id="streamIframe"
-                title="KASTA SPORTS Player"
-                src="about:blank"
-                loading="eager"
-                allow="autoplay; encrypted-media; picture-in-picture; fullscreen; screen-orientation"
-                allowfullscreen
-                referrerpolicy="strict-origin-when-cross-origin"
-            ></iframe>
-            <button id="playerExitFullscreen" class="player-exit-fullscreen" onclick="togglePlayerFullscreen()" aria-label="Вийти з повного екрана">×</button>
-        </div>
-        <div class="player-control-panel"><button id="modalFullscreenBtn" class="player-fullscreen" onclick="togglePlayerFullscreen()">⛶ ПОВНИЙ ЕКРАН</button></div>
-        <div class="modal-info">
-
-            <div class="modal-league" id="modalLeague">SPORT</div>
-
-            <div class="teams">
+        <div class="modal-layout">
+            <div class="modal-player-column">
+                <div class="player-wrap" id="playerContainer">
+                    <iframe
+                        id="streamIframe"
+                        title="KASTA SPORTS Player"
+                        src="about:blank"
+                        loading="eager"
+                        allow="autoplay; encrypted-media; picture-in-picture; fullscreen; screen-orientation"
+                        allowfullscreen
+                        referrerpolicy="strict-origin-when-cross-origin"
+                    ></iframe>
+                    <button id="playerExitFullscreen" class="player-exit-fullscreen" onclick="togglePlayerFullscreen()" aria-label="Вийти з повного екрана">×</button>
+                </div>
+                <div class="player-control-panel">
+                    <div class="modal-league" id="modalLeague">SPORT</div>
+                    <button id="modalFullscreenBtn" class="player-fullscreen" onclick="togglePlayerFullscreen()">⛶ ПОВНИЙ ЕКРАН</button>
+                </div>
+            </div>
+            <div class="channels-section">
+                <div class="channels-heading"><span>КАНАЛИ ЦІЄЇ ПОДІЇ</span><span id="modalChannelsCount">0 каналів</span></div>
+                <div id="modalChannelsList" class="channel-list"></div>
+            </div>
+            <div class="modal-info">
+                <div class="teams">
 
                 <div class="team">
                     <img class="team-logo" id="homeLogo" src="" alt="">
@@ -979,13 +1012,8 @@ button {color:inherit}
 
             </div>
 
-            <div class="channels-section">
-                <div class="channels-heading"><span>КАНАЛИ ЦІЄЇ ПОДІЇ</span><span id="modalChannelsCount">0 каналів</span></div>
-                <div id="modalChannelsList" class="channel-list"></div>
             </div>
-
         </div>
-
     </div>
 </div>
 
@@ -999,7 +1027,7 @@ const REFRESH_MS = 120000;
 let allMatches = [];
 let activeCategory = "all";
 let activeLeague = "all";
-let activePeriod = "all";
+let activePeriod = "today";
 let currentMatch = null;
 let refreshInProgress = false;
 
@@ -1009,6 +1037,26 @@ const leagueFiltersBox = document.getElementById("leagueFilters");
 const periodFiltersBox = document.getElementById("periodFilters");
 const modal = document.getElementById("playerModal");
 const iframe = document.getElementById("streamIframe");
+
+function setupFilterScroller(wrapperId,boxId){
+  const wrapper=document.getElementById(wrapperId),box=document.getElementById(boxId);
+  if(!wrapper||!box)return;
+  const left=wrapper.querySelector(".filter-arrow-left"),right=wrapper.querySelector(".filter-arrow-right");
+  const update=()=>{
+    const overflow=box.scrollWidth>box.clientWidth+2;
+    left.classList.toggle("visible",overflow&&box.scrollLeft>2);
+    right.classList.toggle("visible",overflow&&box.scrollLeft+box.clientWidth<box.scrollWidth-2);
+  };
+  left.addEventListener("click",()=>box.scrollBy({left:-Math.max(220,box.clientWidth*.7),behavior:"smooth"}));
+  right.addEventListener("click",()=>box.scrollBy({left:Math.max(220,box.clientWidth*.7),behavior:"smooth"}));
+  box.addEventListener("scroll",update,{passive:true});
+  new ResizeObserver(update).observe(box);
+  new MutationObserver(update).observe(box,{childList:true,subtree:true});
+  update();
+}
+setupFilterScroller("sportsScroller","filters");
+setupFilterScroller("leagueScroller","leagueFilters");
+
 
 function updateClock() {
   const now = new Date();
@@ -1173,15 +1221,14 @@ function getPeriodMatches() {
     if(activePeriod==="live")return getStatus(m).className==="live";
     if(activePeriod==="today")return getKyivDateKey(m.kickoff)===today;
     if(activePeriod==="tomorrow")return getKyivDateKey(m.kickoff)===tomorrow;
-    return true;
+    return getKyivDateKey(m.kickoff)===today;
   });
 }
 function getPeriodCount(period) {
   const today=shiftDateKey(0),tomorrow=shiftDateKey(1);
   if(period==="live")return allMatches.filter(m=>getStatus(m).className==="live").length;
-  if(period==="today")return allMatches.filter(m=>getKyivDateKey(m.kickoff)===today).length;
   if(period==="tomorrow")return allMatches.filter(m=>getKyivDateKey(m.kickoff)===tomorrow).length;
-  return allMatches.length;
+  return allMatches.filter(m=>getKyivDateKey(m.kickoff)===today).length;
 }
 function buildFilters() {
   const periodMatches=getPeriodMatches();
@@ -1211,15 +1258,17 @@ function buildFilters() {
     leagueMap.set(m.league,item);
   });
   const leagues=[...leagueMap.keys()].sort(leagueSort);
-  if(activeCategory==="all"||!leagues.length){leagueFiltersBox.hidden=true;leagueFiltersBox.innerHTML="";activeLeague="all";}
+  const leagueScroller=document.getElementById("leagueScroller");
+  if(activeCategory==="all"||!leagues.length){leagueScroller.hidden=true;leagueFiltersBox.innerHTML="";activeLeague="all";}
   else{
-    leagueFiltersBox.hidden=false;leagueFiltersBox.innerHTML="";
+    leagueScroller.hidden=false;leagueFiltersBox.innerHTML="";
     if(activeLeague!=="all"&&!leagueMap.has(activeLeague))activeLeague="all";
     add(leagueFiltersBox,"league","all","УСІ ЛІГИ","",activeLeague==="all",selectedMatches.length);
     leagues.forEach(l=>{const item=leagueMap.get(l);add(leagueFiltersBox,"league",l,l,"",activeLeague===l,item.count,item.logo);});
+    leagueFiltersBox.dispatchEvent(new Event("scroll"));
   }
   periodFiltersBox.innerHTML="";
-  [["all","УСЕ"],["live","LIVE"],["today","СЬОГОДНІ"],["tomorrow","ЗАВТРА"]].forEach(([v,l])=>add(periodFiltersBox,"period",v,l,"",activePeriod===v,getPeriodCount(v)));
+  [["live","LIVE"],["today","СЬОГОДНІ"],["tomorrow","ЗАВТРА"]].forEach(([v,l])=>add(periodFiltersBox,"period",v,l,"",activePeriod===v,getPeriodCount(v)));
 }
 filtersBox.addEventListener("click",e=>{
   const b=e.target.closest(".filter");if(!b)return;
