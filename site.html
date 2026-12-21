@@ -136,7 +136,7 @@ button {color:inherit}
     display:flex;
     align-items:center;
     gap:7px;
-    color:#ff6068;
+    color:#ff2525;
     font-size:10px;
     font-weight:800;
     letter-spacing:1px;
@@ -146,13 +146,14 @@ button {color:inherit}
     width:7px;
     height:7px;
     border-radius:50%;
-    background:var(--red);
-    box-shadow:0 0 12px var(--red);
-    animation:pulse 1.5s infinite;
+    background:#ff1717;
+    box-shadow:0 0 10px #ff1717,0 0 18px rgba(255,23,23,.65);
+    animation:pulse 1s infinite;
 }
 
 @keyframes pulse {
-    50% {opacity:.35}
+    0%,100% {opacity:1;box-shadow:0 0 10px #ff1717,0 0 18px rgba(255,23,23,.65)}
+    50% {opacity:.28;box-shadow:0 0 3px #ff1717}
 }
 
 /* MAIN */
@@ -181,6 +182,26 @@ button {color:inherit}
 }
 .filters[hidden] {display:none}
 #periodFilters {padding-top:0;padding-bottom:12px}
+
+#periodFilters .filter[data-period="live"] {
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+}
+#periodFilters .filter[data-period="live"]::before {
+    content:"";
+    width:7px;
+    height:7px;
+    flex:0 0 7px;
+    border-radius:50%;
+    background:#ff1717;
+    box-shadow:0 0 9px #ff1717,0 0 15px rgba(255,23,23,.55);
+    animation:liveButtonPulse 1s infinite;
+}
+@keyframes liveButtonPulse {
+    0%,100% {opacity:1}
+    50% {opacity:.2}
+}
 .filter-count{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 4px;border-radius:5px;background:rgba(255,255,255,.10);font-size:9px;font-weight:900;font-variant-numeric:tabular-nums;color:inherit}
 .filter.active .filter-count{background:rgba(0,0,0,.18);color:#fff}
 #leagueFilters {padding-top:0}
@@ -1203,7 +1224,12 @@ function sportIconUrl(kind) {
     soccer:"https://images.icon-icons.com/18/PNG/128/olympics_sport_football_ball_2277.png",
     basketball:"https://images.icon-icons.com/18/PNG/128/olympics_sport_basket_basketball_ball_2290.png",
     boxing:"https://images.icon-icons.com/18/PNG/128/olympics_sport_boxing_2288.png",
-    target:"https://images.icon-icons.com/18/PNG/128/olympics_sports_archery_darts_2293.png"
+    target:"https://images.icon-icons.com/18/PNG/128/olympics_sports_archery_darts_2293.png",
+    hockey:"https://images.icon-icons.com/19/PNG/128/olympics_sport_hockey_icehockey_2301.png",
+    baseball:"https://images.icon-icons.com/210/PNG/256/baseball256_24895.png",
+    football:"https://images.icon-icons.com/210/PNG/256/American-football256_24894.png",
+    billiards:"https://images.icon-icons.com/1426/PNG/128/8ballicon_98498.png",
+    all:"https://cdn-icons-png.magnific.com/512/5564/5564944.png"
   };
   return icons[kind]||"";
 }
@@ -1259,7 +1285,7 @@ function buildFilters() {
     box.appendChild(b);
   };
   filtersBox.innerHTML="";
-  add(filtersBox,"category","all","УСІ ВИДИ","",activeCategory==="all",periodMatches.length);
+  add(filtersBox,"category","all","УСІ ВИДИ","all",activeCategory==="all",periodMatches.length);
   sports.forEach(s=>{const v=sportLabel(s);add(filtersBox,"category",s,v[0],v[1],activeCategory===s,periodMatches.filter(m=>m.category===s).length);});
   const selectedMatches=activeCategory==="all"?[]:periodMatches.filter(m=>m.category===activeCategory);
   const leagueMap=new Map();
