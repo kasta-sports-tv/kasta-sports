@@ -136,7 +136,7 @@ button {color:inherit}
     display:flex;
     align-items:center;
     gap:7px;
-    color:#ff6068;
+    color:#ff2525;
     font-size:10px;
     font-weight:800;
     letter-spacing:1px;
@@ -146,13 +146,14 @@ button {color:inherit}
     width:7px;
     height:7px;
     border-radius:50%;
-    background:var(--red);
-    box-shadow:0 0 12px var(--red);
-    animation:pulse 1.5s infinite;
+    background:#ff1717;
+    box-shadow:0 0 10px #ff1717,0 0 18px rgba(255,23,23,.65);
+    animation:pulse 1s infinite;
 }
 
 @keyframes pulse {
-    50% {opacity:.35}
+    0%,100% {opacity:1;box-shadow:0 0 10px #ff1717,0 0 18px rgba(255,23,23,.65)}
+    50% {opacity:.28;box-shadow:0 0 3px #ff1717}
 }
 
 /* MAIN */
@@ -181,6 +182,26 @@ button {color:inherit}
 }
 .filters[hidden] {display:none}
 #periodFilters {padding-top:0;padding-bottom:12px}
+
+#periodFilters .filter[data-period="live"] {
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+}
+#periodFilters .filter[data-period="live"]::before {
+    content:"";
+    width:7px;
+    height:7px;
+    flex:0 0 7px;
+    border-radius:50%;
+    background:#ff1717;
+    box-shadow:0 0 9px #ff1717,0 0 15px rgba(255,23,23,.55);
+    animation:liveButtonPulse 1s infinite;
+}
+@keyframes liveButtonPulse {
+    0%,100% {opacity:1}
+    50% {opacity:.2}
+}
 .filter-count{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 4px;border-radius:5px;background:rgba(255,255,255,.10);font-size:9px;font-weight:900;font-variant-numeric:tabular-nums;color:inherit}
 .filter.active .filter-count{background:rgba(0,0,0,.18);color:#fff}
 #leagueFilters {padding-top:0}
@@ -207,10 +228,10 @@ button {color:inherit}
 }
 
 .filter.active {
-    background:var(--red);
-    color:white;
-    border-color:var(--red);
-    box-shadow:0 4px 16px rgba(237,52,62,.2);
+    background:#303946;
+    color:#f1f4f8;
+    border-color:#465365;
+    box-shadow:0 3px 10px rgba(0,0,0,.18);
 }
 
 .filter-logo {
@@ -861,12 +882,41 @@ button {color:inherit}
 .channel-dot.channel-playing{background:#4ade80;box-shadow:0 0 7px #4ade80}
 .channel-dot.channel-dead{background:#444}
 .channel-button small{font-size:9px;color:#858b96;margin-left:4px}
+
+
 .player-wrap:fullscreen,.player-wrap:-webkit-full-screen{width:100vw;height:100vh;max-height:none;background:#000}
 .player-wrap:fullscreen #streamIframe,.player-wrap:-webkit-full-screen #streamIframe{width:100%;height:100%}
 .player-wrap{overflow:hidden}
 .channel-list{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;max-height:105px;overflow:auto;width:100%}
 .channel-button{padding:7px 10px;border:1px solid var(--border);border-radius:6px;background:#1b222e;color:#c5cbd6;font-size:10px}
 .channel-button.channel-active{border-color:#e4e7eb;background:#303238;color:#fff}
+
+/* FILTER ROW ARROWS */
+.filter-scroller{display:flex;align-items:center;gap:6px;min-width:0}
+.filter-scroller .filters{flex:1;min-width:0}
+.filter-arrow{display:none;flex:0 0 30px;width:30px;height:34px;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:7px;background:#171c26;color:#dce2ec;font-size:23px;line-height:1;cursor:pointer}
+.filter-arrow.visible{display:flex}
+.filter-scroller[hidden]{display:none!important}
+
+/* MODAL LAYOUT */
+.modal-layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"player channels" "info channels";gap:0;flex:1;min-height:0;overflow:hidden}
+.modal-player-column{grid-area:player;min-width:0}
+.modal-layout>.channels-section{grid-area:channels;margin:0;padding:14px;border-top:0;border-left:1px solid var(--border);min-width:0;overflow-y:auto;max-height:100%;display:flex;flex-direction:column}
+.modal-layout>.modal-info{grid-area:info;min-width:0;padding:13px 17px;overflow-y:auto}
+.player-control-panel{justify-content:space-between;gap:12px}
+.player-control-panel .modal-league{justify-content:flex-start;text-align:left;margin:0;min-width:0;overflow:hidden}
+.player-control-panel .modal-league span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.modal-layout .channel-list{justify-content:flex-start;align-content:flex-start;max-height:none;overflow-y:auto}
+@media(max-width:700px){
+ .filter-arrow{display:none!important}
+ .modal-layout{display:flex;flex-direction:column;overflow-y:auto;gap:0}
+ .modal-player-column{flex:none}
+ .modal-layout>.modal-info{order:2;overflow:visible;padding:12px}
+ .modal-layout>.channels-section{order:3;overflow:visible;border-left:0;border-top:1px solid var(--border);padding:12px;margin-top:0}
+ .modal-layout .channel-list{max-height:112px;overflow-y:auto;justify-content:center}
+ .player-control-panel{padding:8px 12px}
+ .player-control-panel .modal-league{font-size:9px;letter-spacing:.6px}
+}
 </style>
 </head>
 
@@ -878,7 +928,7 @@ button {color:inherit}
     <div class="header-inner">
         <div class="brand">
             <div class="brand-icon">
-                <img src="https://raw.githubusercontent.com/kasta-sports-tv/iptv/main/logo/k-logo.png" alt="KASTA SPORTS">
+                <img src="https://raw.githubusercontent.com/kasta-sports-tv/iptv/main/logo/k-ny-logo.png" alt="KASTA SPORTS">
             </div>
             <div>
                 <div class="brand-name">KASTA SPORTS</div>
@@ -903,12 +953,11 @@ button {color:inherit}
 <main class="main">
 
     <section class="top-section">
-        <div class="filters" id="filters">
+        <div class="filter-scroller" id="sportsScroller"><button class="filter-arrow filter-arrow-left" type="button" aria-label="Прокрутити вліво">‹</button><div class="filters" id="filters">
             <button class="filter active" data-category="all">УСІ ВИДИ</button>
-        </div>
-        <div class="filters" id="leagueFilters" hidden></div>
+        </div><button class="filter-arrow filter-arrow-right" type="button" aria-label="Прокрутити вправо">›</button></div>
+        <div class="filter-scroller league-scroller" id="leagueScroller" hidden><button class="filter-arrow filter-arrow-left" type="button" aria-label="Прокрутити вліво">‹</button><div class="filters" id="leagueFilters"></div><button class="filter-arrow filter-arrow-right" type="button" aria-label="Прокрутити вправо">›</button></div>
         <div class="filters" id="periodFilters">
-            <button class="filter active" data-period="all">УСЕ</button>
             <button class="filter" data-period="live">LIVE</button>
             <button class="filter" data-period="today">СЬОГОДНІ</button>
             <button class="filter" data-period="tomorrow">ЗАВТРА</button>
@@ -946,24 +995,31 @@ button {color:inherit}
             <button class="close" id="closeModal">×</button>
         </div>
 
-        <div class="player-wrap" id="playerContainer">
-            <iframe
-                id="streamIframe"
-                title="KASTA SPORTS Player"
-                src="about:blank"
-                loading="eager"
-                allow="autoplay; encrypted-media; picture-in-picture; fullscreen; screen-orientation"
-                allowfullscreen
-                referrerpolicy="strict-origin-when-cross-origin"
-            ></iframe>
-            <button id="playerExitFullscreen" class="player-exit-fullscreen" onclick="togglePlayerFullscreen()" aria-label="Вийти з повного екрана">×</button>
-        </div>
-        <div class="player-control-panel"><button id="modalFullscreenBtn" class="player-fullscreen" onclick="togglePlayerFullscreen()">⛶ ПОВНИЙ ЕКРАН</button></div>
-        <div class="modal-info">
-
-            <div class="modal-league" id="modalLeague">SPORT</div>
-
-            <div class="teams">
+        <div class="modal-layout">
+            <div class="modal-player-column">
+                <div class="player-wrap" id="playerContainer">
+                    <iframe
+                        id="streamIframe"
+                        title="KASTA SPORTS Player"
+                        src="about:blank"
+                        loading="eager"
+                        allow="autoplay; encrypted-media; picture-in-picture; fullscreen; screen-orientation"
+                        allowfullscreen
+                        referrerpolicy="strict-origin-when-cross-origin"
+                    ></iframe>
+                    <button id="playerExitFullscreen" class="player-exit-fullscreen" onclick="togglePlayerFullscreen()" aria-label="Вийти з повного екрана">×</button>
+                </div>
+                <div class="player-control-panel">
+                    <div class="modal-league" id="modalLeague">SPORT</div>
+                    <button id="modalFullscreenBtn" class="player-fullscreen" onclick="togglePlayerFullscreen()">⛶ ПОВНИЙ ЕКРАН</button>
+                </div>
+            </div>
+            <div class="channels-section">
+                <div class="channels-heading"><span>КАНАЛИ ЦІЄЇ ПОДІЇ</span><span id="modalChannelsCount">0 каналів</span></div>
+                <div id="modalChannelsList" class="channel-list"></div>
+            </div>
+            <div class="modal-info">
+                <div class="teams">
 
                 <div class="team">
                     <img class="team-logo" id="homeLogo" src="" alt="">
@@ -979,13 +1035,8 @@ button {color:inherit}
 
             </div>
 
-            <div class="channels-section">
-                <div class="channels-heading"><span>КАНАЛИ ЦІЄЇ ПОДІЇ</span><span id="modalChannelsCount">0 каналів</span></div>
-                <div id="modalChannelsList" class="channel-list"></div>
             </div>
-
         </div>
-
     </div>
 </div>
 
@@ -999,7 +1050,7 @@ const REFRESH_MS = 120000;
 let allMatches = [];
 let activeCategory = "all";
 let activeLeague = "all";
-let activePeriod = "all";
+let activePeriod = "today";
 let currentMatch = null;
 let refreshInProgress = false;
 
@@ -1009,6 +1060,26 @@ const leagueFiltersBox = document.getElementById("leagueFilters");
 const periodFiltersBox = document.getElementById("periodFilters");
 const modal = document.getElementById("playerModal");
 const iframe = document.getElementById("streamIframe");
+
+function setupFilterScroller(wrapperId,boxId){
+  const wrapper=document.getElementById(wrapperId),box=document.getElementById(boxId);
+  if(!wrapper||!box)return;
+  const left=wrapper.querySelector(".filter-arrow-left"),right=wrapper.querySelector(".filter-arrow-right");
+  const update=()=>{
+    const overflow=box.scrollWidth>box.clientWidth+2;
+    left.classList.toggle("visible",overflow&&box.scrollLeft>2);
+    right.classList.toggle("visible",overflow&&box.scrollLeft+box.clientWidth<box.scrollWidth-2);
+  };
+  left.addEventListener("click",()=>box.scrollBy({left:-Math.max(220,box.clientWidth*.7),behavior:"smooth"}));
+  right.addEventListener("click",()=>box.scrollBy({left:Math.max(220,box.clientWidth*.7),behavior:"smooth"}));
+  box.addEventListener("scroll",update,{passive:true});
+  new ResizeObserver(update).observe(box);
+  new MutationObserver(update).observe(box,{childList:true,subtree:true});
+  update();
+}
+setupFilterScroller("sportsScroller","filters");
+setupFilterScroller("leagueScroller","leagueFilters");
+
 
 function updateClock() {
   const now = new Date();
@@ -1139,15 +1210,29 @@ function leagueLogoHTML(url) {
   return src?'<img class="league-logo" src="'+escapeHTML(src)+'" alt="" loading="lazy" onerror="this.outerHTML=\'<div class=&quot;league-fallback&quot;>🏆</div>\'">':'<div class="league-fallback">🏆</div>';
 }
 const SPORT_LABELS = {
-  soccer:["Футбол","⚽"], football:["Футбол","⚽"], basketball:["Баскетбол","🏀"],
-  "ice hockey":["Хокей","🏒"], hockey:["Хокей","🏒"], "american football":["Американський футбол","🏈"],
-  nfl:["Американський футбол","🏈"], tennis:["Теніс","🎾"], baseball:["Бейсбол","⚾"],
-  volleyball:["Волейбол","🏐"], handball:["Гандбол","🤾"], rugby:["Регбі","🏉"],
-  boxing:["Бокс","🥊"], mma:["MMA","🥊"], fighting:["Єдиноборства","🥊"], fight:["Єдиноборства","🥊"], combat:["Єдиноборства","🥊"], "combat sports":["Єдиноборства","🥊"], "martial arts":["Єдиноборства","🥊"], ufc:["Єдиноборства","🥊"],
-  motorsport:["Автоспорт","🏎️"], "formula 1":["Формула 1","🏎️"], "table tennis":["Настільний теніс","🏓"],
-  badminton:["Бадмінтон","🏸"], darts:["Дартс","🎯"], snooker:["Снукер","🎱"],
-  futsal:["Футзал","⚽"], esports:["Кіберспорт","🎮"]
+  soccer:["Футбол","soccer"], football:["Футбол","soccer"], basketball:["Баскетбол","basketball"],
+  "ice hockey":["Хокей","hockey"], hockey:["Хокей","hockey"], "american football":["Американський футбол","football"],
+  nfl:["Американський футбол","football"], tennis:["Теніс","tennis"], baseball:["Бейсбол","baseball"],
+  volleyball:["Волейбол","volleyball"], handball:["Гандбол","handball"], rugby:["Регбі","rugby"],
+  boxing:["Бокс","boxing"], mma:["MMA","boxing"], fighting:["Єдиноборства","boxing"], fight:["Єдиноборства","boxing"], combat:["Єдиноборства","boxing"], "combat sports":["Єдиноборства","boxing"], "martial arts":["Єдиноборства","boxing"], ufc:["Єдиноборства","boxing"],
+  motorsport:["Автоспорт","racing"], "formula 1":["Формула 1","racing"], "table tennis":["Настільний теніс","tennis"],
+  badminton:["Бадмінтон","tennis"], darts:["Дартс","target"], snooker:["Снукер","billiards"],
+  futsal:["Футзал","soccer"], esports:["Кіберспорт","gaming"]
 };
+function sportIconUrl(kind) {
+  const icons={
+    soccer:"https://images.icon-icons.com/18/PNG/128/olympics_sport_football_ball_2277.png",
+    basketball:"https://images.icon-icons.com/18/PNG/128/olympics_sport_basket_basketball_ball_2290.png",
+    boxing:"https://images.icon-icons.com/18/PNG/128/olympics_sport_boxing_2288.png",
+    target:"https://images.icon-icons.com/18/PNG/128/olympics_sports_archery_darts_2293.png",
+    hockey:"https://images.icon-icons.com/19/PNG/128/olympics_sport_hockey_icehockey_2301.png",
+    baseball:"https://images.icon-icons.com/210/PNG/256/baseball256_24895.png",
+    football:"https://images.icon-icons.com/210/PNG/256/American-football256_24894.png",
+    billiards:"https://images.icon-icons.com/1426/PNG/128/8ballicon_98498.png",
+    all:"https://cdn-icons-png.magnific.com/512/5564/5564944.png"
+  };
+  return icons[kind]||"";
+}
 const SPORT_ORDER = ["soccer","football","basketball","ice hockey","hockey","american football","nfl","tennis","baseball","volleyball","handball","rugby","mma","boxing","fighting","fight","combat","combat sports","martial arts","ufc","motorsport","formula 1","table tennis","badminton","futsal","darts","snooker","esports"];
 const LEAGUE_PRIORITY = [
   "premier league","english premier league","epl","la liga","laliga","serie a","bundesliga","ligue 1",
@@ -1159,7 +1244,7 @@ function sportKey(value) { return String(value||"").toLowerCase().trim().replace
 function sportLabel(value) {
   const key=sportKey(value),known=SPORT_LABELS[key];
   if(known)return known;
-  return [String(value||"Інше").replace(/[_-]+/g," ").replace(/\b\w/g,s=>s.toUpperCase()),"🏅"];
+  return [String(value||"Інше").replace(/[_-]+/g," ").replace(/\b\w/g,s=>s.toUpperCase()),"other"];
 }
 function leagueSort(a,b) {
   const x=normalize(a),y=normalize(b);
@@ -1173,15 +1258,14 @@ function getPeriodMatches() {
     if(activePeriod==="live")return getStatus(m).className==="live";
     if(activePeriod==="today")return getKyivDateKey(m.kickoff)===today;
     if(activePeriod==="tomorrow")return getKyivDateKey(m.kickoff)===tomorrow;
-    return true;
+    return getKyivDateKey(m.kickoff)===today;
   });
 }
 function getPeriodCount(period) {
   const today=shiftDateKey(0),tomorrow=shiftDateKey(1);
   if(period==="live")return allMatches.filter(m=>getStatus(m).className==="live").length;
-  if(period==="today")return allMatches.filter(m=>getKyivDateKey(m.kickoff)===today).length;
   if(period==="tomorrow")return allMatches.filter(m=>getKyivDateKey(m.kickoff)===tomorrow).length;
-  return allMatches.length;
+  return allMatches.filter(m=>getKyivDateKey(m.kickoff)===today).length;
 }
 function buildFilters() {
   const periodMatches=getPeriodMatches();
@@ -1195,12 +1279,13 @@ function buildFilters() {
     const b=document.createElement("button");b.type="button";
     b.className="filter"+(active?" active":"");b.dataset[attribute]=value;
     const image=safeImage(logo);
-    const visual=image?'<img class="filter-logo" src="'+escapeHTML(image)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':(icon?'<span class="filter-fallback">'+icon+'</span>':"");
+    const iconUrl=sportIconUrl(icon);
+    const visual=image?'<img class="filter-logo" src="'+escapeHTML(image)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':(iconUrl?'<img class="filter-logo" src="'+escapeHTML(iconUrl)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':"");
     b.innerHTML=visual+'<span>'+escapeHTML(label)+'</span>'+(count!==null?'<span class="filter-count">'+count+'</span>':"");
     box.appendChild(b);
   };
   filtersBox.innerHTML="";
-  add(filtersBox,"category","all","УСІ ВИДИ","",activeCategory==="all",periodMatches.length);
+  add(filtersBox,"category","all","УСІ ВИДИ","all",activeCategory==="all",periodMatches.length);
   sports.forEach(s=>{const v=sportLabel(s);add(filtersBox,"category",s,v[0],v[1],activeCategory===s,periodMatches.filter(m=>m.category===s).length);});
   const selectedMatches=activeCategory==="all"?[]:periodMatches.filter(m=>m.category===activeCategory);
   const leagueMap=new Map();
@@ -1211,15 +1296,17 @@ function buildFilters() {
     leagueMap.set(m.league,item);
   });
   const leagues=[...leagueMap.keys()].sort(leagueSort);
-  if(activeCategory==="all"||!leagues.length){leagueFiltersBox.hidden=true;leagueFiltersBox.innerHTML="";activeLeague="all";}
+  const leagueScroller=document.getElementById("leagueScroller");
+  if(activeCategory==="all"||!leagues.length){leagueScroller.hidden=true;leagueFiltersBox.innerHTML="";activeLeague="all";}
   else{
-    leagueFiltersBox.hidden=false;leagueFiltersBox.innerHTML="";
+    leagueScroller.hidden=false;leagueFiltersBox.innerHTML="";
     if(activeLeague!=="all"&&!leagueMap.has(activeLeague))activeLeague="all";
     add(leagueFiltersBox,"league","all","УСІ ЛІГИ","",activeLeague==="all",selectedMatches.length);
     leagues.forEach(l=>{const item=leagueMap.get(l);add(leagueFiltersBox,"league",l,l,"",activeLeague===l,item.count,item.logo);});
+    leagueFiltersBox.dispatchEvent(new Event("scroll"));
   }
   periodFiltersBox.innerHTML="";
-  [["all","УСЕ"],["live","LIVE"],["today","СЬОГОДНІ"],["tomorrow","ЗАВТРА"]].forEach(([v,l])=>add(periodFiltersBox,"period",v,l,"",activePeriod===v,getPeriodCount(v)));
+  [["live","LIVE"],["today","СЬОГОДНІ"],["tomorrow","ЗАВТРА"]].forEach(([v,l])=>add(periodFiltersBox,"period",v,l,"",activePeriod===v,getPeriodCount(v)));
 }
 filtersBox.addEventListener("click",e=>{
   const b=e.target.closest(".filter");if(!b)return;
@@ -1348,6 +1435,26 @@ document.addEventListener("fullscreenchange",()=>{
   const b=document.getElementById("modalFullscreenBtn");if(!b)return;
   b.textContent=document.fullscreenElement?"Вийти з повного екрана":"ПОВНИЙ ЕКРАН";
 });
+function isRussianTournament(event,leagueName) {
+  const names=[
+    leagueName,
+    event.league?.name,event.league?.title,
+    event.competition?.name,event.competition?.title,
+    event.tournament?.name,event.tournament?.title,
+    event.league_name,event.competition_name,event.tournament_name
+  ].filter(v=>typeof v==="string").join(" ").toLowerCase();
+  if(/(russia|russian|россия|российск\w*|російськ\w*|росі\w*|рф)/i.test(names))return true;
+  if(/\b(khl|vhl|mhl|rpl|fnl)\b/i.test(names))return true;
+  const countries=[
+    event.league?.country,event.competition?.country,event.tournament?.country,
+    event.league?.country_name,event.competition?.country_name,event.tournament?.country_name,
+    event.country,event.country_name
+  ];
+  return countries.some(value=>{
+    const country=String(value?.name||value?.title||value||"").trim().toLowerCase();
+    return ["ru","rus","russia","russian federation","россия","російська федерація","росія"].includes(country);
+  });
+}
 async function loadAll() {
   const connection=document.getElementById("connectionStatus");
   connection.textContent="ЗАВАНТАЖЕННЯ...";
@@ -1370,7 +1477,7 @@ async function loadAll() {
         poster:safeImage(event.poster)||findPoster(event,posters),
         embed_url:event.embed_url||event.embedUrl||""
       };
-    }).filter(m=>(m.homeName||m.awayName)&&!/cricket|крикет/i.test(m.category));
+    }).filter(m=>(m.homeName||m.awayName)&&!/cricket|крикет/i.test(m.category)&&!isRussianTournament(m,m.league));
     allMatches.sort((a,b)=>{
       const ra=getStatus(a).className==="live"?0:getStatus(a).className==="upcoming"?1:2;
       const rb=getStatus(b).className==="live"?0:getStatus(b).className==="upcoming"?1:2;
