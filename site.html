@@ -641,8 +641,7 @@ button {color:inherit}
 }
 
 .modal.open {display:flex}
-#modalSnow{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-.modal-box{position:relative;z-index:1}
+
 
 .modal-box {
     width:min(1050px,100%);
@@ -1674,17 +1673,7 @@ function draw(){ctx.clearRect(0,0,w,h);for(const f of flakes){f.y+=f.v;f.x+=f.dx
 resize();if(!reduced)draw();addEventListener('resize',resize,{passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(raf);else if(!reduced)draw()});
 })();
 
-(function(){
-const modal=document.getElementById('playerModal'),canvas=document.getElementById('modalSnow');if(!modal||!canvas)return;
-const ctx=canvas.getContext('2d');if(!ctx)return;
-const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-let w=0,h=0,flakes=[],raf=0,t=0;
-function resize(){const d=Math.min(devicePixelRatio||1,1.5);w=modal.clientWidth;h=modal.clientHeight;canvas.width=Math.max(1,Math.round(w*d));canvas.height=Math.max(1,Math.round(h*d));ctx.setTransform(d,0,0,d,0,0);flakes=Array.from({length:reduced?0:(w<600?22:46)},()=>({x:Math.random()*w,y:Math.random()*h,r:.55+Math.random()*1.2,v:.35+Math.random()*.7,dx:(Math.random()-.5)*.32,a:.18+Math.random()*.42,p:Math.random()*6.28}))}
-function draw(){if(!modal.classList.contains('open')){raf=0;return}ctx.clearRect(0,0,w,h);for(const f of flakes){f.y+=f.v;f.x+=f.dx+Math.sin(t*.012+f.p)*.14;if(f.y>h+4){f.y=-4;f.x=Math.random()*w}if(f.x< -4)f.x=w+4;if(f.x>w+4)f.x=-4;ctx.beginPath();ctx.fillStyle='rgba(235,242,255,'+f.a+')';ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill()}t++;raf=requestAnimationFrame(draw)}
-function start(){if(!modal.classList.contains('open'))return;resize();if(!reduced&&!raf)draw()}
-new MutationObserver(start).observe(modal,{attributes:true,attributeFilter:['class']});
-addEventListener('resize',()=>{if(modal.classList.contains('open'))resize()},{passive:true});
-})();
+
 </script>
 
 </body>
