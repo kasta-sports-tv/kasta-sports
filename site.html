@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#090b10">
 <title>KASTA SPORTS — Match Center</title>
+<link rel="preconnect" href="https://matchora.pro" crossorigin>
 
 <style>
 :root {
@@ -1277,8 +1278,8 @@ function getStatusBadgeHTML(event,status,matchTime) {
 function getTeamColor(name) {
   let hash=0;const value=normalize(name);for(let i=0;i<value.length;i++){hash=((hash<<5)-hash)+value.charCodeAt(i);hash|=0;}
   const hue=Math.abs(hash)%360;
-  const saturation=58+(Math.abs(hash>>8)%13);
-  const lightness=31+(Math.abs(hash>>16)%9);
+  const saturation=68+(Math.abs(hash>>8)%21);
+  const lightness=25+(Math.abs(hash>>16)%19);
   return "hsl("+hue+","+saturation+"%,"+lightness+"%)";
 }
 function teamLogoHTML(url,name) {
