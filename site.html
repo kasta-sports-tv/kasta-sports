@@ -326,15 +326,17 @@ button {color:inherit}
     inset:0;
     z-index:0;
     pointer-events:none;
-    background:linear-gradient(
-        90deg,
-        var(--home-color,#202b3b) 0%,
-        var(--home-color,#202b3b) 49.7%,
-        rgba(255,255,255,.13) 50%,
-        var(--away-color,#302333) 50.3%,
-        var(--away-color,#302333) 100%
-    );
-    opacity:.48;
+    background:
+        linear-gradient(90deg,
+            var(--home-color,#354b70) 0%,
+            var(--home-color,#354b70) 27%,
+            color-mix(in srgb,var(--home-color,#354b70) 68%,var(--away-color,#713b4b)) 43%,
+            color-mix(in srgb,var(--home-color,#354b70) 50%,var(--away-color,#713b4b)) 50%,
+            color-mix(in srgb,var(--away-color,#713b4b) 68%,var(--home-color,#354b70)) 57%,
+            var(--away-color,#713b4b) 73%,
+            var(--away-color,#713b4b) 100%
+        );
+    opacity:.78;
     transition:opacity .2s;
 }
 
@@ -352,7 +354,7 @@ button {color:inherit}
 }
 
 .match-card:hover::before {
-    opacity:.7;
+    opacity:.9;
 }
 
 /* Якщо є готовий постер — не накладаємо командні фони та логотипи */
@@ -1274,7 +1276,10 @@ function getStatusBadgeHTML(event,status,matchTime) {
 }
 function getTeamColor(name) {
   let hash=0;const value=normalize(name);for(let i=0;i<value.length;i++){hash=((hash<<5)-hash)+value.charCodeAt(i);hash|=0;}
-  return "hsl("+Math.abs(hash)%360+",48%,24%)";
+  const hue=Math.abs(hash)%360;
+  const saturation=58+(Math.abs(hash>>8)%13);
+  const lightness=31+(Math.abs(hash>>16)%9);
+  return "hsl("+hue+","+saturation+"%,"+lightness+"%)";
 }
 function teamLogoHTML(url,name) {
   const src=safeImage(url);
@@ -1512,7 +1517,7 @@ async function openMatch(match) {
   document.getElementById("modalLeague").innerHTML=(badge?'<img src="'+escapeHTML(badge)+'" alt="">':"")+'<span>'+escapeHTML(league)+'</span>';
   document.getElementById("homeName").textContent=match.homeName||match.awayName||"Подія";
   document.getElementById("awayName").textContent=match.awayName||"";
-  setModalLogo("homeLogo",match.homeLogo);setModalLogo("awayLogo",match.awayLogo);
+  setModalLogo("homeLogo",match.homeLogo||badge);setModalLogo("awayLogo",match.awayLogo||badge);
   const teamsBox=document.querySelector(".modal-info .teams");
   const awayBox=document.querySelector(".modal-info .team.away");
   const vsBox=document.querySelector(".modal-info .vs");
