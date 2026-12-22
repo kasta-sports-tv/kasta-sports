@@ -53,6 +53,28 @@ button {color:inherit}
     overflow:hidden;
 }
 
+/* STARTUP SCREEN */
+
+#startupScreen {
+    position:fixed;
+    inset:0;
+    z-index:9999;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    background:radial-gradient(ellipse at 50% 42%,rgba(173,35,48,.13),transparent 48%),#090b10;
+    opacity:1;
+    visibility:visible;
+    transition:opacity .75s cubic-bezier(.22,.61,.36,1),visibility .75s ease;
+}
+#startupScreen.is-hidden {opacity:0;visibility:hidden;pointer-events:none}
+.startup-content {display:flex;flex-direction:column;align-items:center;gap:25px;width:100%;max-width:420px}
+.startup-logo {display:block;width:min(78vw,360px);max-height:190px;object-fit:contain;filter:drop-shadow(0 8px 28px rgba(0,0,0,.5));animation:startupLogoIn .8s ease both}
+.startup-loader {width:30px;height:30px;border:3px solid rgba(255,255,255,.12);border-top-color:#aebbd0;border-radius:50%;animation:spin .8s linear infinite}
+.startup-caption {color:#8793a6;font-size:10px;font-weight:800;letter-spacing:1.8px;text-align:center}
+@keyframes startupLogoIn {from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+
 /* HEADER */
 
 .header {
@@ -909,6 +931,14 @@ button {color:inherit}
 
 <body>
 
+<div id="startupScreen" role="status" aria-live="polite">
+    <div class="startup-content">
+        <img class="startup-logo" src="https://raw.githubusercontent.com/kasta-sports-tv/iptv/main/logo/ny-name.png" alt="KASTA SPORTS">
+        <div class="startup-loader"></div>
+        <div class="startup-caption">ЗАВАНТАЖЕННЯ МАТЧІВ ТА ТРАНСЛЯЦІЙ</div>
+    </div>
+</div>
+
 <div id="app">
 
 <header class="header">
@@ -1526,6 +1556,10 @@ function isRussianTournament(event,leagueName) {
     return ["ru","rus","russia","russian federation","россия","російська федерація","росія"].includes(country);
   });
 }
+function hideStartupScreen() {
+  const screen=document.getElementById("startupScreen");
+  if(screen&&!screen.classList.contains("is-hidden"))screen.classList.add("is-hidden");
+}
 async function loadAll() {
   const connection=document.getElementById("connectionStatus");
   connection.textContent="ЗАВАНТАЖЕННЯ...";
@@ -1558,6 +1592,8 @@ async function loadAll() {
   } catch(e) {
     console.error("Load:",e);connection.textContent="ПОМИЛКА ПІДКЛЮЧЕННЯ";
     if(!allMatches.length)matchesScroll.innerHTML='<div class="state"><div class="state-icon">⚠</div><strong>Не вдалося завантажити спортивні події</strong><span>'+escapeHTML(e.message)+'</span></div>';
+  }  finally {
+    hideStartupScreen();
   }
 }
 async function refreshData(){if(refreshInProgress)return;refreshInProgress=true;try{await loadAll();}finally{refreshInProgress=false;}}
