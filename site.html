@@ -426,9 +426,24 @@ button {color:inherit}
 }
 
 .status.live {
-    background:var(--red);
-    color:white;
-    box-shadow:0 0 13px rgba(237,52,62,.2);
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    background:rgba(237,52,62,.2);
+    color:#fff;
+    border:1px solid rgba(255,65,76,.55);
+    box-shadow:0 0 13px rgba(237,52,62,.28);
+    animation:livePulse 1.25s ease-in-out infinite;
+}
+.live-dot {
+    width:6px;height:6px;border-radius:50%;
+    background:#ff2638;box-shadow:0 0 8px #ff2638;
+    flex-shrink:0;
+}
+.status-minute {color:#ff8b92;font-weight:900}
+@keyframes livePulse {
+    0%,100% {background:rgba(237,52,62,.16);box-shadow:0 0 7px rgba(237,52,62,.18)}
+    50% {background:rgba(237,52,62,.42);box-shadow:0 0 16px rgba(237,52,62,.5)}
 }
 
 .status.upcoming {
@@ -1217,11 +1232,37 @@ function findPoster(event,posters) {
 }
 function getStatus(event) {
   const status=String(event.status||"").toUpperCase();
-  if(event.finished||["FT","AET","PEN","FINAL","FINISHED","ENDED","COMPLETED","POST"].includes(status))return {text:"ЗАВЕРШЕНО",className:"finished"};
-  if(event.live||["LIVE","1H","2H","HT","Q1","Q2","Q3","Q4","3P","OT","ET"].includes(status))return {text:"LIVE",className:"live"};
-  return {text:"СКОРО",className:"upcoming"};
+  if(event.finished||["FT","FINAL","FINISHED","ENDED","COMPLETED","POST"].includes(status))return {text:"ЗАВЕРШЕНО",className:"finished"};
+  if(event.live||["LIVE","1H","2H","HT","Q1","Q2","Q3","Q4","1P","2P","3P","OT","ET","AET","PEN"].includes(status))return {text:"LIVE",className:"live"};
+  return {text:"",className:"upcoming"};
 }
-function getMinute(event) { return event.minute!==undefined&&event.minute!==null&&event.minute!==""?(String(event.minute).includes("'")?event.minute:event.minute+"'"):""; }
+function getMinute(event) {
+  if(event.minute===undefined||event.minute===null||event.minute==="")return "";
+  const value=String(event.minute).trim();
+  return value?(value.includes("'")?value:value+"′"):"";
+}
+function getPeriodLabel(event) {
+  const status=String(event.status||"").toUpperCase();
+  const sport=String(event.category||event.sport||"").toLowerCase();
+  const labels={
+    HT:"ПЕРЕРВА", "1H":"1-Й ТАЙМ", "2H":"2-Й ТАЙМ",
+    Q1:"1-ША ЧВЕРТЬ", Q2:"2-ГА ЧВЕРТЬ", Q3:"3-ТЯ ЧВЕРТЬ", Q4:"4-ТА ЧВЕРТЬ",
+    "1P":"1-Й ПЕРІОД", "2P":"2-Й ПЕРІОД", "3P":"3-Й ПЕРІОД",
+    OT:"ОВЕРТАЙМ", ET:"ДОД. ЧАС", AET:"ДОД. ЧАС", PEN:"ПЕНАЛЬТІ"
+  };
+  if(labels[status])return labels[status];
+  if(status==="LIVE")return "ТРИВАЄ МАТЧ";
+  if(event.finished||["FT","FINAL","FINISHED","ENDED","COMPLETED","POST"].includes(status))return "ЗАВЕРШЕНО";
+  return "";
+}
+function getStatusBadgeHTML(event,status,matchTime) {
+  if(status.className==="live") {
+    const minute=getMinute(event);
+    return '<span class="status live"><i class="live-dot"></i>LIVE'+(minute?'<span class="status-minute">'+escapeHTML(minute)+'</span>':'')+'</span>';
+  }
+  if(status.className==="finished")return '<span class="status finished">ЗАВЕРШЕНО</span>';
+  return '<span class="status upcoming">'+escapeHTML(matchTime||"—")+'</span>';
+}
 function getTeamColor(name) {
   let hash=0;const value=normalize(name);for(let i=0;i<value.length;i++){hash=((hash<<5)-hash)+value.charCodeAt(i);hash|=0;}
   return "hsl("+Math.abs(hash)%360+",48%,24%)";
@@ -1372,14 +1413,14 @@ function renderMatches() {
   filtered.forEach(match=>{
     const od=match,home=match.homeName,away=match.awayName,league=match.league||match.category||"SPORT";
     const status=getStatus(match),dt=formatCardDateTime(match.kickoff||match.date),poster=safeImage(match.poster);
-    const score=match.score||"",minute=getMinute(match);
+    const score=match.score||"",period=getPeriodLabel(match);
     const card=document.createElement("button");card.className="match-card"+(poster?" has-poster":"");
     if(!poster){card.style.setProperty("--home-color",getTeamColor(home));card.style.setProperty("--away-color",getTeamColor(away));}
     else {card.style.backgroundImage="linear-gradient(rgba(9,11,16,.12),rgba(9,11,16,.22)),url('"+poster.replace(/'/g,"%27")+"')";card.style.backgroundSize="cover";card.style.backgroundPosition="center";}
     const soloEvent=!away;
-    card.innerHTML='<div class="match-card-top"><div class="league-info">'+leagueLogoHTML(match.leagueLogo)+'<span class="league-name">'+escapeHTML(league)+'</span></div><span class="status '+status.className+'">'+status.text+'</span></div>'+
-      '<div class="match-card-bottom"><div class="card-time"><span class="card-date">'+escapeHTML(dt.date)+'</span><span class="card-hour">'+escapeHTML(dt.time)+'</span></div></div>'+
-      '<div class="match-card-teams'+(soloEvent?' single-event':'')+'"><div class="card-team">'+teamLogoHTML(match.homeLogo,home)+'<div class="card-team-name">'+escapeHTML(home)+'</div></div>'+(soloEvent?'':'<div class="card-center">'+(score?'<div class="card-score">'+escapeHTML(score)+'</div>':'<div class="card-vs">VS</div>')+(minute?'<div class="card-minute">'+escapeHTML(minute)+'</div>':'')+'</div><div class="card-team">'+teamLogoHTML(match.awayLogo,away)+'<div class="card-team-name">'+escapeHTML(away)+'</div></div>')+'</div>';
+    card.innerHTML='<div class="match-card-top"><div class="league-info">'+leagueLogoHTML(match.leagueLogo)+'<span class="league-name">'+escapeHTML(league)+'</span></div>'+getStatusBadgeHTML(match,status,dt.time)+'</div>'+
+      '<div class="match-card-bottom"><div class="card-time"><span class="card-date">'+escapeHTML(dt.date)+'</span></div></div>'+
+      '<div class="match-card-teams'+(soloEvent?' single-event':'')+'"><div class="card-team">'+teamLogoHTML(match.homeLogo,home)+'<div class="card-team-name">'+escapeHTML(home)+'</div></div>'+(soloEvent?'':'<div class="card-center">'+(score?'<div class="card-score">'+escapeHTML(score)+'</div>':'<div class="card-vs">VS</div>')+(period?'<div class="card-minute">'+escapeHTML(period)+'</div>':'')+'</div><div class="card-team">'+teamLogoHTML(match.awayLogo,away)+'<div class="card-team-name">'+escapeHTML(away)+'</div></div>')+'</div>';
     card.addEventListener("click",()=>openMatch(match));grid.appendChild(card);
   });
   matchesScroll.innerHTML="";matchesScroll.appendChild(grid);
