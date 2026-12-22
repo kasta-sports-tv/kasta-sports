@@ -47,6 +47,8 @@ button,input {font:inherit}
 button {color:inherit}
 
 #app {
+    position:relative;
+    isolation:isolate;
     height:100%;
     height:100dvh;
     display:flex;
@@ -77,7 +79,7 @@ button {color:inherit}
 @keyframes startupLogoIn {from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 
 /* NEW YEAR DECOR */
-.header{position:relative}.newyear-garland{position:absolute;left:0;right:0;bottom:-9px;height:20px;z-index:8;pointer-events:none}.newyear-wire{position:absolute;left:-1%;right:-1%;top:0;height:13px;border-top:1px solid rgba(190,190,190,.38);border-radius:0 0 50% 50%}.newyear-bulbs{position:absolute;inset:0;display:flex;justify-content:space-around;padding:0 2%}.newyear-bulb{width:7px;height:9px;margin-top:3px;border-radius:50%;background:var(--bulb);box-shadow:0 0 5px 1px var(--bulb),0 0 12px 2px color-mix(in srgb,var(--bulb) 65%,transparent);animation:bulbGlow var(--duration) ease-in-out infinite alternate;animation-delay:var(--delay)}.newyear-bulb:before{content:'';position:absolute;width:4px;height:3px;top:-3px;left:1px;background:#73777e}@keyframes bulbGlow{0%{opacity:.45;filter:brightness(.8)}100%{opacity:1;filter:brightness(1.5)}}#newyearSnow{position:fixed;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}@media(max-width:600px){.newyear-bulb{width:5px;height:7px}}@media(prefers-reduced-motion:reduce){.newyear-bulb{animation:none;opacity:.85}}
+.header{position:relative;overflow:visible}.newyear-garland{position:absolute;left:0;right:0;bottom:-9px;height:20px;z-index:8;pointer-events:none}.newyear-wire{position:absolute;left:-1%;right:-1%;top:0;height:13px;border-top:1px solid rgba(190,190,190,.38);border-radius:0 0 50% 50%}.newyear-bulbs{position:absolute;inset:0;display:flex;justify-content:space-around;padding:0 2%}.newyear-bulb{width:7px;height:9px;margin-top:3px;border-radius:50%;background:var(--bulb);box-shadow:0 0 5px 1px var(--bulb),0 0 12px 2px color-mix(in srgb,var(--bulb) 65%,transparent);animation:bulbGlow var(--duration) ease-in-out infinite alternate;animation-delay:var(--delay)}.newyear-bulb:before{content:'';position:absolute;width:4px;height:3px;top:-3px;left:1px;background:#73777e}@keyframes bulbGlow{0%{opacity:.45;filter:brightness(.8)}100%{opacity:1;filter:brightness(1.5)}}#newyearSnow{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}@media(max-width:600px){.newyear-bulb{width:5px;height:7px}}@media(prefers-reduced-motion:reduce){.newyear-bulb{animation:none;opacity:.85}}
 /* HEADER */
 
 .header {
@@ -983,7 +985,6 @@ button {color:inherit}
             </div>
         </div>
     </div>
-</div>
     <div class="newyear-garland" aria-hidden="true"><div class="newyear-wire"></div><div class="newyear-bulbs" id="newyearBulbs"></div></div>
 </header>
 <canvas id="newyearSnow" aria-hidden="true"></canvas>
