@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#090b10">
 <title>KASTA SPORTS — Match Center</title>
+<link rel="preconnect" href="https://matchora.pro" crossorigin>
 
 <style>
 :root {
@@ -46,6 +47,8 @@ button,input {font:inherit}
 button {color:inherit}
 
 #app {
+    position:relative;
+    isolation:isolate;
     height:100%;
     height:100dvh;
     display:flex;
@@ -75,6 +78,8 @@ button {color:inherit}
 .startup-caption {color:#8793a6;font-size:10px;font-weight:800;letter-spacing:1.8px;text-align:center}
 @keyframes startupLogoIn {from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 
+/* NEW YEAR DECOR */
+.header{position:relative;overflow:visible}.newyear-garland{position:absolute;left:0;right:0;bottom:-9px;height:20px;z-index:8;pointer-events:none}.newyear-wire{position:absolute;left:-1%;right:-1%;top:0;height:13px;border-top:1px solid rgba(190,190,190,.38);border-radius:0 0 50% 50%}.newyear-bulbs{position:absolute;inset:0;display:flex;justify-content:space-around;padding:0 2%}.newyear-bulb{width:7px;height:9px;margin-top:3px;border-radius:50%;background:var(--bulb);box-shadow:0 0 5px 1px var(--bulb),0 0 12px 2px color-mix(in srgb,var(--bulb) 65%,transparent);animation:bulbGlow var(--duration) ease-in-out infinite alternate;animation-delay:var(--delay)}.newyear-bulb:before{content:'';position:absolute;width:4px;height:3px;top:-3px;left:1px;background:#73777e}@keyframes bulbGlow{0%{opacity:.45;filter:brightness(.8)}100%{opacity:1;filter:brightness(1.5)}}#newyearSnow{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}@media(max-width:600px){.newyear-bulb{width:5px;height:7px}}@media(prefers-reduced-motion:reduce){.newyear-bulb{animation:none;opacity:.85}}
 /* HEADER */
 
 .header {
@@ -326,15 +331,14 @@ button {color:inherit}
     inset:0;
     z-index:0;
     pointer-events:none;
-    background:linear-gradient(
-        90deg,
-        var(--home-color,#202b3b) 0%,
-        var(--home-color,#202b3b) 49.7%,
-        rgba(255,255,255,.13) 50%,
-        var(--away-color,#302333) 50.3%,
-        var(--away-color,#302333) 100%
-    );
-    opacity:.48;
+    background:
+        linear-gradient(90deg,
+            var(--home-color,#354b70) 0%,
+            var(--home-color,#354b70) 30%,
+            var(--away-color,#713b4b) 70%,
+            var(--away-color,#713b4b) 100%
+        );
+    opacity:.78;
     transition:opacity .2s;
 }
 
@@ -352,7 +356,7 @@ button {color:inherit}
 }
 
 .match-card:hover::before {
-    opacity:.7;
+    opacity:.9;
 }
 
 /* Якщо є готовий постер — не накладаємо командні фони та логотипи */
@@ -702,7 +706,7 @@ button {color:inherit}
     align-items:center;
     justify-content:center;
     gap:9px;
-    color:#d5dbe5;
+    color:#b9c1ce !important;
     font-size:13px;
     font-weight:900;
     letter-spacing:.6px;
@@ -978,7 +982,9 @@ button {color:inherit}
             </div>
         </div>
     </div>
+    <div class="newyear-garland" aria-hidden="true"><div class="newyear-wire"></div><div class="newyear-bulbs" id="newyearBulbs"></div></div>
 </header>
+<canvas id="newyearSnow" aria-hidden="true"></canvas>
 
 <main class="main">
 
@@ -1274,7 +1280,10 @@ function getStatusBadgeHTML(event,status,matchTime) {
 }
 function getTeamColor(name) {
   let hash=0;const value=normalize(name);for(let i=0;i<value.length;i++){hash=((hash<<5)-hash)+value.charCodeAt(i);hash|=0;}
-  return "hsl("+Math.abs(hash)%360+",48%,24%)";
+  const hue=Math.abs(hash)%360;
+  const saturation=68+(Math.abs(hash>>8)%21);
+  const lightness=25+(Math.abs(hash>>16)%19);
+  return "hsl("+hue+","+saturation+"%,"+lightness+"%)";
 }
 function teamLogoHTML(url,name) {
   const src=safeImage(url);
@@ -1512,7 +1521,7 @@ async function openMatch(match) {
   document.getElementById("modalLeague").innerHTML=(badge?'<img src="'+escapeHTML(badge)+'" alt="">':"")+'<span>'+escapeHTML(league)+'</span>';
   document.getElementById("homeName").textContent=match.homeName||match.awayName||"Подія";
   document.getElementById("awayName").textContent=match.awayName||"";
-  setModalLogo("homeLogo",match.homeLogo);setModalLogo("awayLogo",match.awayLogo);
+  setModalLogo("homeLogo",match.homeLogo||badge);setModalLogo("awayLogo",match.awayLogo||badge);
   const teamsBox=document.querySelector(".modal-info .teams");
   const awayBox=document.querySelector(".modal-info .team.away");
   const vsBox=document.querySelector(".modal-info .vs");
@@ -1651,6 +1660,16 @@ async function loadAll() {
 async function refreshData(){if(refreshInProgress)return;refreshInProgress=true;try{await loadAll();}finally{refreshInProgress=false;}}
 loadAll();
 setInterval(()=>{if(!document.hidden)refreshData();},REFRESH_MS);
+
+(function(){
+const bulbs=document.getElementById('newyearBulbs'),canvas=document.getElementById('newyearSnow');if(!bulbs||!canvas)return;
+const colors=['#ff4b43','#ffd58a','#f4f2e8','#4e9dff','#e7b85c','#d85b72'];
+for(let i=0;i<30;i++){const b=document.createElement('span');b.className='newyear-bulb';b.style.position='relative';b.style.setProperty('--bulb',colors[i%colors.length]);b.style.setProperty('--duration',(1.1+(i*17%19)/10)+'s');b.style.setProperty('--delay',(-((i*13)%24)/10)+'s');bulbs.appendChild(b)}
+const ctx=canvas.getContext('2d');if(!ctx)return;const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;let w=0,h=0,flakes=[],raf=0,t=0;
+function resize(){const d=Math.min(devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);flakes=Array.from({length:reduced?0:(w<600?22:46)},()=>({x:Math.random()*w,y:Math.random()*h,r:.55+Math.random()*1.25,v:.35+Math.random()*.75,dx:(Math.random()-.5)*.35,a:.2+Math.random()*.48,p:Math.random()*6.28}))}
+function draw(){ctx.clearRect(0,0,w,h);for(const f of flakes){f.y+=f.v;f.x+=f.dx+Math.sin(t*.012+f.p)*.16;if(f.y>h+4){f.y=-4;f.x=Math.random()*w}if(f.x< -4)f.x=w+4;if(f.x>w+4)f.x=-4;ctx.beginPath();ctx.fillStyle='rgba(235,242,255,'+f.a+')';ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill()}t++;raf=requestAnimationFrame(draw)}
+resize();if(!reduced)draw();addEventListener('resize',resize,{passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(raf);else if(!reduced)draw()});
+})();
 </script>
 
 </body>
