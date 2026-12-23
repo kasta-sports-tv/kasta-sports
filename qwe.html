@@ -642,6 +642,7 @@ button {color:inherit}
 
 .modal.open {display:flex}
 
+
 .modal-box {
     width:min(1050px,100%);
     max-height:94%;
@@ -1015,7 +1016,7 @@ button {color:inherit}
 </main>
 
 <footer class="footer">
-    <span>KASTA SPORTS © 2026</span>
+    <span>t.me/SportKasTV</span>
     <span id="connectionStatus">ПІДКЛЮЧЕННЯ...</span>
 </footer>
 
@@ -1023,8 +1024,7 @@ button {color:inherit}
 
 <!-- PLAYER MODAL -->
 
-<div class="modal" id="playerModal">
-    <div class="modal-box">
+<div class="modal" id="playerModal"><div class="modal-box">
 
         <div class="modal-header">
             <div class="modal-brand">KASTA SPORTS / PLAYER</div>
@@ -1670,6 +1670,8 @@ function resize(){const d=Math.min(devicePixelRatio||1,1.5);w=innerWidth;h=inner
 function draw(){ctx.clearRect(0,0,w,h);for(const f of flakes){f.y+=f.v;f.x+=f.dx+Math.sin(t*.012+f.p)*.16;if(f.y>h+4){f.y=-4;f.x=Math.random()*w}if(f.x< -4)f.x=w+4;if(f.x>w+4)f.x=-4;ctx.beginPath();ctx.fillStyle='rgba(235,242,255,'+f.a+')';ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill()}t++;raf=requestAnimationFrame(draw)}
 resize();if(!reduced)draw();addEventListener('resize',resize,{passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(raf);else if(!reduced)draw()});
 })();
+
+
 </script>
 
 </body>
