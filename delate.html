@@ -1,197 +1,166 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-  <meta charset="UTF-8">
-  <title>2x1 Плеєр</title>
-  <script src="https://cdn.jsdelivr.net/npm/clappr@latest/dist/clappr.min.js"></script>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-    html, body {
-      height: 100%;
-      width: 100%;
-      background: #000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .mega-player {
-      position: relative;
-      width: 90vw;
-      max-width: 1280px;
-      aspect-ratio: 16 / 9;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      grid-template-rows: 1fr;
-      gap: 2px;
-      overflow: hidden;
-      background-image: url('https://images.football.ua/i/news/630x373/543/543777.png');
-      background-size: cover;
-      background-position: center;
-    }
-
-    .player-box {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: transparent;
-    }
-
-    .inner-player {
-      width: 100%;
-      height: 60%;
-    }
-
-    @media (min-width: 768px) {
-      .inner-player {
-        height: 50%;
-      }
-
-      .watermark {
-        font-size: 1.2rem;
-      }
-    }
-
-    .watermark {
-      color: white;
-      margin-top: 6px;
-      font-size: 0.9rem;
-      text-shadow: 0 0 5px black;
-      text-align: center;
-    }
-
-    .fullscreen-btn {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      z-index: 999;
-      background: rgba(0, 0, 0, 0.4);
-      color: white;
-      border: none;
-      padding: 8px 12px;
-      border-radius: 4px;
-      cursor: pointer;
-    }
-
-    .clappr-player {
-      background: transparent !important;
-    }
-
-    video {
-      object-fit: contain !important;
-      background-color: transparent !important;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090b10">
+<title>KASTA SPORTS — Повтори матчів</title>
+<style>
+:root{--bg:#090b10;--panel:#11151d;--border:rgba(255,255,255,.09);--muted:#929cad;--text:#f3f5f9;--red:#ed343e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:radial-gradient(ellipse at 50% -25%,rgba(173,35,48,.17),transparent 55%),var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{height:100%;height:100dvh;display:flex;flex-direction:column}
+.header{flex-shrink:0;padding:7px 24px;border-bottom:1px solid var(--border);background:#090b10}
+.header-inner{max-width:1450px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand img{display:block;height:58px;max-width:60vw;object-fit:contain;transform:scale(1.2);transform-origin:left center}
+.header-datetime{text-align:right;white-space:nowrap}
+.clock{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+.date-label{font-size:10px;color:#aeb7c7;font-weight:600}
+#startupScreen{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,rgba(173,35,48,.13),transparent 48%),#090b10;transition:opacity .6s,visibility .6s}
+#startupScreen.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.startup-content{display:flex;flex-direction:column;align-items:center;gap:22px}
+.startup-logo{width:min(78vw,360px);max-height:190px;object-fit:contain}
+.loader{width:30px;height:30px;border:3px solid #292e39;border-top-color:var(--red);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.caption{color:var(--muted);font-size:11px;font-weight:800;letter-spacing:1px}
+.main{width:100%;max-width:1450px;margin:0 auto;flex:1;min-height:0;display:flex;flex-direction:column;padding:14px 24px 0}
+.league-scroller{display:flex;align-items:center;gap:6px;flex-shrink:0}
+#leagueFilters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:3px 1px 10px;scroll-behavior:smooth;flex:1}
+#leagueFilters::-webkit-scrollbar{display:none}
+.filter{flex:0 0 100px;width:100px;min-height:86px;padding:7px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid var(--border);border-radius:9px;background:#141923;color:#aeb7c7;text-align:center}
+.filter.active{background:#303946;border-color:#566478;color:#fff}
+.filter-logo,.filter-fallback{width:32px;height:32px;object-fit:contain}
+.filter-fallback{display:grid;place-items:center;border-radius:6px;background:#252c39;font-size:13px;font-weight:800}
+.filter-name{font-size:11px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+.filter-arrow{flex-shrink:0;border:1px solid var(--border);background:#141923;border-radius:7px;width:28px;height:36px;font-size:23px}
+.filter-arrow[hidden]{display:none}
+.list-header{display:flex;justify-content:space-between;align-items:center;padding:11px 2px;border-top:1px solid var(--border);flex-shrink:0}
+.list-title{font-size:11px;font-weight:800;letter-spacing:1.4px}
+.list-subtitle{font-size:11px;color:var(--muted)}
+.matches-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#353b49 transparent;padding:7px 2px 22px}
+.matches-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.match-card{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;width:100%;aspect-ratio:16/9;min-width:0;padding:12px 9px;border:1px solid var(--border);border-radius:11px;background-color:#171c26;background-size:cover;background-position:center;overflow:hidden;text-align:center;transition:transform .2s,border-color .2s}
+.match-card:hover{border-color:var(--red);transform:translateY(-2px)}
+.card-league,.card-teams{position:relative;text-shadow:0 1px 4px #000,0 1px 8px #000}
+.card-league{font-size:12px;font-weight:800;color:#fff}
+.card-teams{font-size:15px;line-height:1.22;font-weight:900;color:#fff;overflow-wrap:anywhere}
+.pagination{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:20px 0 4px}
+.page-btn{border:1px solid var(--border);background:#171c26;border-radius:7px;min-width:34px;height:34px;padding:0 9px;font-size:13px;font-weight:800}
+.page-btn.active{background:#303946;border-color:#566478}
+.page-btn:disabled{opacity:.35;cursor:default}
+.state{min-height:180px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:var(--muted);font-size:13px;text-align:center}
+.footer{flex-shrink:0;min-height:36px;display:flex;justify-content:space-between;align-items:center;padding:7px 24px;border-top:1px solid var(--border);color:#788396;font-size:9px;letter-spacing:.5px;background:var(--bg)}
+.modal{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(0,0,0,.88)}
+.modal.open{display:flex}
+.modal-box{width:min(1280px,100%);max-height:96%;overflow-y:auto;background:#10141c;border:1px solid var(--border);border-radius:14px;box-shadow:0 25px 100px rgba(0,0,0,.65)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:9px 14px}
+.modal-brand{font-size:12px;font-weight:900;letter-spacing:1px}
+.close{width:34px;height:34px;border:1px solid var(--border);border-radius:8px;background:#202631;font-size:22px}
+.player-wrap{width:100%;aspect-ratio:16/9;background:#000;position:relative}
+.player-wrap iframe{display:block;width:100%;height:100%;border:0}
+.modal-info{padding:16px 12px 20px;text-align:center}
+.modal-league{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:800;color:#b9c1ce}
+.modal-league img{width:30px;height:30px;object-fit:contain}
+.modal-teams{font-size:clamp(16px,2.4vw,24px);font-weight:900;margin-top:9px}
+@media(max-width:1200px){.matches-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:850px){.matches-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+@media(max-width:600px){
+.header{padding:5px 14px}.brand img{height:48px;max-width:62vw;transform:scale(1.15)}
+.clock{font-size:14px}.date-label{font-size:9px}.main{padding:10px 10px 0}
+.matches-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.match-card{padding:7px 5px;gap:3px;border-radius:8px;aspect-ratio:16/10}
+.card-league{font-size:9px}.card-teams{font-size:11px}
+.filter{flex-basis:84px;width:84px;min-height:78px}.filter-logo,.filter-fallback{width:28px;height:28px}
+.filter-arrow{display:none}.footer{padding:7px 12px}.modal{padding:5px}.modal-box{border-radius:10px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
 </head>
 <body>
-  <div class="mega-player" id="megaPlayer">
-    <button class="fullscreen-btn" id="fullscreenBtn">Повноекранний</button>
-    
-    <div class="player-box">
-      <div class="inner-player" id="player1"></div>
-      <div class="watermark" id="label1">Команда А</div>
-    </div>
-    
-    <div class="player-box">
-      <div class="inner-player" id="player2"></div>
-      <div class="watermark" id="label2">Команда B</div>
-    </div>
-  </div>
-
-  <script>
-    const streams = [
-      "https://ext.cdn.nashnet.tv/228.0.2.45/index.m3u8",
-      "https://ext.cdn.nashnet.tv/228.0.0.41/index.m3u8"
-    ];
-
-    const players = [];
-    let isFullscreen = false;
-    let selectedIndex = null;
-    const fullscreenBtn = document.getElementById("fullscreenBtn");
-
-    function createPlayers() {
-      streams.forEach((src, index) => {
-        const id = `#player${index + 1}`;
-        const player = new Clappr.Player({
-          source: src,
-          parentId: id,
-          autoPlay: true,
-          mute: true,
-          width: '100%',
-          height: '100%',
-          fullscreenEnabled: false,
-        });
-
-        players[index] = player;
-
-        document.querySelector(id).addEventListener('click', () => {
-          if (!isFullscreen) return;
-          players.forEach(p => p.setMute(true));
-          player.setMute(false);
-        });
-
-        document.querySelector(id).addEventListener('dblclick', () => {
-          if (!isFullscreen) return;
-          selectPlayer(index);
-        });
-      });
-    }
-
-    function destroyPlayers() {
-      players.forEach(p => p.destroy());
-      players.length = 0;
-    }
-
-    function selectPlayer(index) {
-      selectedIndex = index;
-      destroyPlayers();
-
-      const id = `#player${index + 1}`;
-      const player = new Clappr.Player({
-        source: streams[index],
-        parentId: id,
-        autoPlay: true,
-        mute: false,
-        width: '100%',
-        height: '100%',
-      });
-
-      players[index] = player;
-
-      document.querySelector(id).addEventListener('dblclick', () => {
-        destroyPlayers();
-        createPlayers();
-        selectedIndex = null;
-      });
-    }
-
-    fullscreenBtn.addEventListener("click", () => {
-      const container = document.getElementById("megaPlayer");
-      if (!document.fullscreenElement) {
-        if (container.requestFullscreen) container.requestFullscreen();
-        else if (container.webkitRequestFullscreen) container.webkitRequestFullscreen();
-        else if (container.msRequestFullscreen) container.msRequestFullscreen();
-      } else {
-        if (document.exitFullscreen) document.exitFullscreen();
-        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-        else if (document.msExitFullscreen) document.msExitFullscreen();
-      }
-    });
-
-    document.addEventListener('fullscreenchange', () => {
-      isFullscreen = !!document.fullscreenElement;
-      fullscreenBtn.textContent = isFullscreen ? 'Повернутися' : 'Повноекранний';
-      if (isFullscreen) {
-        screen.orientation?.lock?.('landscape').catch(() => {});
-      }
-    });
-
-    createPlayers();
-  </script>
+<div id="startupScreen" role="status"><div class="startup-content"><img class="startup-logo" src="https://raw.githubusercontent.com/kasta-sports-tv/iptv/main/logo/ny-name.png" alt="KASTA SPORTS"><div class="loader"></div><div class="caption">ЗАВАНТАЖЕННЯ ПОВТОРІВ</div></div></div>
+<div id="app">
+<header class="header"><div class="header-inner"><div class="brand"><img src="https://raw.githubusercontent.com/kasta-sports-tv/iptv/main/logo/ny-name.png" alt="KASTA SPORTS"></div><div class="header-datetime"><div class="clock" id="kyivClock">--:--</div><div class="date-label" id="todayLabel">--</div></div></div></header>
+<main class="main">
+<div class="league-scroller"><button class="filter-arrow" id="left" aria-label="Ліги ліворуч">‹</button><div id="leagueFilters"></div><button class="filter-arrow" id="right" aria-label="Ліги праворуч">›</button></div>
+<div class="list-header"><div class="list-title">ПОВТОРИ МАТЧІВ</div><div class="list-subtitle" id="listSubtitle"></div></div>
+<section class="matches-scroll" id="matchesScroll"><div class="state"><div class="loader"></div>Завантаження повторів...</div></section>
+</main>
+<footer class="footer"><span>t.me/SportKasTV</span><span id="connectionStatus">ПІДКЛЮЧЕННЯ...</span></footer>
+</div>
+<div class="modal" id="playerModal" role="dialog" aria-modal="true" aria-label="Плеєр повтору"><div class="modal-box">
+<div class="modal-header"><div class="modal-brand">KASTA SPORTS / REPLAY</div><button class="close" id="closeModal" aria-label="Закрити">×</button></div>
+<div class="player-wrap"><iframe id="streamIframe" title="Плеєр повтору" src="about:blank" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+<div class="modal-info"><div class="modal-league" id="modalLeague"></div><div class="modal-teams" id="modalTeams"></div></div>
+</div></div>
+<script>
+const JSON_URL="https://raw.githubusercontent.com/kasta-sports-tv/replays/main/data/matches.json";
+// Add league logos here later: "Premier League": "https://..."
+const LEAGUE_LOGOS={};
+const PAGE_SIZE=24;
+let allMatches=[],selectedLeague=null,page=1;
+const filters=document.getElementById("leagueFilters"),scroll=document.getElementById("matchesScroll"),modal=document.getElementById("playerModal"),iframe=document.getElementById("streamIframe");
+function safeUrl(value){try{const u=new URL(value);return ["https:","http:"].includes(u.protocol)?u.href:"";}catch(_){return "";}}
+function clock(){const d=new Date();document.getElementById("kyivClock").textContent=new Intl.DateTimeFormat("uk-UA",{timeZone:"Europe/Kyiv",hour:"2-digit",minute:"2-digit"}).format(d);document.getElementById("todayLabel").textContent=new Intl.DateTimeFormat("uk-UA",{timeZone:"Europe/Kyiv",day:"numeric",month:"long"}).format(d);}
+clock();setInterval(clock,1000);
+function logo(parent,league){const src=safeUrl(LEAGUE_LOGOS[league]);if(src){const img=document.createElement("img");img.src=src;img.alt="";img.className="filter-logo";parent.append(img);}else{const el=document.createElement("span");el.className="filter-fallback";el.textContent=league?league.split(/\s+/).map(w=>w[0]).join("").slice(0,3).toUpperCase():"★";parent.append(el);}}
+function leagueOf(m){return String(m.league||"Інша ліга");}
+function buildFilters(){
+ const leagues=[...new Set(allMatches.map(leagueOf))];filters.replaceChildren();
+ for(const league of [null,...leagues]){
+  const b=document.createElement("button");b.className="filter"+(league===selectedLeague?" active":"");b.type="button";b.setAttribute("aria-pressed",String(league===selectedLeague));
+  logo(b,league);const label=document.createElement("span");label.className="filter-name";label.textContent=league||"Усе";b.append(label);
+  b.onclick=()=>{selectedLeague=league;page=1;buildFilters();render();};filters.append(b);
+ }
+}
+document.getElementById("left").onclick=()=>filters.scrollBy({left:-260,behavior:"smooth"});
+document.getElementById("right").onclick=()=>filters.scrollBy({left:260,behavior:"smooth"});
+function pageTo(n){page=n;render();scroll.scrollTop=0;}
+function render(){
+ const list=selectedLeague===null?allMatches:allMatches.filter(m=>leagueOf(m)===selectedLeague);
+ const pages=Math.max(1,Math.ceil(list.length/PAGE_SIZE));page=Math.min(page,pages);
+ document.getElementById("listSubtitle").textContent=list.length+" матчів";
+ scroll.replaceChildren();
+ if(!list.length){const state=document.createElement("div");state.className="state";state.textContent="Матчів не знайдено";scroll.append(state);return;}
+ const grid=document.createElement("div");grid.className="matches-grid";
+ for(const m of list.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE)){
+  const card=document.createElement("button");card.type="button";card.className="match-card";
+  const poster=safeUrl(m.poster);
+  if(poster)card.style.backgroundImage='linear-gradient(180deg,transparent 32%,rgba(0,0,0,.78) 100%),url('+JSON.stringify(poster)+')';
+  const l=document.createElement("span");l.className="card-league";l.textContent=leagueOf(m);
+  const t=document.createElement("span");t.className="card-teams";t.textContent=m.homeTeam&&m.awayTeam?m.homeTeam+" — "+m.awayTeam:(m.title||"Матч");
+  card.append(l,t);card.onclick=()=>openMatch(m);grid.append(card);
+ }
+ scroll.append(grid);
+ if(pages>1){const nav=document.createElement("nav");nav.className="pagination";nav.setAttribute("aria-label","Сторінки");
+ const add=(label,n,disabled=false)=>{const b=document.createElement("button");b.className="page-btn"+(n===page&&typeof label==="number"?" active":"");b.textContent=label;b.disabled=disabled;b.onclick=()=>pageTo(n);nav.append(b);};
+ add("‹",page-1,page===1);
+ for(let i=1;i<=pages;i++)add(i,i);
+ add("›",page+1,page===pages);scroll.append(nav);}
+}
+function openMatch(m){
+ const stream=(Array.isArray(m.players)?m.players:[]).map(p=>safeUrl(p.m3u8)).find(Boolean);
+ const league=leagueOf(m),el=document.getElementById("modalLeague");el.replaceChildren();
+ const badge=safeUrl(LEAGUE_LOGOS[league]);if(badge){const img=document.createElement("img");img.src=badge;img.alt="";el.append(img);}
+ const name=document.createElement("span");name.textContent=league;el.append(name);
+ document.getElementById("modalTeams").textContent=m.homeTeam&&m.awayTeam?m.homeTeam+" — "+m.awayTeam:(m.title||"");
+ if(stream){const url=new URL("play-replay.html",location.href);url.searchParams.set("url",stream);url.searchParams.set("poster",safeUrl(m.poster));iframe.src=url.href;}
+ else iframe.src="about:blank";
+ modal.classList.add("open");document.getElementById("closeModal").focus();
+}
+function closeModal(){modal.classList.remove("open");iframe.src="about:blank";}
+document.getElementById("closeModal").onclick=closeModal;
+modal.addEventListener("click",e=>{if(e.target===modal)closeModal();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modal.classList.contains("open"))closeModal();});
+async function load(){
+ const status=document.getElementById("connectionStatus");
+ try{const r=await fetch(JSON_URL+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);const d=await r.json();if(!Array.isArray(d.matches))throw Error("Невірний формат JSON");
+ allMatches=d.matches;selectedLeague=null;page=1;buildFilters();render();status.textContent="ОНЛАЙН";
+ }catch(e){console.error(e);status.textContent="ПОМИЛКА";scroll.innerHTML='<div class="state">Не вдалося завантажити повтори. Оновіть сторінку.</div>';}
+ finally{document.getElementById("startupScreen").classList.add("is-hidden");}
+}
+load();
+</script>
 </body>
 </html>
