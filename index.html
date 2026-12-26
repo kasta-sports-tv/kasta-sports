@@ -1302,10 +1302,21 @@ function findPoster(event,posters) {
   }
   return bestScore>=0.72?best:"";
 }
+function getHockeyPeriod(event) {
+  const sport=String(event.category||event.sport||"").toLowerCase();
+  if(!sport.includes("hockey")&&!sport.includes("хокей"))return "";
+  for(const raw of [event.period,event.currentPeriod,event.current_period,event.status]) {
+    if(raw===undefined||raw===null||typeof raw==="object")continue;
+    const value=String(raw).trim().toUpperCase();
+    const match=value.match(/^(?:P\s*)?([123])(?:\s*(?:ST|ND|RD|P|PERIOD|Й|ИЙ|ІЙ))?(?:\s+PERIOD)?$/);
+    if(match)return match[1];
+  }
+  return "";
+}
 function getStatus(event) {
   const status=String(event.status||"").toUpperCase();
   if(event.finished||["FT","FINAL","FINISHED","ENDED","COMPLETED","POST"].includes(status))return {text:"ЗАВЕРШЕНО",className:"finished"};
-  if(event.live||["LIVE","1H","2H","HT","Q1","Q2","Q3","Q4","1P","2P","3P","OT","ET","AET","PEN"].includes(status))return {text:"LIVE",className:"live"};
+  if(event.live||getHockeyPeriod(event)||["LIVE","1H","2H","HT","Q1","Q2","Q3","Q4","1P","2P","3P","OT","ET","AET","PEN"].includes(status))return {text:"LIVE",className:"live"};
   return {text:"",className:"upcoming"};
 }
 function getMinute(event) {
@@ -1322,6 +1333,8 @@ function getPeriodLabel(event) {
     "1P":"1-Й ПЕРІОД", "2P":"2-Й ПЕРІОД", "3P":"3-Й ПЕРІОД",
     OT:"ОВЕРТАЙМ", ET:"ДОД. ЧАС", AET:"ДОД. ЧАС", PEN:"ПЕНАЛЬТІ"
   };
+  const hockeyPeriod=getHockeyPeriod(event);
+  if(hockeyPeriod&&!event.finished&&!["FT","FINAL","FINISHED","ENDED","COMPLETED","POST"].includes(status))return hockeyPeriod+"-Й ПЕРІОД";
   if(labels[status])return labels[status];
   if(status==="LIVE")return "ТРИВАЄ МАТЧ";
   if(event.finished||["FT","FINAL","FINISHED","ENDED","COMPLETED","POST"].includes(status))return "ЗАВЕРШЕНО";
