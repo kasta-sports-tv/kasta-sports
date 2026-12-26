@@ -636,8 +636,7 @@ button {color:inherit}
     align-items:center;
     justify-content:center;
     padding:20px;
-    background:rgba(0,0,0,.88);
-    backdrop-filter:blur(12px);
+    background:rgba(0,0,0,.92);
 }
 
 .modal.open {display:flex}
@@ -721,7 +720,7 @@ button {color:inherit}
     object-fit:contain;
 }
 
- .teams.single-event{grid-template-columns:1fr}
+ .teams.single-event{grid-template-columns:minmax(0,1fr) auto}
 .teams {
     display:grid;
     grid-template-columns:1fr auto 1fr;
@@ -759,9 +758,11 @@ button {color:inherit}
 }
 
 .vs {
-    color:#626b7b;
-    font-size:11px;
+    color:#c5cbd6;
+    font-size:13px;
     font-weight:900;
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap;
 }
 
 .modal-match-title {
@@ -906,8 +907,9 @@ button {color:inherit}
 @media(max-width:520px){.player-countdown{gap:8px}.countdown-note{margin-top:3px}}
 .player-control-panel{display:flex;justify-content:flex-end;align-items:center;padding:9px 14px;background:#11151d;border-bottom:1px solid var(--border);flex-shrink:0}
 .player-fullscreen{position:static;padding:9px 13px;border:1px solid rgba(255,255,255,.16);border-radius:7px;background:#202631;color:#fff;font-size:10px;font-weight:900;letter-spacing:.5px;cursor:pointer}
-.player-exit-fullscreen{display:none;position:absolute;top:16px;right:16px;z-index:10;width:42px;height:42px;border:1px solid rgba(255,255,255,.25);border-radius:50%;background:rgba(0,0,0,.48);color:#fff;font-size:28px;line-height:1;cursor:pointer;backdrop-filter:blur(5px)}
-.player-wrap:fullscreen .player-exit-fullscreen,.player-wrap:-webkit-full-screen .player-exit-fullscreen{display:block}
+.player-exit-fullscreen{display:none;position:absolute;top:16px;right:16px;z-index:2147483647;width:42px;height:42px;border:1px solid rgba(255,255,255,.28);border-radius:50%;background:rgba(0,0,0,.62);color:#fff;font-size:28px;line-height:1;cursor:pointer;backdrop-filter:blur(5px);pointer-events:auto;touch-action:manipulation}
+.player-wrap:fullscreen .player-exit-fullscreen,.player-wrap:-webkit-full-screen .player-exit-fullscreen{display:flex;position:fixed;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));align-items:center;justify-content:center}
+@media(min-width:601px) and (hover:hover) and (pointer:fine){.player-wrap:fullscreen .player-exit-fullscreen,.player-wrap:-webkit-full-screen .player-exit-fullscreen{width:56px;height:56px;font-size:36px;top:22px;right:22px}}
 .player-wrap:fullscreen,.player-wrap:-webkit-full-screen{display:flex;align-items:center;justify-content:center}
 .player-wrap:fullscreen #streamIframe,.player-wrap:-webkit-full-screen #streamIframe{width:100%;height:100%;object-fit:contain}
 .channels-section{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
@@ -962,7 +964,7 @@ button {color:inherit}
 
 <div id="startupScreen" role="status" aria-live="polite">
     <div class="startup-content">
-        <img class="startup-logo" src="https://raw.githubusercontent.com/kasta-sports-tv/iptv/main/logo/ny-name.png" alt="KASTA SPORTS">
+        <img class="startup-logo" src="https://raw.githubusercontent.com/kasta-sports-tv/iptv/main/logo/name-ny.webp" alt="KASTA SPORTS">
         <div class="startup-loader"></div>
         <div class="startup-caption">ЗАВАНТАЖЕННЯ МАТЧІВ ТА ТРАНСЛЯЦІЙ</div>
     </div>
@@ -973,7 +975,7 @@ button {color:inherit}
 <header class="header">
     <div class="header-inner">
         <div class="brand">
-            <img src="https://raw.githubusercontent.com/kasta-sports-tv/iptv/main/logo/ny-name.png" alt="KASTA SPORTS">
+            <img src="https://raw.githubusercontent.com/kasta-sports-tv/iptv/main/logo/name-ny.webp" alt="KASTA SPORTS">
         </div>
 
         <div class="header-right">
@@ -1072,7 +1074,7 @@ button {color:inherit}
                     <div class="team-name" id="homeName">—</div>
                 </div>
 
-                <div class="vs">VS</div>
+                <div class="vs">—</div>
 
                 <div class="team away">
                     <div class="team-name" id="awayName">—</div>
@@ -1313,6 +1315,7 @@ function sportIconUrl(kind) {
     baseball:"https://images.icon-icons.com/210/PNG/256/baseball256_24895.png",
     football:"https://images.icon-icons.com/210/PNG/256/American-football256_24894.png",
     billiards:"https://images.icon-icons.com/1426/PNG/128/8ballicon_98498.png",
+    rugby:"https://images.icon-icons.com/1286/PNG/512/42_85274.png",
     all:"https://cdn-icons-png.magnific.com/512/5564/5564944.png"
   };
   return icons[kind]||"";
@@ -1528,7 +1531,9 @@ async function openMatch(match) {
   const soloEvent=!(match.awayName||"").trim();
   teamsBox.classList.toggle("single-event",soloEvent);
   awayBox.style.display=soloEvent?"none":"";
-  vsBox.style.display=soloEvent?"none":"";
+  const start=getTimestamp(match.kickoff||match.starts_at||match.date);
+  vsBox.textContent=start?new Date(start).toLocaleTimeString("uk-UA",{timeZone:"Europe/Kyiv",hour:"2-digit",minute:"2-digit"}):"—";
+  vsBox.style.display="";
   modal.classList.add("open");
   document.body.style.overflow="hidden";
   const channelBox=document.getElementById("modalChannelsList");
