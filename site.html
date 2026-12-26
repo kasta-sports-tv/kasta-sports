@@ -962,9 +962,10 @@ button {color:inherit}
 .header {z-index:20}
 .header-right {flex-shrink:0}
 .site-menu {position:relative;display:flex}
-.menu-toggle {display:grid;place-items:center;width:40px;height:40px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:#171c26;color:#f3f5f9;cursor:pointer}
-.menu-toggle:hover,.menu-toggle[aria-expanded="true"] {background:#252c39;border-color:rgba(255,255,255,.25)}
-.menu-panel {position:absolute;right:0;top:calc(100% + 12px);width:230px;padding:8px;background:rgba(17,21,29,.98);border:1px solid rgba(255,255,255,.13);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.menu-toggle {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:42px;height:44px;padding:0;border:0;background:transparent;color:#f3f5f9;cursor:pointer}
+.menu-toggle span {font-size:9px;font-weight:800;letter-spacing:.5px;line-height:1}
+.menu-toggle:hover,.menu-toggle[aria-expanded="true"] {color:#ed343e}
+.menu-panel {position:absolute;right:0;top:calc(100% + 12px);width:230px;min-height:min(320px,65dvh);padding:8px;background:rgba(0,0,0,.92);border:1px solid rgba(255,255,255,.13);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
 .menu-panel[hidden] {display:none}
 .menu-panel a {display:flex;align-items:center;gap:11px;padding:12px;border-radius:8px;color:var(--text);text-decoration:none;font-size:14px;font-weight:700}
 .menu-panel a:hover,.menu-panel a:focus-visible {background:#252c39}
@@ -973,7 +974,7 @@ button {color:inherit}
     .header-inner {gap:8px}
     .header-right {gap:10px}
     .brand img {height:43px;max-width:46vw;transform:scale(1.12)}
-    .menu-toggle {width:36px;height:36px}
+    .menu-toggle {width:36px;height:40px}
 }
 </style>
 </head>
@@ -1002,7 +1003,7 @@ button {color:inherit}
                 <div class="date-label" id="todayLabel">--</div>
             </div>
             <div class="site-menu">
-                <button id="menuToggle" class="menu-toggle" type="button" aria-label="Меню" aria-expanded="false" aria-controls="siteMenu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+                <button id="menuToggle" class="menu-toggle" type="button" aria-label="Меню" aria-expanded="false" aria-controls="siteMenu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span>МЕНЮ</span></button>
                 <nav id="siteMenu" class="menu-panel" aria-label="Розділи сайту" hidden>
                     <a href="https://kasta-sports.vercel.app/replays.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>Записи матчів</a>
                 </nav>
