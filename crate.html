@@ -8,104 +8,129 @@
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
 
 <style>
-* {
+*, *::before, *::after {
     box-sizing: border-box;
+    margin: 0;
+    padding: 0;
     -webkit-tap-highlight-color: transparent;
 }
 
 html, body {
     width: 100%;
     height: 100%;
-    margin: 0;
     background: #000;
     overflow: hidden;
-    font-family: Arial, sans-serif;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: #fff;
 }
 
 #wrap {
     position: relative;
-    width: 100%;
-    height: 100%;
+    width: 100vw;
+    height: 100vh;
     background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     overflow: hidden;
-    color: #fff;
     user-select: none;
 }
 
 #video {
-    display: block;
     width: 100%;
     height: 100%;
     object-fit: contain;
+    display: block;
     background: #000;
 }
 
 button {
-    border: 0;
+    border: none;
     padding: 0;
-    background: transparent;
-    color: white;
+    background: none;
+    color: #fff;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    font: inherit;
 }
 
 button svg {
+    display: block;
     pointer-events: none;
 }
+
+/* Нижній градієнт */
 
 #grad-bot {
     position: absolute;
     bottom: 0;
     left: 0;
     right: 0;
-    height: 100px;
+    height: 90px;
     background: linear-gradient(
-        transparent,
-        rgba(0,0,0,.78)
+        to top,
+        rgba(0,0,0,.5) 0%,
+        transparent 100%
     );
-    pointer-events: none;
     opacity: 0;
-    transition: opacity .25s;
+    transition: opacity .4s ease;
+    pointer-events: none;
 }
+
+#wrap.ui-visible #grad-bot,
+#wrap.paused #grad-bot {
+    opacity: 1;
+}
+
+#wrap.hide-cursor {
+    cursor: none;
+}
+
+/* Панель керування */
 
 #controls {
     position: absolute;
     bottom: 0;
     left: 0;
     right: 0;
-    padding: 10px 14px;
-    padding-bottom: max(10px, env(safe-area-inset-bottom));
+    padding: 0 16px 16px;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
     opacity: 0;
     visibility: hidden;
-    transition: opacity .25s, visibility .25s;
+    pointer-events: none;
+    transition: opacity .4s ease, visibility .4s;
     z-index: 5;
 }
 
-#btn-row, #right-btns, #vol-group {
-    display: flex;
-    align-items: center;
+#wrap.ui-visible #controls,
+#wrap.paused #controls {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
 }
 
 #btn-row {
-    gap: 10px;
-}
-
-#right-btns {
-    gap: 10px;
+    display: flex;
+    align-items: center;
+    gap: 2px;
 }
 
 .btn {
-    width: 34px;
-    height: 34px;
-    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
-    transition: background .2s;
+    flex-shrink: 0;
+    transition: background .15s;
 }
 
 .btn:hover {
-    background: rgba(255,255,255,.16);
+    background: rgba(255,255,255,.12);
+}
+
+.btn:active {
+    background: rgba(255,255,255,.2);
 }
 
 .btn svg {
@@ -117,6 +142,14 @@ button svg {
     flex: 1;
 }
 
+#right-btns {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+/* LIVE */
+
 #live-badge {
     display: none;
     align-items: center;
@@ -124,6 +157,9 @@ button svg {
     font-size: 12px;
     font-weight: 700;
     letter-spacing: .4px;
+    color: #fff;
+    margin-left: 8px;
+    flex-shrink: 0;
 }
 
 #live-badge::before {
@@ -132,31 +168,100 @@ button svg {
     height: 8px;
     background: #ff2020;
     border-radius: 50%;
+    animation: livePulse 2.4s ease-in-out infinite;
 }
 
+@keyframes livePulse {
+    0%, 100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: .35;
+    }
+}
+
+/* Гучність */
+
 #vol-group {
-    gap: 4px;
+    display: flex;
+    align-items: center;
+}
+
+#vol-slider-wrap {
+    width: 0;
+    height: 36px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    transition: width .2s ease;
+}
+
+#vol-group:hover #vol-slider-wrap,
+#vol-group:focus-within #vol-slider-wrap {
+    width: 84px;
 }
 
 #vol-slider {
-    width: 70px;
-    height: 4px;
-    accent-color: white;
+    --v: 1;
+    -webkit-appearance: none;
+    appearance: none;
+    width: 72px;
+    height: 3px;
+    flex-shrink: 0;
+    background: linear-gradient(
+        to right,
+        #fff calc(6.5px + (100% - 13px) * var(--v)),
+        rgba(255,255,255,.3)
+        calc(6.5px + (100% - 13px) * var(--v))
+    );
+    border-radius: 99px;
+    outline: none;
+    cursor: pointer;
+    margin: 0 6px;
+}
+
+#vol-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 13px;
+    height: 13px;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 3px rgba(0,0,0,.4);
     cursor: pointer;
 }
+
+#vol-slider::-moz-range-track {
+    background: transparent;
+}
+
+#vol-slider::-moz-range-thumb {
+    width: 13px;
+    height: 13px;
+    background: #fff;
+    border-radius: 50%;
+    border: none;
+    box-shadow: 0 0 3px rgba(0,0,0,.4);
+    cursor: pointer;
+}
+
+/* Центральна кнопка Play */
 
 #big-play {
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 66px;
-    height: 66px;
+    width: 74px;
+    height: 74px;
     border-radius: 50%;
-    background: rgba(0,0,0,.55);
+    background: rgba(0,0,0,.45);
     border: 1px solid rgba(255,255,255,.35);
+    filter: drop-shadow(0 2px 10px rgba(0,0,0,.5));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease;
     z-index: 3;
-    display: none;
 }
 
 #big-play svg {
@@ -164,82 +269,100 @@ button svg {
     height: 32px;
 }
 
+#wrap.paused #big-play {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+#big-play:hover {
+    transform: translate(-50%, -50%) scale(1.08);
+}
+
+/* Спінер */
+
 #spinner {
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 42px;
-    height: 42px;
-    display: none;
+    width: 40px;
+    height: 40px;
     pointer-events: none;
+    opacity: 0;
+    transition: opacity .2s ease;
     z-index: 4;
 }
 
 #spinner svg {
     width: 100%;
     height: 100%;
-    animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-    to { transform: rotate(360deg); }
-}
-
-#wrap.ui-visible #controls,
-#wrap.paused #controls {
-    opacity: 1;
-    visibility: visible;
-}
-
-#wrap.ui-visible #grad-bot,
-#wrap.paused #grad-bot {
-    opacity: 1;
-}
-
-#wrap.paused #big-play {
-    display: flex;
+    animation: spin .9s linear infinite;
 }
 
 #wrap.loading #spinner {
-    display: block;
+    opacity: 1;
 }
 
 #wrap.loading #big-play {
-    display: none;
+    opacity: 0;
+    pointer-events: none;
 }
 
-#wrap.hide-cursor {
-    cursor: none;
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
 }
+
+/* Помилка підключення */
 
 #error {
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: min(90%, 380px);
+    width: 88%;
+    max-width: 360px;
     text-align: center;
-    z-index: 6;
     display: none;
+    z-index: 6;
+}
+
+#error svg {
+    margin-bottom: 10px;
 }
 
 #error h3 {
-    font-size: 18px;
-    margin: 10px 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
 }
 
 #error p {
-    font-size: 14px;
-    color: #bbb;
+    font-size: 13px;
     line-height: 1.5;
+    color: rgba(255,255,255,.55);
+    margin-top: 6px;
 }
 
 #retry {
-    padding: 10px 20px;
-    background: #292929;
-    border-radius: 8px;
-    font-size: 14px;
+    margin-top: 16px;
+    background: none;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,.5);
+    padding: 8px 22px;
+    border-radius: 2px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+#retry:hover {
+    background: rgba(255,255,255,.12);
+}
+
+#wrap.paused #spinner,
+#wrap.paused #error {
+    display: none !important;
 }
 
 #wrap:fullscreen,
@@ -248,34 +371,45 @@ button svg {
     height: 100%;
 }
 
-@media (pointer: coarse) {
-    #vol-slider {
-        display: none;
-    }
+/* Сенсорні пристрої */
 
-    .btn {
-        width: 36px;
-        height: 36px;
-    }
+#wrap.touch #vol-slider-wrap {
+    display: none;
+}
 
+#wrap.touch:not(.is-muted) #vol-group {
+    display: none;
+}
+
+#wrap.touch #btn-pip {
+    display: none !important;
+}
+
+@media (max-width: 600px) {
     #controls {
         padding-left: 10px;
         padding-right: 10px;
+        padding-bottom: max(10px, env(safe-area-inset-bottom));
     }
 
-    #btn-row, #right-btns {
-        gap: 5px;
+    #big-play {
+        width: 52px;
+        height: 52px;
+    }
+
+    #big-play svg {
+        width: 26px;
+        height: 26px;
+    }
+
+    #live-badge {
+        margin-left: 4px;
     }
 }
 
-@media (max-width: 400px) {
-    #btn-row, #right-btns {
-        gap: 3px;
-    }
-
-    .btn {
-        width: 32px;
-        height: 32px;
+@media (prefers-reduced-motion: reduce) {
+    #live-badge::before {
+        animation: none;
     }
 }
 </style>
@@ -362,9 +496,11 @@ button svg {
                     </svg>
                 </button>
 
-                <input id="vol-slider" type="range"
-                    min="0" max="1" step=".02" value="1"
-                    aria-label="Гучність">
+                <div id="vol-slider-wrap">
+                    <input id="vol-slider" type="range"
+                        min="0" max="1" step=".02" value="1"
+                        aria-label="Гучність">
+                </div>
             </div>
 
             <div id="live-badge">LIVE</div>
@@ -396,7 +532,7 @@ button svg {
                         fill="none" stroke="white"
                         stroke-width="2" stroke-linecap="round"
                         style="display:none">
-                        <path d="M3 8h5V3m8 0v5h5M8 21v-5H3m18 0h-5v5"/>
+                        <path d="M3 8h5V3m8 0v5h5M3 21v-5h5m18 0h-5v5"/>
                     </svg>
                 </button>
 
@@ -419,9 +555,6 @@ button svg {
     const pipBtn = $("btn-pip");
 
     const params = new URLSearchParams(location.search);
-
-    // Можна передати потік через ?url=
-    // Або вписати його безпосередньо нижче.
     const SRC = params.get("url") || "";
 
     let hls = null;
@@ -433,6 +566,8 @@ button svg {
     let touchWasHidden = false;
 
     const touchDevice = matchMedia("(pointer: coarse)").matches;
+
+    wrap.classList.toggle("touch", touchDevice);
 
     function showUI() {
         wrap.classList.add("ui-visible");
@@ -472,10 +607,15 @@ button svg {
     function syncVolume() {
         const muted = video.muted || video.volume === 0;
 
+        wrap.classList.toggle("is-muted", muted);
+
         $("ico-vol").style.display = muted ? "none" : "";
         $("ico-mute").style.display = muted ? "" : "none";
 
-        $("vol-slider").value = muted ? 0 : video.volume;
+        const volume = muted ? 0 : video.volume;
+
+        $("vol-slider").value = volume;
+        $("vol-slider").style.setProperty("--v", volume);
     }
 
     function safePlay() {
@@ -495,6 +635,7 @@ button svg {
         } else {
             video.pause();
         }
+
         showUI();
     }
 
@@ -571,6 +712,7 @@ button svg {
         }
 
         errorBox.style.display = "none";
+        wrap.classList.remove("paused");
         wrap.classList.add("loading");
 
         destroyPlayer();
@@ -600,10 +742,12 @@ button svg {
             });
 
             current.on(Hls.Events.MANIFEST_PARSED, () => {
-                safePlay();
+                if (hls === current) safePlay();
             });
 
             current.on(Hls.Events.LEVEL_LOADED, (e, data) => {
+                if (hls !== current) return;
+
                 liveBadge.style.display =
                     data.details.live ? "inline-flex" : "none";
             });
