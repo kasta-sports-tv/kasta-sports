@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Kasta Sports Player</title>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    background: #000;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+}
+
+#wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    overflow: hidden;
+    color: #fff;
+    user-select: none;
+}
+
+#video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #000;
+}
+
+button {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: white;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+button svg {
+    pointer-events: none;
+}
+
+#grad-bot {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 100px;
+    background: linear-gradient(
+        transparent,
+        rgba(0,0,0,.78)
+    );
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .25s;
+}
+
+#controls {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 10px 14px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .25s, visibility .25s;
+    z-index: 5;
+}
+
+#btn-row, #right-btns, #vol-group {
+    display: flex;
+    align-items: center;
+}
+
+#btn-row {
+    gap: 10px;
+}
+
+#right-btns {
+    gap: 10px;
+}
+
+.btn {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    transition: background .2s;
+}
+
+.btn:hover {
+    background: rgba(255,255,255,.16);
+}
+
+.btn svg {
+    width: 22px;
+    height: 22px;
+}
+
+.spacer {
+    flex: 1;
+}
+
+#live-badge {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .4px;
+}
+
+#live-badge::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    background: #ff2020;
+    border-radius: 50%;
+}
+
+#vol-group {
+    gap: 4px;
+}
+
+#vol-slider {
+    width: 70px;
+    height: 4px;
+    accent-color: white;
+    cursor: pointer;
+}
+
+#big-play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    background: rgba(0,0,0,.55);
+    border: 1px solid rgba(255,255,255,.35);
+    z-index: 3;
+    display: none;
+}
+
+#big-play svg {
+    width: 32px;
+    height: 32px;
+}
+
+#spinner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 42px;
+    height: 42px;
+    display: none;
+    pointer-events: none;
+    z-index: 4;
+}
+
+#spinner svg {
+    width: 100%;
+    height: 100%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+#wrap.ui-visible #controls,
+#wrap.paused #controls {
+    opacity: 1;
+    visibility: visible;
+}
+
+#wrap.ui-visible #grad-bot,
+#wrap.paused #grad-bot {
+    opacity: 1;
+}
+
+#wrap.paused #big-play {
+    display: flex;
+}
+
+#wrap.loading #spinner {
+    display: block;
+}
+
+#wrap.loading #big-play {
+    display: none;
+}
+
+#wrap.hide-cursor {
+    cursor: none;
+}
+
+#error {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(90%, 380px);
+    text-align: center;
+    z-index: 6;
+    display: none;
+}
+
+#error h3 {
+    font-size: 18px;
+    margin: 10px 0;
+}
+
+#error p {
+    font-size: 14px;
+    color: #bbb;
+    line-height: 1.5;
+}
+
+#retry {
+    padding: 10px 20px;
+    background: #292929;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+#wrap:fullscreen,
+#wrap:-webkit-full-screen {
+    width: 100%;
+    height: 100%;
+}
+
+@media (pointer: coarse) {
+    #vol-slider {
+        display: none;
+    }
+
+    .btn {
+        width: 36px;
+        height: 36px;
+    }
+
+    #controls {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    #btn-row, #right-btns {
+        gap: 5px;
+    }
+}
+
+@media (max-width: 400px) {
+    #btn-row, #right-btns {
+        gap: 3px;
+    }
+
+    .btn {
+        width: 32px;
+        height: 32px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="wrap" class="loading">
+
+    <video id="video" playsinline></video>
+
+    <div id="grad-bot"></div>
+
+    <div id="spinner">
+        <svg viewBox="0 0 40 40" fill="none">
+            <circle cx="20" cy="20" r="16"
+                stroke="rgba(255,255,255,.18)"
+                stroke-width="2.5"/>
+            <path d="M20 4 A16 16 0 0 1 36 20"
+                stroke="#fff"
+                stroke-width="2.5"
+                stroke-linecap="round"/>
+        </svg>
+    </div>
+
+    <button id="big-play" aria-label="Відтворити">
+        <svg viewBox="0 0 24 24" fill="white">
+            <path d="M7 3.5v17l14-8.5z"/>
+        </svg>
+    </button>
+
+    <div id="error">
+        <svg width="32" height="32" viewBox="0 0 24 24"
+            fill="none" stroke="#aaa" stroke-width="1.5">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 7v6"/>
+            <circle cx="12" cy="17" r="1"/>
+        </svg>
+
+        <h3>Трансляція недоступна</h3>
+        <p>Не вдалося підключитися до потоку.</p>
+
+        <button id="retry">Повторити</button>
+    </div>
+
+    <div id="controls">
+        <div id="btn-row">
+
+            <button class="btn" id="btn-play"
+                aria-label="Play/Pause">
+
+                <svg id="ico-play" viewBox="0 0 24 24"
+                    fill="white">
+                    <path d="M7 3.5v17l14-8.5z"/>
+                </svg>
+
+                <svg id="ico-pause" viewBox="0 0 24 24"
+                    fill="white" style="display:none">
+                    <rect x="6" y="4" width="5" height="16" rx="2"/>
+                    <rect x="14" y="4" width="5" height="16" rx="2"/>
+                </svg>
+            </button>
+
+            <div id="vol-group">
+                <button class="btn" id="btn-mute"
+                    aria-label="Звук">
+
+                    <svg id="ico-vol" viewBox="0 0 24 24"
+                        fill="white">
+                        <path d="M3 9v6h4l5 5V4L7 9H3z"/>
+                        <path d="M15 8a5 5 0 0 1 0 8"
+                            fill="none" stroke="white"
+                            stroke-width="2"/>
+                        <path d="M17 4a10 10 0 0 1 0 16"
+                            fill="none" stroke="white"
+                            stroke-width="2"/>
+                    </svg>
+
+                    <svg id="ico-mute" viewBox="0 0 24 24"
+                        fill="white" style="display:none">
+                        <path d="M3 9v6h4l5 5V4L7 9H3z"/>
+                        <path d="m16 9 6 6m0-6-6 6"
+                            stroke="white" stroke-width="2"/>
+                    </svg>
+                </button>
+
+                <input id="vol-slider" type="range"
+                    min="0" max="1" step=".02" value="1"
+                    aria-label="Гучність">
+            </div>
+
+            <div id="live-badge">LIVE</div>
+
+            <div class="spacer"></div>
+
+            <div id="right-btns">
+
+                <button class="btn" id="btn-pip"
+                    aria-label="Картинка в картинці">
+
+                    <svg viewBox="0 0 24 24" fill="none"
+                        stroke="white" stroke-width="2">
+                        <rect x="2" y="4" width="20" height="16" rx="2"/>
+                        <rect x="12" y="11" width="8" height="7" rx="1"/>
+                    </svg>
+                </button>
+
+                <button class="btn" id="btn-fs"
+                    aria-label="Повноекранний режим">
+
+                    <svg id="ico-fs" viewBox="0 0 24 24"
+                        fill="none" stroke="white"
+                        stroke-width="2" stroke-linecap="round">
+                        <path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>
+                    </svg>
+
+                    <svg id="ico-exitfs" viewBox="0 0 24 24"
+                        fill="none" stroke="white"
+                        stroke-width="2" stroke-linecap="round"
+                        style="display:none">
+                        <path d="M3 8h5V3m8 0v5h5M8 21v-5H3m18 0h-5v5"/>
+                    </svg>
+                </button>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+(function () {
+    "use strict";
+
+    const $ = id => document.getElementById(id);
+
+    const video = $("video");
+    const wrap = $("wrap");
+    const errorBox = $("error");
+    const liveBadge = $("live-badge");
+    const pipBtn = $("btn-pip");
+
+    const params = new URLSearchParams(location.search);
+
+    // Можна передати потік через ?url=
+    // Або вписати його безпосередньо нижче.
+    const SRC = params.get("url") || "";
+
+    let hls = null;
+    let hideTimer = null;
+    let retryTimer = null;
+    let failCount = 0;
+    let lastMediaRecovery = 0;
+    let touchAt = 0;
+    let touchWasHidden = false;
+
+    const touchDevice = matchMedia("(pointer: coarse)").matches;
+
+    function showUI() {
+        wrap.classList.add("ui-visible");
+        wrap.classList.remove("hide-cursor");
+
+        clearTimeout(hideTimer);
+
+        if (!video.paused) {
+            hideTimer = setTimeout(hideUI, 3000);
+        }
+    }
+
+    function hideUI() {
+        if (video.paused) return;
+
+        wrap.classList.remove("ui-visible");
+
+        if (!touchDevice) {
+            wrap.classList.add("hide-cursor");
+        }
+    }
+
+    function syncPlay() {
+        const paused = video.paused;
+
+        wrap.classList.toggle("paused", paused);
+
+        $("ico-play").style.display = paused ? "" : "none";
+        $("ico-pause").style.display = paused ? "none" : "";
+
+        if (paused) {
+            wrap.classList.remove("loading");
+            showUI();
+        }
+    }
+
+    function syncVolume() {
+        const muted = video.muted || video.volume === 0;
+
+        $("ico-vol").style.display = muted ? "none" : "";
+        $("ico-mute").style.display = muted ? "" : "none";
+
+        $("vol-slider").value = muted ? 0 : video.volume;
+    }
+
+    function safePlay() {
+        const p = video.play();
+
+        if (p && p.catch) {
+            p.catch(() => {
+                wrap.classList.remove("loading");
+                syncPlay();
+            });
+        }
+    }
+
+    function togglePlay() {
+        if (video.paused) {
+            safePlay();
+        } else {
+            video.pause();
+        }
+        showUI();
+    }
+
+    function toggleFS() {
+        const fs = document.fullscreenElement ||
+                   document.webkitFullscreenElement;
+
+        if (!fs) {
+            const request = wrap.requestFullscreen ||
+                            wrap.webkitRequestFullscreen;
+
+            if (request) {
+                const p = request.call(wrap);
+
+                if (p && p.catch) p.catch(() => {});
+            } else if (video.webkitEnterFullscreen) {
+                video.webkitEnterFullscreen();
+            }
+        } else {
+            const exit = document.exitFullscreen ||
+                         document.webkitExitFullscreen;
+
+            if (exit) exit.call(document);
+        }
+    }
+
+    function syncFS() {
+        const fs = !!(
+            document.fullscreenElement ||
+            document.webkitFullscreenElement
+        );
+
+        $("ico-fs").style.display = fs ? "none" : "";
+        $("ico-exitfs").style.display = fs ? "" : "none";
+    }
+
+    function destroyPlayer() {
+        if (hls) {
+            hls.destroy();
+            hls = null;
+        }
+
+        video.removeAttribute("src");
+        video.load();
+    }
+
+    function showError() {
+        wrap.classList.remove("loading");
+        errorBox.style.display = "block";
+    }
+
+    function scheduleRetry() {
+        clearTimeout(retryTimer);
+        failCount++;
+
+        if (failCount >= 3) {
+            showError();
+        } else {
+            wrap.classList.add("loading");
+        }
+
+        retryTimer = setTimeout(
+            initPlayer,
+            failCount >= 3 ? 12000 : 3000
+        );
+    }
+
+    function initPlayer() {
+        clearTimeout(retryTimer);
+
+        if (!SRC) {
+            showError();
+            return;
+        }
+
+        errorBox.style.display = "none";
+        wrap.classList.add("loading");
+
+        destroyPlayer();
+
+        if (window.Hls && Hls.isSupported()) {
+            hls = new Hls({
+                lowLatencyMode: false,
+                maxBufferLength: 30,
+                maxMaxBufferLength: 60,
+                maxBufferSize: 30000000,
+                backBufferLength: 15,
+
+                liveSyncDurationCount: 5,
+                liveMaxLatencyDurationCount: 12,
+
+                manifestLoadingMaxRetry: 3,
+                levelLoadingMaxRetry: 3,
+                fragLoadingMaxRetry: 6
+            });
+
+            const current = hls;
+
+            current.on(Hls.Events.MEDIA_ATTACHED, () => {
+                if (hls === current) {
+                    current.loadSource(SRC);
+                }
+            });
+
+            current.on(Hls.Events.MANIFEST_PARSED, () => {
+                safePlay();
+            });
+
+            current.on(Hls.Events.LEVEL_LOADED, (e, data) => {
+                liveBadge.style.display =
+                    data.details.live ? "inline-flex" : "none";
+            });
+
+            current.on(Hls.Events.ERROR, (e, data) => {
+                if (hls !== current || !data.fatal) return;
+
+                if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+                    const now = Date.now();
+
+                    if (now - lastMediaRecovery > 5000) {
+                        lastMediaRecovery = now;
+                        current.recoverMediaError();
+                        return;
+                    }
+                }
+
+                scheduleRetry();
+            });
+
+            current.attachMedia(video);
+
+        } else if (
+            video.canPlayType("application/vnd.apple.mpegurl")
+        ) {
+            video.src = SRC;
+            liveBadge.style.display = "inline-flex";
+            safePlay();
+
+        } else {
+            showError();
+        }
+    }
+
+    $("btn-play").addEventListener("click", togglePlay);
+    $("big-play").addEventListener("click", togglePlay);
+
+    $("btn-mute").addEventListener("click", () => {
+        video.muted = !video.muted;
+
+        if (!video.muted && video.volume === 0) {
+            video.volume = .7;
+        }
+
+        syncVolume();
+    });
+
+    $("vol-slider").addEventListener("input", e => {
+        video.volume = Number(e.target.value);
+        video.muted = video.volume === 0;
+        syncVolume();
+    });
+
+    video.addEventListener("volumechange", syncVolume);
+
+    video.addEventListener("play", () => {
+        syncPlay();
+        showUI();
+    });
+
+    video.addEventListener("pause", syncPlay);
+
+    video.addEventListener("playing", () => {
+        wrap.classList.remove("loading");
+        errorBox.style.display = "none";
+
+        failCount = 0;
+        clearTimeout(retryTimer);
+
+        syncPlay();
+        showUI();
+    });
+
+    video.addEventListener("waiting", () => {
+        if (!video.paused) {
+            wrap.classList.add("loading");
+        }
+    });
+
+    video.addEventListener("canplay", () => {
+        wrap.classList.remove("loading");
+    });
+
+    video.addEventListener("error", () => {
+        if (!hls && SRC) scheduleRetry();
+    });
+
+    $("retry").addEventListener("click", () => {
+        failCount = 0;
+        initPlayer();
+    });
+
+    wrap.addEventListener("mousemove", showUI);
+
+    wrap.addEventListener("mouseleave", () => {
+        if (!touchDevice) hideUI();
+    });
+
+    wrap.addEventListener("touchstart", () => {
+        touchAt = Date.now();
+
+        touchWasHidden =
+            !wrap.classList.contains("ui-visible");
+
+        showUI();
+    }, { passive: true });
+
+    wrap.addEventListener("click", e => {
+        if (e.target.closest("button, input, #controls, #error")) {
+            return;
+        }
+
+        if (
+            touchDevice &&
+            touchWasHidden &&
+            Date.now() - touchAt < 800
+        ) {
+            touchWasHidden = false;
+            return;
+        }
+
+        togglePlay();
+    });
+
+    wrap.addEventListener("dblclick", e => {
+        if (e.target.closest("button, input, #controls")) return;
+        toggleFS();
+    });
+
+    $("btn-fs").addEventListener("click", toggleFS);
+
+    document.addEventListener("fullscreenchange", syncFS);
+    document.addEventListener("webkitfullscreenchange", syncFS);
+
+    if (!document.pictureInPictureEnabled) {
+        pipBtn.style.display = "none";
+    }
+
+    pipBtn.addEventListener("click", async () => {
+        try {
+            if (document.pictureInPictureElement) {
+                await document.exitPictureInPicture();
+            } else {
+                await video.requestPictureInPicture();
+            }
+        } catch (e) {}
+    });
+
+    document.addEventListener("keydown", e => {
+        if (e.target.tagName === "INPUT") return;
+
+        switch (e.code) {
+            case "Space":
+            case "KeyK":
+                e.preventDefault();
+                togglePlay();
+                break;
+
+            case "KeyF":
+                toggleFS();
+                break;
+
+            case "KeyM":
+                video.muted = !video.muted;
+                break;
+
+            case "ArrowUp":
+                e.preventDefault();
+                video.volume = Math.min(1, video.volume + .1);
+                break;
+
+            case "ArrowDown":
+                e.preventDefault();
+                video.volume = Math.max(0, video.volume - .1);
+                break;
+        }
+
+        showUI();
+    });
+
+    syncVolume();
+    initPlayer();
+})();
+</script>
+
+</body>
+</html>
