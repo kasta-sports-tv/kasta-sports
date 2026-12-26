@@ -664,9 +664,30 @@ button {color:inherit}
 }
 
 .modal-brand {
+    display:flex;
+    align-items:center;
+    gap:8px;
     font-size:12px;
     font-weight:900;
     letter-spacing:1.2px;
+}
+
+.modal-brand::before {
+    content:"";
+    width:8px;
+    height:8px;
+    flex:0 0 8px;
+    border-radius:50%;
+    background:#ff0000;
+    box-shadow:0 0 8px rgba(255,0,0,.7);
+    animation:playerRedPulse 2s ease-in-out infinite;
+}
+@keyframes playerRedPulse {
+    0%,100% {opacity:1}
+    50% {opacity:.25}
+}
+@media(prefers-reduced-motion:reduce) {
+    .modal-brand::before {animation:none}
 }
 
 .close {
