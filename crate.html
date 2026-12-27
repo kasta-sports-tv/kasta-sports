@@ -1,0 +1,834 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<title>TV Player</title>
+
+<!-- Оригінальний CSS TVCrate — разом зі стилями рекламних блоків -->
+<link rel="stylesheet" href="https://tvcrate.com/player/player.css?v=1795663968">
+
+<!-- HLS.js -->
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+<script>
+if (!window.Hls) {
+    document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js"><\/script>');
+}
+
+/* ВСТАВ СЮДИ СВОЄ ПОСИЛАННЯ M3U8 */
+window.PLAYER_CFG = {
+    streamUrl: "ВСТАВ_СЮДИ_M3U8",
+    shareTitle: "Дивись трансляцію"
+};
+</script>
+
+<style>
+/* Додаткові стилі лише для сумісності елементів керування */
+#adbar,
+#adbox,
+#adfr,
+#adx {
+    /* Стилі реклами залишаються в оригінальному CSS */
+}
+
+#video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #000;
+}
+
+#wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+}
+
+#video::-webkit-media-controls {
+    display: none !important;
+}
+
+#ico-pause,
+#ico-mute,
+#ico-exitfs {
+    display: none;
+}
+
+#ico-play,
+#ico-vol,
+#ico-fs {
+    display: block;
+}
+
+#err-retry {
+    cursor: pointer;
+}
+
+#share {
+    display: none;
+}
+
+#share.open {
+    display: flex;
+}
+
+#reconn {
+    display: none;
+}
+
+#live-badge {
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div id="wrap">
+
+    <video
+        id="video"
+        playsinline
+        webkit-playsinline
+        preload="auto"
+        poster="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="
+    ></video>
+
+    <div id="dim-overlay"></div>
+    <div id="grad-top"></div>
+    <div id="grad-bot"></div>
+
+    <!-- Верхня панель -->
+    <div id="top-bar">
+        <div id="logo">TVCRATE</div>
+    </div>
+
+    <!-- Завантаження -->
+    <div id="spinner">
+        <svg viewBox="0 0 40 40" width="40" height="40">
+            <circle
+                cx="20" cy="20" r="16"
+                fill="none"
+                stroke="rgba(255,255,255,.2)"
+                stroke-width="3"
+            />
+            <path
+                d="M20 4 A16 16 0 0 1 36 20"
+                fill="none"
+                stroke="#fff"
+                stroke-width="3"
+                stroke-linecap="round"
+            />
+        </svg>
+    </div>
+
+    <!-- Велика кнопка Play -->
+    <button id="big-play" aria-label="Відтворити">
+        <svg viewBox="0 0 24 24" width="32" height="32">
+            <path d="M8 5v14l11-7z" fill="white"/>
+        </svg>
+    </button>
+
+    <!-- Помилка -->
+    <div id="error">
+        <div id="err-title">Трансляція недоступна</div>
+        <div id="err-text">Не вдалося завантажити відео. Спробуйте ще раз.</div>
+        <button id="err-retry">Спробувати знову</button>
+    </div>
+
+    <!-- Повторне підключення -->
+    <div id="reconn">
+        Повторне підключення...
+    </div>
+
+    <!-- Рекламні елементи. CSS не видаляється -->
+    <div id="adbar">
+        <div id="adbox">
+            <iframe id="adfr"></iframe>
+            <button id="adx" aria-label="Закрити рекламу">×</button>
+        </div>
+    </div>
+
+    <!-- Панель керування -->
+    <div id="controls">
+
+        <div id="btn-row">
+
+            <button class="btn" id="btn-play" aria-label="Play/Pause">
+                <svg id="ico-play" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z" fill="white"/>
+                </svg>
+                <svg id="ico-pause" viewBox="0 0 24 24">
+                    <path d="M6 5h4v14H6zm8 0h4v14h-4z" fill="white"/>
+                </svg>
+            </button>
+
+            <div id="vol-group">
+                <button class="btn" id="btn-mute" aria-label="Звук">
+                    <svg id="ico-vol" viewBox="0 0 24 24">
+                        <path d="M3 9v6h4l5 4V5L7 9H3z" fill="white"/>
+                        <path d="M16 8c2 2 2 6 0 8" fill="none" stroke="white" stroke-width="2"/>
+                        <path d="M18.5 5.5c4 4 4 9 0 13" fill="none" stroke="white" stroke-width="2"/>
+                    </svg>
+                    <svg id="ico-mute" viewBox="0 0 24 24">
+                        <path d="M3 9v6h4l5 4V5L7 9H3z" fill="white"/>
+                        <path d="M16 9l5 6m0-6l-5 6" stroke="white" stroke-width="2"/>
+                    </svg>
+                </button>
+
+                <div id="vol-slider-wrap">
+                    <input
+                        id="vol-slider"
+                        type="range"
+                        min="0"
+                        max="1"
+                        step="0.01"
+                        value="1"
+                    >
+                </div>
+            </div>
+
+            <div id="live-badge">
+                <span></span>
+                LIVE
+            </div>
+
+            <div class="spacer"></div>
+
+            <div id="right-btns">
+
+                <button class="btn" id="btn-share" aria-label="Поділитися">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M18 8a3 3 0 1 0-2.8-4H15a3 3 0 0 0 .1.8L8.7 8.5a3 3 0 1 0 0 7l6.4 3.7a3 3 0 1 0 1-1.7l-6.4-3.7a3 3 0 0 0 0-2.6l6.4-3.7A3 3 0 0 0 18 8z" fill="white"/>
+                    </svg>
+                </button>
+
+                <button class="btn" id="btn-pip" aria-label="Картинка в картинці">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M3 5h18v14H3z" fill="none" stroke="white" stroke-width="2"/>
+                        <path d="M12 12h7v5h-7z" fill="white"/>
+                    </svg>
+                </button>
+
+                <button class="btn" id="btn-fs" aria-label="Повний екран">
+                    <svg id="ico-fs" viewBox="0 0 24 24">
+                        <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="white" stroke-width="2"/>
+                    </svg>
+                    <svg id="ico-exitfs" viewBox="0 0 24 24">
+                        <path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" fill="none" stroke="white" stroke-width="2"/>
+                    </svg>
+                </button>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Вікно поширення -->
+    <div id="share" aria-hidden="true">
+        <div id="share-box">
+            <div id="share-title">Поділитися трансляцією</div>
+
+            <div class="share-row">
+
+                <button class="sh-btn" id="sh-copy">
+                    <span class="sh-ic">
+                        <svg id="sh-ico-link" viewBox="0 0 24 24">
+                            <path d="M10 13a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7" fill="none" stroke="white" stroke-width="2"/>
+                            <path d="M14 11a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7" fill="none" stroke="white" stroke-width="2"/>
+                        </svg>
+                        <svg id="sh-ico-ok" viewBox="0 0 24 24" style="display:none">
+                            <path d="m5 12 5 5L20 7" fill="none" stroke="white" stroke-width="2"/>
+                        </svg>
+                    </span>
+                    <span class="sh-lb">Копіювати посилання</span>
+                </button>
+
+                <a class="sh-btn" id="sh-wa" target="_blank" rel="noopener">
+                    <span class="sh-ic">W</span>
+                    <span class="sh-lb">WhatsApp</span>
+                </a>
+
+                <a class="sh-btn" id="sh-tg" target="_blank" rel="noopener">
+                    <span class="sh-ic">T</span>
+                    <span class="sh-lb">Telegram</span>
+                </a>
+
+            </div>
+
+            <div id="share-note"></div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+(function () {
+    "use strict";
+
+    const CFG = window.PLAYER_CFG || {};
+    const STREAM_URL = (CFG.streamUrl || "").trim();
+
+    const video = document.getElementById("video");
+    const wrap = document.getElementById("wrap");
+    const spinner = document.getElementById("spinner");
+    const bigPlay = document.getElementById("big-play");
+
+    const btnPlay = document.getElementById("btn-play");
+    const btnMute = document.getElementById("btn-mute");
+    const btnFS = document.getElementById("btn-fs");
+    const btnPip = document.getElementById("btn-pip");
+    const btnShare = document.getElementById("btn-share");
+
+    const volSlider = document.getElementById("vol-slider");
+
+    const icoPlay = document.getElementById("ico-play");
+    const icoPause = document.getElementById("ico-pause");
+    const icoVol = document.getElementById("ico-vol");
+    const icoMute = document.getElementById("ico-mute");
+    const icoFS = document.getElementById("ico-fs");
+    const icoExitFS = document.getElementById("ico-exitfs");
+
+    const errorBox = document.getElementById("error");
+    const retryBtn = document.getElementById("err-retry");
+    const reconn = document.getElementById("reconn");
+    const liveBadge = document.getElementById("live-badge");
+
+    let hls = null;
+    let retryTimer = null;
+    let retryCount = 0;
+    let hideTimer = null;
+    let hasPlayed = false;
+    let unavailable = false;
+    let shareOpen = false;
+
+    const nativeHls = video.canPlayType("application/vnd.apple.mpegurl");
+
+    function safePlay() {
+        const result = video.play();
+        if (result && typeof result.catch === "function") {
+            return result;
+        }
+        return Promise.resolve();
+    }
+
+    function showSpinner() {
+        spinner.classList.add("visible");
+    }
+
+    function hideSpinner() {
+        spinner.classList.remove("visible");
+    }
+
+    function showUI() {
+        wrap.classList.add("ui-visible");
+        wrap.classList.remove("hide-cursor");
+
+        clearTimeout(hideTimer);
+
+        if (!video.paused && !shareOpen) {
+            hideTimer = setTimeout(hideUI, 3000);
+        }
+    }
+
+    function hideUI() {
+        if (shareOpen) return;
+
+        wrap.classList.remove("ui-visible");
+
+        if (!("ontouchstart" in window)) {
+            wrap.classList.add("hide-cursor");
+        }
+    }
+
+    function syncPlayState() {
+        const paused = video.paused;
+
+        icoPlay.style.display = paused ? "block" : "none";
+        icoPause.style.display = paused ? "none" : "block";
+
+        bigPlay.style.display = paused ? "flex" : "none";
+    }
+
+    function togglePlay() {
+        if (video.paused) {
+            safePlay().catch(() => {});
+        } else {
+            video.pause();
+        }
+        showUI();
+    }
+
+    btnPlay.addEventListener("click", togglePlay);
+    bigPlay.addEventListener("click", togglePlay);
+
+    video.addEventListener("play", syncPlayState);
+    video.addEventListener("pause", syncPlayState);
+
+    wrap.addEventListener("mousemove", showUI);
+    wrap.addEventListener("touchstart", showUI, { passive: true });
+    wrap.addEventListener("mouseleave", hideUI);
+
+    wrap.addEventListener("click", function (e) {
+        if (
+            e.target.closest("button") ||
+            e.target.closest("a") ||
+            e.target.closest("input") ||
+            e.target.closest("#share") ||
+            e.target.closest("#error")
+        ) {
+            return;
+        }
+
+        togglePlay();
+    });
+
+    wrap.addEventListener("dblclick", function (e) {
+        if (e.target.closest("button") || e.target.closest("#share")) return;
+        toggleFS();
+    });
+
+    function syncMute() {
+        const muted = video.muted || video.volume === 0;
+
+        icoVol.style.display = muted ? "none" : "block";
+        icoMute.style.display = muted ? "block" : "none";
+
+        volSlider.value = video.volume;
+        volSlider.style.setProperty("--v", (video.volume * 100) + "%");
+    }
+
+    btnMute.addEventListener("click", function () {
+        video.muted = !video.muted;
+        syncMute();
+        showUI();
+    });
+
+    volSlider.addEventListener("input", function () {
+        video.volume = Number(this.value);
+        video.muted = video.volume === 0;
+        syncMute();
+    });
+
+    video.addEventListener("volumechange", syncMute);
+
+    if (window.matchMedia("(pointer: coarse)").matches) {
+        wrap.classList.add("touch");
+    }
+
+    syncMute();
+
+    video.addEventListener("waiting", showSpinner);
+
+    video.addEventListener("playing", function () {
+        hasPlayed = true;
+        retryCount = 0;
+        unavailable = false;
+
+        hideSpinner();
+        errorBox.style.display = "none";
+        reconn.style.display = "none";
+
+        syncPlayState();
+    });
+
+    video.addEventListener("canplay", function () {
+        if (!video.paused) hideSpinner();
+    });
+
+    video.addEventListener("pause", hideSpinner);
+
+    video.addEventListener("ended", function () {
+        if (hls && hls.liveSyncPosition) {
+            try {
+                hls.startLoad();
+            } catch (e) {}
+        }
+    });
+
+    function toggleFS() {
+        const isFullscreen = !!(
+            document.fullscreenElement ||
+            document.webkitFullscreenElement
+        );
+
+        if (!isFullscreen) {
+            const target = wrap;
+
+            if (target.requestFullscreen) {
+                target.requestFullscreen().catch(() => {});
+            } else if (target.webkitRequestFullscreen) {
+                target.webkitRequestFullscreen();
+            } else if (video.webkitEnterFullscreen) {
+                video.webkitEnterFullscreen();
+            }
+        } else {
+            if (document.exitFullscreen) {
+                document.exitFullscreen().catch(() => {});
+            } else if (document.webkitExitFullscreen) {
+                document.webkitExitFullscreen();
+            }
+        }
+    }
+
+    btnFS.addEventListener("click", toggleFS);
+
+    function updateFullscreen() {
+        const fs = !!(
+            document.fullscreenElement ||
+            document.webkitFullscreenElement
+        );
+
+        icoFS.style.display = fs ? "none" : "block";
+        icoExitFS.style.display = fs ? "block" : "none";
+    }
+
+    document.addEventListener("fullscreenchange", updateFullscreen);
+    document.addEventListener("webkitfullscreenchange", updateFullscreen);
+
+    btnPip.addEventListener("click", function () {
+        if (document.pictureInPictureElement) {
+            document.exitPictureInPicture().catch(() => {});
+        } else if (video.requestPictureInPicture) {
+            video.requestPictureInPicture().catch(() => {});
+        }
+    });
+
+    if (!document.pictureInPictureEnabled) {
+        btnPip.style.display = "none";
+    }
+
+    /* Поширення */
+    const shareBox = document.getElementById("share");
+    const shareNote = document.getElementById("share-note");
+    const copyBtn = document.getElementById("sh-copy");
+    const waBtn = document.getElementById("sh-wa");
+    const tgBtn = document.getElementById("sh-tg");
+
+    function getShareUrl() {
+        return location.href;
+    }
+
+    function openShare() {
+        const url = getShareUrl();
+        const title = CFG.shareTitle || "Дивись трансляцію";
+
+        waBtn.href =
+            "https://wa.me/?text=" +
+            encodeURIComponent(title + "\n" + url);
+
+        tgBtn.href =
+            "https://t.me/share/url?url=" +
+            encodeURIComponent(url) +
+            "&text=" +
+            encodeURIComponent(title);
+
+        shareBox.classList.add("open");
+        shareBox.setAttribute("aria-hidden", "false");
+
+        shareOpen = true;
+        showUI();
+    }
+
+    function closeShare() {
+        shareBox.classList.remove("open");
+        shareBox.setAttribute("aria-hidden", "true");
+
+        shareOpen = false;
+        showUI();
+    }
+
+    window.closeShare = closeShare;
+
+    btnShare.addEventListener("click", function () {
+        if (shareOpen) {
+            closeShare();
+        } else {
+            openShare();
+        }
+    });
+
+    shareBox.addEventListener("click", function (e) {
+        if (e.target === shareBox) closeShare();
+    });
+
+    copyBtn.addEventListener("click", async function () {
+        try {
+            await navigator.clipboard.writeText(getShareUrl());
+            shareNote.textContent = "Посилання скопійовано";
+        } catch (e) {
+            shareNote.textContent = "Не вдалося скопіювати посилання";
+        }
+
+        shareNote.classList.add("on");
+
+        setTimeout(function () {
+            shareNote.classList.remove("on");
+        }, 2500);
+    });
+
+    document.addEventListener("keydown", function (e) {
+        if (e.target.tagName === "INPUT") return;
+
+        switch (e.code) {
+            case "Space":
+            case "KeyK":
+                e.preventDefault();
+                togglePlay();
+                break;
+
+            case "KeyF":
+                toggleFS();
+                break;
+
+            case "KeyM":
+                video.muted = !video.muted;
+                syncMute();
+                break;
+
+            case "Escape":
+                if (shareOpen) closeShare();
+                break;
+
+            case "ArrowUp":
+                video.volume = Math.min(1, video.volume + 0.1);
+                video.muted = false;
+                syncMute();
+                break;
+
+            case "ArrowDown":
+                video.volume = Math.max(0, video.volume - 0.1);
+                syncMute();
+                break;
+        }
+
+        showUI();
+    });
+
+    /* Помилки та повторне підключення */
+    function showReconnecting() {
+        unavailable = false;
+        errorBox.style.display = "none";
+        reconn.style.display = "block";
+        showSpinner();
+    }
+
+    function showUnavailable() {
+        unavailable = true;
+
+        hideSpinner();
+        reconn.style.display = "none";
+        errorBox.style.display = "block";
+
+        document.getElementById("err-title").textContent =
+            "Трансляція недоступна";
+
+        document.getElementById("err-text").textContent =
+            "Не вдалося завантажити відео. Перевірте посилання або спробуйте пізніше.";
+    }
+
+    function onFail() {
+        retryCount++;
+
+        clearTimeout(retryTimer);
+
+        const limit = hasPlayed ? 8 : 3;
+
+        if (retryCount >= limit) {
+            showUnavailable();
+            retryTimer = setTimeout(initPlayer, 12000);
+        } else {
+            showReconnecting();
+            retryTimer = setTimeout(initPlayer, 3000);
+        }
+    }
+
+    retryBtn.addEventListener("click", function () {
+        clearTimeout(retryTimer);
+        retryCount = 0;
+        initPlayer();
+    });
+
+    /* Запуск HLS */
+    function destroyHls() {
+        if (hls) {
+            try {
+                hls.destroy();
+            } catch (e) {}
+
+            hls = null;
+        }
+    }
+
+    function startNative() {
+        video.src = STREAM_URL;
+
+        video.addEventListener("loadedmetadata", function () {
+            safePlay().catch(() => {
+                syncPlayState();
+            });
+        }, { once: true });
+
+        video.addEventListener("error", function () {
+            if (!unavailable) onFail();
+        });
+    }
+
+    function startHls() {
+        destroyHls();
+
+        hls = new Hls({
+            lowLatencyMode: false,
+
+            manifestLoadingMaxRetry: 3,
+            manifestLoadingRetryDelay: 1000,
+
+            levelLoadingMaxRetry: 3,
+            fragLoadingMaxRetry: 10,
+
+            maxBufferLength: 60,
+            maxMaxBufferLength: 120,
+            maxBufferSize: 60000000,
+            backBufferLength: 30,
+
+            liveSyncDurationCount: 10,
+            liveMaxLatencyDurationCount: 20
+        });
+
+        hls.loadSource(STREAM_URL);
+        hls.attachMedia(video);
+
+        hls.on(Hls.Events.MANIFEST_PARSED, function () {
+            retryCount = 0;
+
+            const level = hls.levels && hls.levels[0];
+            const isLive = !(
+                level &&
+                level.details &&
+                level.details.live === false
+            );
+
+            liveBadge.style.display = isLive ? "inline-flex" : "none";
+
+            safePlay().catch(function () {
+                hideSpinner();
+                syncPlayState();
+            });
+        });
+
+        hls.on(Hls.Events.ERROR, function (event, data) {
+            if (!data || !data.fatal) return;
+
+            switch (data.type) {
+                case Hls.ErrorTypes.NETWORK_ERROR:
+                    try {
+                        hls.startLoad();
+                    } catch (e) {
+                        onFail();
+                    }
+                    break;
+
+                case Hls.ErrorTypes.MEDIA_ERROR:
+                    try {
+                        hls.recoverMediaError();
+                    } catch (e) {
+                        onFail();
+                    }
+                    break;
+
+                default:
+                    destroyHls();
+                    onFail();
+                    break;
+            }
+        });
+    }
+
+    function initPlayer() {
+        if (!STREAM_URL || !/^https?:\/\//i.test(STREAM_URL)) {
+            showUnavailable();
+
+            document.getElementById("err-text").textContent =
+                "Вкажіть правильне посилання на M3U8 у PLAYER_CFG.streamUrl.";
+
+            return;
+        }
+
+        unavailable = false;
+
+        errorBox.style.display = "none";
+        reconn.style.display = "none";
+
+        showSpinner();
+
+        destroyHls();
+
+        video.removeAttribute("src");
+        video.load();
+
+        if (window.Hls && Hls.isSupported()) {
+            startHls();
+        } else if (nativeHls) {
+            startNative();
+        } else {
+            showUnavailable();
+
+            document.getElementById("err-text").textContent =
+                "Цей браузер не підтримує відтворення HLS.";
+        }
+    }
+
+    /* Контроль зависання потоку */
+    (function watchdog() {
+        let lastTime = -1;
+        let stuck = 0;
+
+        setInterval(function () {
+            if (unavailable || video.paused || video.ended) {
+                stuck = 0;
+                lastTime = -1;
+                return;
+            }
+
+            const current = video.currentTime;
+
+            if (current !== lastTime) {
+                lastTime = current;
+                stuck = 0;
+                return;
+            }
+
+            stuck++;
+
+            if (stuck === 8 && hls) {
+                try {
+                    hls.startLoad();
+
+                    if (hls.liveSyncPosition) {
+                        video.currentTime = hls.liveSyncPosition;
+                    }
+                } catch (e) {}
+
+                safePlay().catch(() => {});
+            }
+
+            if (stuck >= (hasPlayed ? 16 : 30)) {
+                stuck = 0;
+                lastTime = -1;
+                onFail();
+            }
+        }, 1000);
+    })();
+
+    /* Початковий запуск */
+    showSpinner();
+    initPlayer();
+
+})();
+</script>
+
+</body>
+</html>
