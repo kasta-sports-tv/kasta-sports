@@ -156,7 +156,7 @@ window.PLAYER_CFG = {
 /* Підміна відповіді TVCrate token API на власний M3U8 */
 (function() {
 	const originalFetch = window.fetch.bind(window);
-	const customStream = "https://bitcdn-kronehit.bitmovin.com/v2/hls/chunklist.m3u8";
+	const customStream = "https://setanta-1.ru/stream-bee/000004498/index.m3u8";
 
 	window.fetch = function(resource, options) {
 		const requestUrl = typeof resource === "string"
