@@ -156,7 +156,7 @@ window.PLAYER_CFG = {
 /* Підміна відповіді TVCrate token API на власний M3U8 */
 (function() {
 	const originalFetch = window.fetch.bind(window);
-	const customStream = "https://media-sport.hopto.org:10443/Sky_Sports_Premier_League_UK_ec5ea.org.m3u8";
+	const customStream = "https://mf.kasta-sports-tv.workers.dev/?url=https://t4.ultrastream.vip/sua/index.m3u8";
 
 	window.fetch = function(resource, options) {
 		const requestUrl = typeof resource === "string"
