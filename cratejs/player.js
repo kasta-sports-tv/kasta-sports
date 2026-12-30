@@ -58,10 +58,10 @@
 		if (btnSettings) btnSettings.setAttribute('aria-expanded', 'false');
 	}
 
-	function makeSettingOption(container, label, selected, action, qualityTag) {
+	function makeSettingOption(container, label, selected, action, qualityTag, secondarySelected) {
 		const button = document.createElement('button');
 		button.type = 'button';
-		button.className = 'settings-option' + (selected ? ' selected' : '');
+		button.className = 'settings-option' + ((selected || secondarySelected) ? ' selected' : '');
 		const labelNode = document.createElement('span');
 		labelNode.className = 'settings-option-label';
 		labelNode.textContent = label;
@@ -127,7 +127,7 @@
 					manualLevelIndex = item.index;
 					hls.currentLevel = item.index;
 					refreshSettings();
-				}, tag);
+				}, tag, hls.autoLevelEnabled && actualLevelIndex === item.index);
 			});
 			makeSettingOption(qualityOptions, 'Авто', hls.autoLevelEnabled, () => {
 				manualLevelIndex = -1;
