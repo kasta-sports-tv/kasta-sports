@@ -3,18 +3,10 @@
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>Dazn 1 — смотреть онлайн в прямом эфире бесплатно | TVCrate</title>
-	<meta name="description" content="Смотрите Dazn 1 онлайн в прямом эфире бесплатно, без регистрации и в хорошем качестве на TVCrate.">
-	<meta property="og:type" content="video.other">
-	<meta property="og:site_name" content="TVCrate">
-	<meta property="og:title" content="Dazn 1 — смотреть онлайн в прямом эфире бесплатно | TVCrate">
-	<meta property="og:description" content="Смотрите Dazn 1 онлайн в прямом эфире бесплатно, без регистрации и в хорошем качестве на TVCrate.">
-	<meta property="og:image" content="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR9MCUdw65wwv8xsCWiicOFshlBHWxHZETn7WTndzvS8_KAcc7pMvQ5o0TH&amp;s=10">
-	<meta name="twitter:card" content="summary">
-	<meta name="twitter:title" content="Dazn 1 — смотреть онлайн в прямом эфире бесплатно | TVCrate">
-	<meta name="twitter:description" content="Смотрите Dazn 1 онлайн в прямом эфире бесплатно, без регистрации и в хорошем качестве на TVCrate.">
+	<title>Kasta Sports Player</title>
 
-	<link rel="icon" href="https://tvcrate.com/favicon.ico" type="image/x-icon">
+
+
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kasta-sports-tv/kasta-sports@main/cratejs/player.css">
 </head>
 
@@ -26,9 +18,6 @@
 	<div id="grad-top"></div>
 	<div id="grad-bot"></div>
 
-	<div id="top-bar">
-		<a id="logo" href="https://tvcrate.com" target="_blank" rel="noopener">TVCRATE</a>
-	</div>
 
 	<div id="spinner">
 		<svg width="40" height="40" viewBox="0 0 40 40" fill="none">
@@ -51,32 +40,6 @@
 	</div>
 
 	<div id="reconn">Подключение…</div>
-
-	<div id="share" aria-hidden="true">
-		<div id="share-box" role="dialog" aria-label="Поделиться">
-			<div id="share-title">Поделиться</div>
-			<div id="share-row">
-				<button type="button" class="sh-btn" id="sh-copy">
-					<span class="sh-ic">
-						<svg id="sh-ico-link" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-						<svg id="sh-ico-ok" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-					</span>
-					<span class="sh-lb">Скопировать</span>
-				</button>
-
-				<a class="sh-btn" id="sh-wa" href="#" target="_blank" rel="noopener">
-					<span class="sh-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.65-4.86A9 9 0 1 1 8 19.4L3 21z"/><path d="M9.3 8.8c.2 2 2.4 4.2 4.6 4.8l1-1.1-1.7-1-.7.6c-.8-.4-1.7-1.3-2.1-2.1l.6-.7-1-1.7z"/></svg></span>
-					<span class="sh-lb">WhatsApp</span>
-				</a>
-
-				<a class="sh-btn" id="sh-tg" href="#" target="_blank" rel="noopener">
-					<span class="sh-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></span>
-					<span class="sh-lb">Telegram</span>
-				</a>
-			</div>
-			<div id="share-note" role="status"></div>
-		</div>
-	</div>
 
 
 	<div id="controls">
@@ -101,12 +64,7 @@
 			<div class="spacer"></div>
 
 			<div id="right-btns">
-				<button class="btn" id="btn-share" aria-label="Поделиться" aria-haspopup="dialog">
-					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-						<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
-						<path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/>
-					</svg>
-				</button>
+				
 
 				<button class="btn" id="btn-pip" aria-label="Picture in picture">
 					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -131,14 +89,9 @@
 <script src="https://cdn.jsdelivr.net/gh/kasta-sports-tv/kasta-sports@main/cratejs/hls.min.js"></script>
 
 <script>
-window.PLAYER_CFG = {
-	"key": "3be1260d-85b7-4e5e-8f1b-2936e69edbf5",
-	"shareLink": window.location.href,
-	"shareTitle": "Dazn 1",
-	"streamLink": true
-};
+window.PLAYER_CFG = {};
 
-/* Підміна відповіді TVCrate token API на власний M3U8 */
+/* Підміна внутрішнього запиту плеєра на адресу власного M3U8 */
 (function() {
 	const originalFetch = window.fetch.bind(window);
 	const customStream = "https://bitcdn-kronehit.bitmovin.com/v2/hls/chunklist.m3u8";
@@ -148,7 +101,7 @@ window.PLAYER_CFG = {
 			? resource
 			: (resource && resource.url) || "";
 
-		if (requestUrl.includes("live.tvcrate.com/gettoken.php")) {
+		if (requestUrl.includes("player.local/getstream")) {
 			return Promise.resolve(new Response(
 				JSON.stringify({ url: customStream }),
 				{
