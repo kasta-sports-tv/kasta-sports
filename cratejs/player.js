@@ -31,6 +31,7 @@
 	let failCount = 0;
 	let manifestTimer = null;
 	let hasPlayed = false;
+	let userRequestedPlay = false;
 	let unavailable = false;
 	let retryTimer = null;
 	let lastMediaRec = 0;
@@ -82,8 +83,13 @@
 	}
 
 	function togglePlay() {
-		if (video.paused) safePlay().catch(() => {});
-		else video.pause();
+		if (video.paused) {
+			userRequestedPlay = true;
+			video.muted = false;
+			video.volume = 1;
+			syncMute();
+			safePlay().catch(() => {});
+		} else video.pause();
 	}
 
 	btnPlay.addEventListener('click', togglePlay);
@@ -319,13 +325,9 @@
 				const isLive = (hls.levels && hls.levels[0] && hls.levels[0].details && hls.levels[0].details.live) !== false;
 				liveBadge.style.display = isLive ? 'inline-flex' : 'none';
 
-				safePlay().then(() => {
-					spinner.classList.remove('visible');
-					syncPlayState();
-				}).catch(() => {
-					spinner.classList.remove('visible');
-					syncPlayState();
-				});
+				spinner.classList.remove('visible');
+				syncPlayState();
+				if (userRequestedPlay) safePlay().catch(() => {});
 			});
 
 			hls.on(Hls.Events.LEVEL_LOADED, (e, data) => {
@@ -358,13 +360,9 @@
 
 			video.onloadedmetadata = () => {
 				if (ownLive() && isFinite(video.duration)) { liveEnded(); return; }   // iPhone: Сѓ СЌС„РёСЂР° РґР»РёС‚РµР»СЊРЅРѕСЃС‚СЊ Р±РµСЃРєРѕРЅРµС‡РЅР°
-				safePlay().then(() => {
-					spinner.classList.remove('visible');
-					syncPlayState();
-				}).catch(() => {
-					spinner.classList.remove('visible');
-					syncPlayState();
-				});
+				spinner.classList.remove('visible');
+				syncPlayState();
+				if (userRequestedPlay) safePlay().catch(() => {});
 			};
 
 			video.onerror = () => onFail(initPlayer);
@@ -372,7 +370,6 @@
 			video.onstalled = () => {
 				setTimeout(() => {
 					video.src = SRC;
-					safePlay().catch(() => {});
 				}, 3000);
 			};
 		} else {
