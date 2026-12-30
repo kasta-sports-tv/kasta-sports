@@ -24,18 +24,8 @@
 	const retryBtn = document.getElementById('err-retry');
 
 	const STREAM_LINK = CFG.streamLink;
-	let retried = false;
-	const STREAM_KEY = CFG.key;
 	let SRC = "";
-	let curTok = '';
-	let tokTimer = null, lastRef = 0;
 	const NATIVE = !(window.Hls && Hls.isSupported()) && !!document.createElement('video').canPlayType('application/vnd.apple.mpegurl');
-	function setTok(u) { const m = /[?&](token=[^&]+&expires=\d+)/.exec(u || ''); if (m) curTok = m[1]; }
-	function refreshTok() {
-		if (Date.now() - lastRef < 10000) return; lastRef = Date.now();
-		fetch('https://player.local/getstream?key=' + encodeURIComponent(STREAM_KEY) + (NATIVE ? '&n=1' : ''))
-			.then(r => r.ok ? r.json() : null).then(d => { if (d && d.url) setTok(d.url); }).catch(() => {});
-	}
 	let hideTimer = null;
 	let hls = null;
 	let failCount = 0;
@@ -270,14 +260,13 @@
 			return;
 		}
 		SRC = CFG.streamUrl;
-		setTok(SRC);
 		startPlayer();
 	}
 
 	// РЅР°С€ РїРѕС‚РѕРє вЂ” РІСЃРµРіРґР° РїСЂСЏРјРѕР№ СЌС„РёСЂ. РљРѕРіРґР° ffmpeg РЅР° СЃРµСЂРІРµСЂРµ РѕСЃС‚Р°РЅР°РІР»РёРІР°РµС‚СЃСЏ, РѕРЅ РїРёС€РµС‚ РІ РїР»РµР№Р»РёСЃС‚ В«РєРѕРЅРµС†В» (#EXT-X-ENDLIST),
 	// Рё РїР»РµРµСЂ СЃС‡РёС‚Р°РµС‚ СЌС„РёСЂ Р·Р°РєРѕРЅС‡РµРЅРЅС‹Рј: РґРѕРёРіСЂС‹РІР°РµС‚ СЃС‚Р°СЂС‹Рµ СЃРµРіРјРµРЅС‚С‹ Рё РІСЃС‚Р°С‘С‚. РџРѕСЌС‚РѕРјСѓ РїСЂРё В«РєРѕРЅС†РµВ» РїРѕРґРєР»СЋС‡Р°РµРјСЃСЏ Р·Р°РЅРѕРІРѕ.
 	let endedAt = 0;
-	function ownLive() { return /\/\/[a-z0-9-]+\.Kasta Sports\.com\/stream_\d+\//i.test(SRC); }
+	function ownLive() { return false; }
 	function liveEnded() {
 		if (!ownLive() || Date.now() - endedAt < 2000) return;
 		endedAt = Date.now();
@@ -297,9 +286,7 @@
 
 			hls = new Hls({
 			  lowLatencyMode: false,
-				  xhrSetup: (xhr, url) => { if (curTok && /^https?:\/\/[a-z0-9-]+\.Kasta Sports\.com\//i.test(url)) { const u = url.replace(/[?&]token=[^&]*&expires=\d+$/, ''); xhr.open('GET', u + (u.indexOf('?') < 0 ? '?' : '&') + curTok, true); } },
-
-			  manifestLoadingMaxRetry: 3,
+				  manifestLoadingMaxRetry: 3,
 			  manifestLoadingRetryDelay: 1000,
 			  levelLoadingMaxRetry: 3,
 			  fragLoadingMaxRetry: 10,
@@ -337,9 +324,7 @@
 
 			hls.on(Hls.Events.ERROR, (e, data) => {
 				console.warn('[HLS]', data.type, data.details, data.fatal);
-					if (data.response && (data.response.code === 410 || data.response.code === 403)) refreshTok();
-
-				if (!data.fatal) return;
+					if (!data.fatal) return;
 
 				if (data.details === 'manifestLoadError' || data.details === 'levelLoadError') {
 					onFail(initPlayer);
