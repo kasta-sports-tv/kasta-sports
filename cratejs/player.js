@@ -537,5 +537,69 @@
 
 
 	if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+
+	// Persistent Kasta Sports logo. Keep it aligned to the visible video image,
+	// not to the outer player box (our player is centered with black bars).
+	const playerLogo = document.getElementById('player-logo');
+
+	function positionPlayerLogo() {
+		if (!playerLogo || !wrap) return;
+
+		const width = wrap.clientWidth;
+		const height = wrap.clientHeight;
+		if (!width || !height) return;
+
+		const fullscreen = document.fullscreenElement === wrap ||
+			document.webkitFullscreenElement === wrap;
+		const mobile = width <= 900;
+		const portraitMobileFullscreen = fullscreen && width <= 600 && height > width;
+
+		if (portraitMobileFullscreen) {
+			// Same dedicated portrait-fullscreen values as example.html:
+			// top: calc(1.2% + 34.74%), right: 2.19%, width: 21.9%.
+			playerLogo.style.top = (height * 0.3594) + 'px';
+			playerLogo.style.right = (width * 0.0219) + 'px';
+			playerLogo.style.width = (width * 0.219) + 'px';
+			playerLogo.classList.add('fullscreen-mobile-portrait');
+			return;
+		}
+
+		playerLogo.classList.remove('fullscreen-mobile-portrait');
+
+		const sourceWidth = video.videoWidth || 16;
+		const sourceHeight = video.videoHeight || 9;
+		const scale = Math.min(width / sourceWidth, height / sourceHeight);
+		const videoWidth = sourceWidth * scale;
+		const videoHeight = sourceHeight * scale;
+		const videoLeft = (width - videoWidth) / 2;
+		const videoTop = (height - videoHeight) / 2;
+
+		// example.html desktop/default: 22% width, 1.2% top, 2.2% right.
+		// Mobile landscape: 20% width and 9% right.
+		const logoWidth = videoWidth * (mobile && fullscreen ? 0.20 : 0.22);
+		const rightOffset = videoWidth * (mobile && fullscreen ? 0.09 : 0.022);
+		const topOffset = videoHeight * 0.012;
+
+		playerLogo.style.width = logoWidth + 'px';
+		playerLogo.style.top = (videoTop + topOffset) + 'px';
+		playerLogo.style.right = (width - videoLeft - videoWidth + rightOffset) + 'px';
+	}
+
+	let logoResizeObserver = null;
+	if (playerLogo) {
+		positionPlayerLogo();
+		if (window.ResizeObserver) {
+			logoResizeObserver = new ResizeObserver(positionPlayerLogo);
+			logoResizeObserver.observe(wrap);
+			logoResizeObserver.observe(video);
+		}
+		video.addEventListener('loadedmetadata', positionPlayerLogo);
+		video.addEventListener('resize', positionPlayerLogo);
+		window.addEventListener('resize', positionPlayerLogo, { passive: true });
+		window.addEventListener('orientationchange', () => setTimeout(positionPlayerLogo, 100));
+		document.addEventListener('fullscreenchange', () => requestAnimationFrame(positionPlayerLogo));
+		document.addEventListener('webkitfullscreenchange', () => requestAnimationFrame(positionPlayerLogo));
+	}
+
 	initPlayer();
 })();
