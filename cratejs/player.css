@@ -420,8 +420,10 @@
 	padding: 6px;
 	border: 1px solid rgba(255,255,255,.14);
 	border-radius: 11px;
-	background: rgba(8,9,11,.985);
-	box-shadow: 0 14px 40px rgba(0,0,0,.68);
+	background: rgba(8,9,11,.72);
+	box-shadow: 0 14px 40px rgba(0,0,0,.52);
+	backdrop-filter: blur(18px);
+	-webkit-backdrop-filter: blur(18px);
 	z-index: 30;
 	display: block;
 	opacity: 0;
