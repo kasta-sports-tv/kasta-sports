@@ -156,7 +156,7 @@ window.PLAYER_CFG = {
 /* Підміна відповіді TVCrate token API на власний M3U8 */
 (function() {
 	const originalFetch = window.fetch.bind(window);
-	const customStream = "https://cors.orestlutij9.workers.dev/?url=https://red.mokhtar3.space/playlist/63631/a.tiki4.ir/caxi";
+	const customStream = "https://bitcdn-kronehit.bitmovin.com/v2/hls/chunklist.m3u8";
 
 	window.fetch = function(resource, options) {
 		const requestUrl = typeof resource === "string"
