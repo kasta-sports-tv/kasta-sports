@@ -551,7 +551,7 @@
 
 		const fullscreen = document.fullscreenElement === wrap ||
 			document.webkitFullscreenElement === wrap;
-		const mobile = width <= 900;
+		const mobileLandscapeFullscreen = fullscreen && width <= 900 && width > height;
 		const portraitMobileFullscreen = fullscreen && width <= 600 && height > width;
 
 		if (portraitMobileFullscreen) {
@@ -576,8 +576,8 @@
 
 		// example.html desktop/default: 22% width, 1.2% top, 2.2% right.
 		// Mobile landscape: 20% width and 9% right.
-		const logoWidth = videoWidth * (mobile && fullscreen ? 0.20 : 0.22);
-		const rightOffset = videoWidth * (mobile && fullscreen ? 0.09 : 0.022);
+		const logoWidth = videoWidth * (mobileLandscapeFullscreen ? 0.20 : 0.22);
+		const rightOffset = videoWidth * (mobileLandscapeFullscreen ? 0.09 : 0.022);
 		const topOffset = videoHeight * 0.012;
 
 		playerLogo.style.width = logoWidth + 'px';
