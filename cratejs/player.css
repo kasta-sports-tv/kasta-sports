@@ -488,12 +488,19 @@
 	transition: background .2s ease, color .2s ease, transform .2s ease;
 }
 .settings-option-label { flex: 1; }
+.settings-option-meta {
+	color: rgba(255,255,255,.48);
+	font-size: 10px;
+	font-weight: 600;
+	white-space: nowrap;
+}
 .settings-option-tag {
-	min-width: 34px;
-	padding: 3px 5px;
-	border-radius: 4px;
-	background: rgba(215,25,32,.13);
-	color: #f0444b;
+	min-width: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	color: rgba(255,255,255,.72);
 	font-size: 10px;
 	font-weight: 800;
 	letter-spacing: .025em;
