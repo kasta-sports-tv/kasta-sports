@@ -93,6 +93,8 @@
 	const UI_SKIP = 'button, a, input, #vol-slider-wrap, #error, #share';
 
 	wrap.addEventListener('click', e => {
+		// Будь-який клік/тап у звичайному режимі спочатку показує панель керування.
+		showUI();
 		if (e.target.closest(UI_SKIP) || e.target === bigPlay) return;
 		if (touchUiWasHidden && Date.now() - touchAt < 800) { touchUiWasHidden = false; return; }   // С‚Р°С‡ РїСЂРё СЃРєСЂС‹С‚С‹С… РєРЅРѕРїРєР°С…: РѕРЅРё СѓР¶Рµ РїРѕРєР°Р·Р°РЅС‹, РїР°СѓР·Сѓ РЅРµ С‚СЂРѕРіР°РµРј
 		togglePlay();
