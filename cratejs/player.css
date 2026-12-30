@@ -556,3 +556,26 @@
 		gap: 4px;
 	}
 }
+
+
+/* Kasta Sports player logo — ported from example.html */
+#player-logo {
+	position: absolute;
+	top: 0;
+	right: 0;
+	width: 22%;
+	height: auto;
+	max-width: none;
+	z-index: 9999999;
+	pointer-events: none;
+	opacity: 1;
+	transform: translateZ(0);
+}
+
+/* The logo is positioned by JS against the actual visible video frame.
+   Mobile fullscreen portrait keeps the exact dedicated example.html placement. */
+@media (max-width: 600px) and (orientation: portrait) {
+	#player-logo.fullscreen-mobile-portrait {
+		/* Position and width are calculated from the fullscreen viewport in JS. */
+	}
+}
