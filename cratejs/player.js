@@ -412,8 +412,14 @@
 
 				spinner.classList.remove('visible');
 				syncPlayState();
+				refreshSettings();
 				if (userRequestedPlay) safePlay().catch(() => {});
 			});
+
+			hls.on(Hls.Events.LEVELS_UPDATED, refreshSettings);
+			hls.on(Hls.Events.AUDIO_TRACKS_UPDATED, refreshSettings);
+			hls.on(Hls.Events.LEVEL_SWITCHED, refreshSettings);
+			hls.on(Hls.Events.AUDIO_TRACK_SWITCHED, refreshSettings);
 
 			hls.on(Hls.Events.LEVEL_LOADED, (e, data) => {
 				if (data.details && data.details.live === false) liveEnded();
