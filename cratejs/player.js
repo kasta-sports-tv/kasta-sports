@@ -330,6 +330,7 @@
 			hls.on(Hls.Events.ERROR, (e, data) => {
 				console.warn('[HLS]', data.type, data.details, data.fatal);
 					if (!data.fatal) return;
+					clearTimeout(manifestTimer);
 
 				if (data.details === 'manifestLoadError' || data.details === 'levelLoadError') {
 					onFail(initPlayer);
