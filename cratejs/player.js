@@ -262,12 +262,16 @@
 
 	function initPlayer() {
 		if (!unavailable) spinner.classList.add('visible');
-		// РІСЃС‘ СЂРµС€Р°РµС‚ gettoken.php: РЅР°С€ РїРѕС‚РѕРє (СЃРѕ СЃСЃС‹Р»РєРѕР№ СЃ С‚РѕРєРµРЅРѕРј), РІРЅРµС€РЅРёР№, smotret, tivix; РїРѕРІС‚РѕСЂС‹ РёРґСѓС‚ РјРёРјРѕ РєСЌС€Р° (fresh=1)
-		const fresh = retried; retried = true;
-		fetch('https://player.local/getstream?key=' + encodeURIComponent(STREAM_KEY) + (NATIVE ? '&n=1' : '') + (fresh ? '&fresh=1' : ''))
-			.then(r => { if (!r.ok) throw new Error('token'); return r.json(); })
-			.then(d => { if (!d.url) throw new Error('token'); SRC = d.url; setTok(d.url); startPlayer(); clearInterval(tokTimer); if (curTok && !NATIVE) tokTimer = setInterval(refreshTok, 21600000); })
-			.catch(() => onFail(initPlayer));
+		clearTimeout(retryTimer);
+		if (!CFG.streamUrl || !/^https?:\\/\\//i.test(CFG.streamUrl)) {
+			document.getElementById('err-title').textContent = 'Посилання на трансляцію не задане';
+			document.getElementById('err-text').textContent = 'Перевірте адресу M3U8 у налаштуваннях плеєра.';
+			showUnavailable();
+			return;
+		}
+		SRC = CFG.streamUrl;
+		setTok(SRC);
+		startPlayer();
 	}
 
 	// РЅР°С€ РїРѕС‚РѕРє вЂ” РІСЃРµРіРґР° РїСЂСЏРјРѕР№ СЌС„РёСЂ. РљРѕРіРґР° ffmpeg РЅР° СЃРµСЂРІРµСЂРµ РѕСЃС‚Р°РЅР°РІР»РёРІР°РµС‚СЃСЏ, РѕРЅ РїРёС€РµС‚ РІ РїР»РµР№Р»РёСЃС‚ В«РєРѕРЅРµС†В» (#EXT-X-ENDLIST),
@@ -375,6 +379,10 @@
 					safePlay().catch(() => {});
 				}, 3000);
 			};
+		} else {
+			document.getElementById('err-title').textContent = 'Браузер не підтримує HLS';
+			document.getElementById('err-text').textContent = 'Не вдалося завантажити HLS.js, а вбудоване відтворення M3U8 недоступне.';
+			showUnavailable();
 		}
 	}
 
