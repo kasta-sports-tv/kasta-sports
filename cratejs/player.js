@@ -222,8 +222,8 @@
 	}
 
 	function showUnavailable() {
-		document.getElementById('err-title').textContent = 'Не вдалося завантажити трансляцію';
-		document.getElementById('err-text').textContent = 'Перевірте доступність M3U8 або спробуйте ще раз пізніше.';
+		document.getElementById('err-title').textContent = 'Трансляція готується';
+		document.getElementById('err-text').textContent = 'Спробуйте трохи пізніше. Посилання на трансляцію поки що відсутнє.';
 		unavailable = true;
 		spinner.classList.remove('visible');
 		reconn.style.display = 'none';
@@ -233,13 +233,16 @@
 	function onFail(retryFn) {
 		failCount++;
 		clearTimeout(retryTimer);
-		if (failCount >= failLimit()) {
-			showUnavailable();
-			retryTimer = setTimeout(retryFn, 12000);
-		} else {
+
+		// Якщо URL заданий, вважаємо помилку тимчасовою та перепідключаємося без обмеження спроб.
+		if (CFG.streamUrl && /^(https?):\/\//i.test(CFG.streamUrl)) {
 			showReconnecting();
-			retryTimer = setTimeout(retryFn, 3000);
+			const delay = Math.min(3000 + Math.max(0, failCount - 1) * 1000, 15000);
+			retryTimer = setTimeout(retryFn, delay);
+			return;
 		}
+
+		showUnavailable();
 	}
 
 	retryBtn.addEventListener('click', () => {
@@ -253,8 +256,8 @@
 		if (!unavailable) spinner.classList.add('visible');
 		clearTimeout(retryTimer);
 		if (!CFG.streamUrl || !(CFG.streamUrl.startsWith('https://') || CFG.streamUrl.startsWith('http://'))) {
-			document.getElementById('err-title').textContent = 'Посилання на трансляцію не задане';
-			document.getElementById('err-text').textContent = 'Перевірте адресу M3U8 у налаштуваннях плеєра.';
+			document.getElementById('err-title').textContent = 'Трансляція готується';
+			document.getElementById('err-text').textContent = 'Спробуйте трохи пізніше. Посилання на трансляцію поки що відсутнє.';
 			showUnavailable();
 			return;
 		}
@@ -371,8 +374,8 @@
 				}, 3000);
 			};
 		} else {
-			document.getElementById('err-title').textContent = 'Браузер не підтримує HLS';
-			document.getElementById('err-text').textContent = 'Не вдалося завантажити HLS.js, а вбудоване відтворення M3U8 недоступне.';
+			document.getElementById('err-title').textContent = 'Відтворення поки недоступне';
+			document.getElementById('err-text').textContent = 'Спробуйте оновити сторінку або повторити спробу пізніше.';
 			showUnavailable();
 		}
 	}
