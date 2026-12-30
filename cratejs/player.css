@@ -506,6 +506,10 @@
 	letter-spacing: .025em;
 	text-align: center;
 }
+.settings-option-tag.quality-fhd,
+.settings-option-tag.quality-hd {
+	color: #e5232b;
+}
 .settings-option:hover {
 	background: rgba(255,255,255,.075);
 	color: #fff;
