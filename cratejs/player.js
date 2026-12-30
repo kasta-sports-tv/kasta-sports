@@ -80,7 +80,7 @@
 		}
 		if (qualityTag) {
 			const tag = document.createElement('span');
-			tag.className = 'settings-option-tag';
+			tag.className = 'settings-option-tag quality-' + qualityTag.toLowerCase();
 			tag.textContent = qualityTag;
 			button.appendChild(tag);
 		}
