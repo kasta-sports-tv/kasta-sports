@@ -551,6 +551,12 @@
 
 	function revealPlayerLogoOnFrame() {
 		if (!playerLogo || playerLogo.classList.contains('visible')) return;
+		// loadeddata means the first frame is already available, even while paused.
+		if (video.readyState >= 2) {
+			logoFrameToken++;
+			playerLogo.classList.add('visible');
+			return;
+		}
 		const token = ++logoFrameToken;
 		if (typeof video.requestVideoFrameCallback === 'function') {
 			video.requestVideoFrameCallback(() => {
@@ -559,13 +565,13 @@
 				}
 			});
 		} else {
-			// Older browsers: wait until playback has started and decoded frame data exists.
 			requestAnimationFrame(() => requestAnimationFrame(() => {
 				if (token === logoFrameToken && video.readyState >= 2) playerLogo.classList.add('visible');
 			}));
 		}
 	}
 
+	video.addEventListener('loadeddata', revealPlayerLogoOnFrame);
 	video.addEventListener('playing', revealPlayerLogoOnFrame);
 
 	function positionPlayerLogo() {
