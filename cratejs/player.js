@@ -577,7 +577,7 @@
 		// example.html desktop/default: 22% width, 1.2% top, 2.2% right.
 		// Mobile landscape: 20% width and 9% right.
 		const logoWidth = videoWidth * (mobileLandscapeFullscreen ? 0.20 : 0.22);
-		const rightOffset = videoWidth * (mobileLandscapeFullscreen ? 0.04 : 0.022);
+		const rightOffset = videoWidth * (mobileLandscapeFullscreen ? 0.03 : 0.022);
 		const topOffset = videoHeight * 0.012;
 
 		playerLogo.style.width = logoWidth + 'px';
