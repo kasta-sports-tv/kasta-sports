@@ -119,7 +119,9 @@
 			}
 		});
 		settingsMenu.addEventListener('click', e => e.stopPropagation());
-		document.addEventListener('click', closeSettings);
+		document.addEventListener('click', e => {
+			if (!e.target.closest('#btn-settings, #settings-menu')) closeSettings();
+		});
 	}
 
 	function showUI() {
@@ -465,5 +467,6 @@
 
 
 
+	if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
 	initPlayer();
 })();
