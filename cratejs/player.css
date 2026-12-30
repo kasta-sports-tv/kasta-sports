@@ -531,3 +531,28 @@
 @media (prefers-reduced-motion: reduce) {
 	#settings-menu, .settings-option { transition: none; }
 }
+
+/* Compact mobile control bar */
+@media (max-width: 600px) {
+	#controls {
+		padding: 0 8px 4px;
+	}
+
+	#btn-row,
+	#right-btns {
+		gap: 0;
+	}
+
+	#btn-row > .btn,
+	#vol-group > .btn,
+	#right-btns > .btn {
+		width: 34px;
+		min-width: 34px;
+		height: 40px;
+	}
+
+	#live-badge {
+		margin-left: 2px;
+		gap: 4px;
+	}
+}
