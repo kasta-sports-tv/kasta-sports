@@ -30,6 +30,9 @@
 	const audioSection = document.getElementById('audio-section');
  	const errEl    = document.getElementById('error');
 	const liveBadge= document.getElementById('live-badge');
+	function setLiveLoading(active) {
+		if (liveBadge) liveBadge.classList.toggle('loading', !!active && !video.paused && !unavailable);
+	}
 	const reconn   = document.getElementById('reconn');
 	const retryBtn = document.getElementById('err-retry');
 
@@ -270,15 +273,27 @@
 	}
 	syncMute();
 
-	video.addEventListener('waiting', () => { if (!unavailable && !isPlayingNow()) spinner.classList.add('visible'); });
+	video.addEventListener('waiting', () => {
+		if (!unavailable && !video.paused) {
+			spinner.classList.add('visible');
+			setLiveLoading(true);
+		}
+	});
+	video.addEventListener('stalled', () => setLiveLoading(!video.paused));
 	video.addEventListener('playing', () => {
 		spinner.classList.remove('visible');
+		setLiveLoading(false);
 		hasPlayed = true; failCount = 0; unavailable = false;
 		clearTimeout(retryTimer);
 		errEl.style.display = 'none';
 		reconn.style.display = 'none';
 	});
-	video.addEventListener('canplay', () => spinner.classList.remove('visible'));
+	video.addEventListener('canplay', () => {
+		spinner.classList.remove('visible');
+		setLiveLoading(false);
+	});
+	video.addEventListener('error', () => setLiveLoading(false));
+	video.addEventListener('pause', () => setLiveLoading(false));
 	// СЃРїРёРЅРЅРµСЂ РїСЂРёРІСЏР·Р°РЅ Рє СЂРµР°Р»СЊРЅРѕРјСѓ РґРІРёР¶РµРЅРёСЋ РєР°РґСЂРѕРІ: РёРґС‘С‚ РІСЂРµРјСЏ вЂ” СЃРїРёРЅРЅРµСЂР° РЅРµС‚, С‡С‚Рѕ Р±С‹ РЅРё РїРёСЃР°Р»Р° СЃРµС‚СЊ
 	let spinLastT = -1, spinAdvAt = 0;
 	function isPlayingNow() { return !video.paused && !video.ended && video.readyState >= 3 && Date.now() - spinAdvAt < 1500; }
@@ -346,6 +361,7 @@
 	function failLimit() { return hasPlayed ? 8 : 3; }
 
 	function showReconnecting() {
+		setLiveLoading(false);
 		unavailable = false;
 		errEl.style.display = 'none';
 		console.log('[PLAYER] ' + (hasPlayed ? 'РїРµСЂРµРїРѕРґРєР»СЋС‡РµРЅРёРµ' : 'РїРѕРґРєР»СЋС‡РµРЅРёРµ') + ', РїРѕРїС‹С‚РєР° ' + failCount);
@@ -353,6 +369,7 @@
 	}
 
 	function showUnavailable() {
+		setLiveLoading(false);
 		document.getElementById('err-title').textContent = 'Трансляція готується';
 		document.getElementById('err-text').textContent = 'Спробуйте трохи пізніше. Посилання на трансляцію поки що відсутнє.';
 		unavailable = true;
