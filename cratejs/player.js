@@ -404,6 +404,7 @@
 	});
 
 	function initPlayer() {
+		resetPlayerLogo();
 		if (!unavailable) spinner.classList.add('visible');
 		clearTimeout(retryTimer);
 		if (!CFG.streamUrl || !(CFG.streamUrl.startsWith('https://') || CFG.streamUrl.startsWith('http://'))) {
@@ -541,6 +542,31 @@
 	// Persistent Kasta Sports logo. Keep it aligned to the visible video image,
 	// not to the outer player box (our player is centered with black bars).
 	const playerLogo = document.getElementById('player-logo');
+	let logoFrameToken = 0;
+
+	function resetPlayerLogo() {
+		logoFrameToken++;
+		if (playerLogo) playerLogo.classList.remove('visible');
+	}
+
+	function revealPlayerLogoOnFrame() {
+		if (!playerLogo || playerLogo.classList.contains('visible')) return;
+		const token = ++logoFrameToken;
+		if (typeof video.requestVideoFrameCallback === 'function') {
+			video.requestVideoFrameCallback(() => {
+				if (token === logoFrameToken && video.readyState >= 2) {
+					playerLogo.classList.add('visible');
+				}
+			});
+		} else {
+			// Older browsers: wait until playback has started and decoded frame data exists.
+			requestAnimationFrame(() => requestAnimationFrame(() => {
+				if (token === logoFrameToken && video.readyState >= 2) playerLogo.classList.add('visible');
+			}));
+		}
+	}
+
+	video.addEventListener('playing', revealPlayerLogoOnFrame);
 
 	function positionPlayerLogo() {
 		if (!playerLogo || !wrap) return;
