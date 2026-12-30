@@ -18,6 +18,12 @@
 	const icoFS    = document.getElementById('ico-fs');
 	const icoEFS   = document.getElementById('ico-exitfs');
 	const btnPip   = document.getElementById('btn-pip');
+	const btnSettings = document.getElementById('btn-settings');
+	const settingsMenu = document.getElementById('settings-menu');
+	const qualityOptions = document.getElementById('quality-options');
+	const audioOptions = document.getElementById('audio-options');
+	const qualitySection = document.getElementById('quality-section');
+	const audioSection = document.getElementById('audio-section');
  	const errEl    = document.getElementById('error');
 	const liveBadge= document.getElementById('live-badge');
 	const reconn   = document.getElementById('reconn');
@@ -40,6 +46,81 @@
 	function safePlay() { const p = video.play(); return (p && p.then) ? p : Promise.resolve(); }
 
 	spinner.classList.add('visible');
+
+	function closeSettings() {
+		if (settingsMenu) settingsMenu.classList.remove('open');
+		if (btnSettings) btnSettings.setAttribute('aria-expanded', 'false');
+	}
+
+	function makeSettingOption(container, label, selected, action) {
+		const button = document.createElement('button');
+		button.type = 'button';
+		button.className = 'settings-option' + (selected ? ' selected' : '');
+		button.textContent = label;
+		button.addEventListener('click', action);
+		container.appendChild(button);
+	}
+
+	function refreshSettings() {
+		if (!btnSettings || !settingsMenu || !hls) {
+			if (btnSettings) btnSettings.style.display = 'none';
+			return;
+		}
+		const levels = hls.levels || [];
+		const tracks = hls.audioTracks || [];
+		qualityOptions.replaceChildren();
+		audioOptions.replaceChildren();
+
+		qualitySection.hidden = levels.length < 2;
+		audioSection.hidden = tracks.length < 2;
+		btnSettings.style.display = (levels.length > 1 || tracks.length > 1) ? 'flex' : 'none';
+
+		if (levels.length > 1) {
+			makeSettingOption(qualityOptions, 'Авто', hls.autoLevelEnabled, () => {
+				hls.currentLevel = -1;
+				refreshSettings();
+			});
+			const byHeight = new Map();
+			levels.forEach((level, index) => {
+				const key = level.height ? String(level.height) : 'bitrate-' + level.bitrate;
+				const previous = byHeight.get(key);
+				if (!previous || (level.bitrate || 0) > (previous.level.bitrate || 0)) {
+					byHeight.set(key, { level, index });
+				}
+			});
+			Array.from(byHeight.values()).sort((a,b) => (a.level.height || a.level.bitrate) - (b.level.height || b.level.bitrate)).forEach(item => {
+				const label = item.level.height ? item.level.height + 'p' : Math.round((item.level.bitrate || 0) / 1000) + ' кбіт/с';
+				makeSettingOption(qualityOptions, label, !hls.autoLevelEnabled && hls.currentLevel === item.index, () => {
+					hls.currentLevel = item.index;
+					refreshSettings();
+				});
+			});
+		}
+
+		if (tracks.length > 1) {
+			tracks.forEach((track, index) => {
+				const label = track.name || track.lang || ('Доріжка ' + (index + 1));
+				makeSettingOption(audioOptions, label, hls.audioTrack === index, () => {
+					hls.audioTrack = index;
+					refreshSettings();
+				});
+			});
+		}
+	}
+
+	if (btnSettings && settingsMenu) {
+		btnSettings.addEventListener('click', e => {
+			e.stopPropagation();
+			const open = !settingsMenu.classList.contains('open');
+			closeSettings();
+			if (open) {
+				settingsMenu.classList.add('open');
+				btnSettings.setAttribute('aria-expanded', 'true');
+			}
+		});
+		settingsMenu.addEventListener('click', e => e.stopPropagation());
+		document.addEventListener('click', closeSettings);
+	}
 
 	function showUI() {
 		wrap.classList.add('ui-visible');
@@ -204,7 +285,7 @@
 		} catch(e) {}
 	});
 
-	if (!document.pictureInPictureEnabled) btnPip.style.display = 'none';
+	if (!document.pictureInPictureEnabled || !video.requestPictureInPicture) btnPip.style.display = 'none';
 
 	document.addEventListener('keydown', e => {
 		if (e.target.tagName === 'INPUT') return;
@@ -310,7 +391,9 @@
 			  liveSyncDurationCount: 10,
 			  liveMaxLatencyDurationCount: 20,
 
-			  liveDurationInfinity: false
+			  liveDurationInfinity: false,
+			  startLevel: -1,
+			  capLevelToPlayerSize: false
 			});
 
 			hls.loadSource(SRC);
