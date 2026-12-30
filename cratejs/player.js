@@ -1,4 +1,4 @@
-// TVCrate player: РІРёРґРµРѕ (hls), С‚РѕРєРµРЅ РїРѕС‚РѕРєР°, РєРЅРѕРїРєРё, СЃС‡С‘С‚С‡РёРє Р·СЂРёС‚РµР»РµР№, Р±Р°РЅРЅРµСЂРЅР°СЏ СЂРµРєР»Р°РјР°, СЃС‚РѕСЂРѕР¶ Р·Р°РІРёСЃР°РЅРёСЏ.
+// Kasta Sports player: РІРёРґРµРѕ (hls), С‚РѕРєРµРЅ РїРѕС‚РѕРєР°, РєРЅРѕРїРєРё, СЃС‡С‘С‚С‡РёРє Р·СЂРёС‚РµР»РµР№, Р±Р°РЅРЅРµСЂРЅР°СЏ СЂРµРєР»Р°РјР°, СЃС‚РѕСЂРѕР¶ Р·Р°РІРёСЃР°РЅРёСЏ.
 // РџР°СЂР°РјРµС‚СЂС‹ РѕС‚ PHP: window.PLAYER_CFG (СЃРј. index.php).
 (function(){
 	// РїР°СЂР°РјРµС‚СЂС‹ РѕС‚ PHP РїСЂРёС…РѕРґСЏС‚ РёР· index.php (window.PLAYER_CFG)
@@ -18,14 +18,11 @@
 	const icoFS    = document.getElementById('ico-fs');
 	const icoEFS   = document.getElementById('ico-exitfs');
 	const btnPip   = document.getElementById('btn-pip');
-	const btnShare = document.getElementById('btn-share');
  	const errEl    = document.getElementById('error');
 	const liveBadge= document.getElementById('live-badge');
 	const reconn   = document.getElementById('reconn');
 	const retryBtn = document.getElementById('err-retry');
 
-	const SHARE_LINK = CFG.shareLink;
-	const SHARE_TITLE = CFG.shareTitle;
 	const STREAM_LINK = CFG.streamLink;
 	let retried = false;
 	const STREAM_KEY = CFG.key;
@@ -36,11 +33,10 @@
 	function setTok(u) { const m = /[?&](token=[^&]+&expires=\d+)/.exec(u || ''); if (m) curTok = m[1]; }
 	function refreshTok() {
 		if (Date.now() - lastRef < 10000) return; lastRef = Date.now();
-		fetch('https://live.tvcrate.com/gettoken.php?key=' + encodeURIComponent(STREAM_KEY) + (NATIVE ? '&n=1' : ''))
+		fetch('https://player.local/getstream?key=' + encodeURIComponent(STREAM_KEY) + (NATIVE ? '&n=1' : ''))
 			.then(r => r.ok ? r.json() : null).then(d => { if (d && d.url) setTok(d.url); }).catch(() => {});
 	}
 	let hideTimer = null;
-	let shareOpen = false;
 	let hls = null;
 	let failCount = 0;
 	let hasPlayed = false;
@@ -63,7 +59,6 @@
 	}
 
 	function hideUI() {
-		if (shareOpen) return;
 		clearTimeout(hideTimer);
 		wrap.classList.remove('ui-visible');
 		if (!video.paused) wrap.classList.add('hide-cursor');
@@ -217,7 +212,6 @@
 		switch(e.code) {
 			case 'Space': case 'KeyK': e.preventDefault(); togglePlay(); break;
 			case 'KeyF': toggleFS(); break;
-			case 'Escape': if (shareOpen) closeShare(); break;
 			case 'KeyM': video.muted = !video.muted; syncMute(); break;
 			case 'ArrowUp':   video.volume = Math.min(1, video.volume + 0.1); volSlider.value = video.volume; syncMute(); break;
 			case 'ArrowDown': video.volume = Math.max(0, video.volume - 0.1); volSlider.value = video.volume; syncMute(); break;
@@ -226,69 +220,6 @@
 	});
 
 
-	(function(){
-		const box = document.getElementById('share');
-		const note = document.getElementById('share-note');
-		const bCopy = document.getElementById('sh-copy');
-		const aWa = document.getElementById('sh-wa');
-		const aTg = document.getElementById('sh-tg');
-		const icoLink = document.getElementById('sh-ico-link');
-		const icoOk = document.getElementById('sh-ico-ok');
-		const lbCopy = bCopy.querySelector('.sh-lb');
-		let noteTimer = null, copyTimer = null;
-
-		if (!STREAM_KEY) { btnShare.style.display = 'none'; box.style.display = 'none'; return; }
-
-		function shareUrl() { return SHARE_LINK || location.origin + location.pathname.replace(/index\.php$/, '') + '?key=' + encodeURIComponent(STREAM_KEY); }
-
-		function say(t) {
-			note.textContent = t; note.classList.add('on');
-			clearTimeout(noteTimer); noteTimer = setTimeout(() => note.classList.remove('on'), 2200);
-		}
-
-		function copyText(t) {
-			if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
-			return new Promise((ok, fail) => {
-				const a = document.createElement('textarea');
-				a.value = t; a.setAttribute('readonly', '');
-				a.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
-				document.body.appendChild(a); a.select();
-				let r = false; try { r = document.execCommand('copy'); } catch (e) {}
-				a.remove(); r ? ok() : fail();
-			});
-		}
-
-		function openShare() {
-			const u = shareUrl();
-			aWa.href = 'https://wa.me/?text=' + encodeURIComponent(SHARE_TITLE + '\n' + u);
-			aTg.href = 'https://t.me/share/url?url=' + encodeURIComponent(u) + '&text=' + encodeURIComponent(SHARE_TITLE);
-			note.classList.remove('on');
-			shareOpen = true;
-			box.classList.add('open'); box.setAttribute('aria-hidden', 'false');
-			showUI();
-		}
-
-		window.closeShare = function () {
-			shareOpen = false;
-			box.classList.remove('open'); box.setAttribute('aria-hidden', 'true');
-			if (!video.paused) { clearTimeout(hideTimer); hideTimer = setTimeout(hideUI, 3000); }
-		};
-
-		btnShare.addEventListener('click', () => { shareOpen ? window.closeShare() : openShare(); });
-		box.addEventListener('click', e => { if (e.target === box) window.closeShare(); });
-		aWa.addEventListener('click', () => setTimeout(window.closeShare, 200));
-		aTg.addEventListener('click', () => setTimeout(window.closeShare, 200));
-
-		bCopy.addEventListener('click', () => {
-			copyText(shareUrl()).then(() => {
-				icoLink.style.display = 'none'; icoOk.style.display = '';
-				lbCopy.textContent = 'РЎРєРѕРїРёСЂРѕРІР°РЅРѕ';
-				say('РЎСЃС‹Р»РєР° СЃРєРѕРїРёСЂРѕРІР°РЅР°');
-				clearTimeout(copyTimer);
-				copyTimer = setTimeout(() => { icoLink.style.display = ''; icoOk.style.display = 'none'; lbCopy.textContent = 'РЎРєРѕРїРёСЂРѕРІР°С‚СЊ'; }, 2200);
-			}).catch(() => say('РќРµ СѓРґР°Р»РѕСЃСЊ СЃРєРѕРїРёСЂРѕРІР°С‚СЊ'));
-		});
-	})();
 
 	function failLimit() { return hasPlayed ? 8 : 3; }
 
@@ -333,7 +264,7 @@
 		if (!unavailable) spinner.classList.add('visible');
 		// РІСЃС‘ СЂРµС€Р°РµС‚ gettoken.php: РЅР°С€ РїРѕС‚РѕРє (СЃРѕ СЃСЃС‹Р»РєРѕР№ СЃ С‚РѕРєРµРЅРѕРј), РІРЅРµС€РЅРёР№, smotret, tivix; РїРѕРІС‚РѕСЂС‹ РёРґСѓС‚ РјРёРјРѕ РєСЌС€Р° (fresh=1)
 		const fresh = retried; retried = true;
-		fetch('https://live.tvcrate.com/gettoken.php?key=' + encodeURIComponent(STREAM_KEY) + (NATIVE ? '&n=1' : '') + (fresh ? '&fresh=1' : ''))
+		fetch('https://player.local/getstream?key=' + encodeURIComponent(STREAM_KEY) + (NATIVE ? '&n=1' : '') + (fresh ? '&fresh=1' : ''))
 			.then(r => { if (!r.ok) throw new Error('token'); return r.json(); })
 			.then(d => { if (!d.url) throw new Error('token'); SRC = d.url; setTok(d.url); startPlayer(); clearInterval(tokTimer); if (curTok && !NATIVE) tokTimer = setInterval(refreshTok, 21600000); })
 			.catch(() => onFail(initPlayer));
@@ -342,7 +273,7 @@
 	// РЅР°С€ РїРѕС‚РѕРє вЂ” РІСЃРµРіРґР° РїСЂСЏРјРѕР№ СЌС„РёСЂ. РљРѕРіРґР° ffmpeg РЅР° СЃРµСЂРІРµСЂРµ РѕСЃС‚Р°РЅР°РІР»РёРІР°РµС‚СЃСЏ, РѕРЅ РїРёС€РµС‚ РІ РїР»РµР№Р»РёСЃС‚ В«РєРѕРЅРµС†В» (#EXT-X-ENDLIST),
 	// Рё РїР»РµРµСЂ СЃС‡РёС‚Р°РµС‚ СЌС„РёСЂ Р·Р°РєРѕРЅС‡РµРЅРЅС‹Рј: РґРѕРёРіСЂС‹РІР°РµС‚ СЃС‚Р°СЂС‹Рµ СЃРµРіРјРµРЅС‚С‹ Рё РІСЃС‚Р°С‘С‚. РџРѕСЌС‚РѕРјСѓ РїСЂРё В«РєРѕРЅС†РµВ» РїРѕРґРєР»СЋС‡Р°РµРјСЃСЏ Р·Р°РЅРѕРІРѕ.
 	let endedAt = 0;
-	function ownLive() { return /\/\/[a-z0-9-]+\.tvcrate\.com\/stream_\d+\//i.test(SRC); }
+	function ownLive() { return /\/\/[a-z0-9-]+\.Kasta Sports\.com\/stream_\d+\//i.test(SRC); }
 	function liveEnded() {
 		if (!ownLive() || Date.now() - endedAt < 2000) return;
 		endedAt = Date.now();
@@ -362,7 +293,7 @@
 
 			hls = new Hls({
 			  lowLatencyMode: false,
-				  xhrSetup: (xhr, url) => { if (curTok && /^https?:\/\/[a-z0-9-]+\.tvcrate\.com\//i.test(url)) { const u = url.replace(/[?&]token=[^&]*&expires=\d+$/, ''); xhr.open('GET', u + (u.indexOf('?') < 0 ? '?' : '&') + curTok, true); } },
+				  xhrSetup: (xhr, url) => { if (curTok && /^https?:\/\/[a-z0-9-]+\.Kasta Sports\.com\//i.test(url)) { const u = url.replace(/[?&]token=[^&]*&expires=\d+$/, ''); xhr.open('GET', u + (u.indexOf('?') < 0 ? '?' : '&') + curTok, true); } },
 
 			  manifestLoadingMaxRetry: 3,
 			  manifestLoadingRetryDelay: 1000,
