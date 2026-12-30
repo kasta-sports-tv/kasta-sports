@@ -558,7 +558,7 @@
 			// Same dedicated portrait-fullscreen values as example.html:
 			// top: calc(1.2% + 34.74%), right: 2.19%, width: 21.9%.
 			playerLogo.style.top = (height * 0.3594) + 'px';
-			playerLogo.style.right = (width * 0.0219) + 'px';
+			playerLogo.style.right = (width * 0.005) + 'px';
 			playerLogo.style.width = (width * 0.219) + 'px';
 			playerLogo.classList.add('fullscreen-mobile-portrait');
 			return;
