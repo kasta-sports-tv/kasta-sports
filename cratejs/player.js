@@ -253,7 +253,7 @@
 	function initPlayer() {
 		if (!unavailable) spinner.classList.add('visible');
 		clearTimeout(retryTimer);
-		if (!CFG.streamUrl || !/^https?:\\/\\//i.test(CFG.streamUrl)) {
+		if (!CFG.streamUrl || !(CFG.streamUrl.startsWith('https://') || CFG.streamUrl.startsWith('http://'))) {
 			document.getElementById('err-title').textContent = 'Посилання на трансляцію не задане';
 			document.getElementById('err-text').textContent = 'Перевірте адресу M3U8 у налаштуваннях плеєра.';
 			showUnavailable();
