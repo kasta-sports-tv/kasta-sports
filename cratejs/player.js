@@ -30,8 +30,11 @@
 	const audioSection = document.getElementById('audio-section');
  	const errEl    = document.getElementById('error');
 	const liveBadge= document.getElementById('live-badge');
-	function setLiveLoading(active) {
-		if (liveBadge) liveBadge.classList.toggle('loading', !!active && !video.paused && !unavailable);
+	function setLiveLoading(loading) {
+		if (!liveBadge) return;
+		const active = !video.paused && !video.ended && !unavailable;
+		liveBadge.classList.toggle('active', active);
+		liveBadge.classList.toggle('loading', !!loading && active);
 	}
 	const reconn   = document.getElementById('reconn');
 	const retryBtn = document.getElementById('err-retry');
