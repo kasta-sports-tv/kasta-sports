@@ -10,6 +10,14 @@
 	wrap.addEventListener('contextmenu', function(event) {
 		e.preventDefault();
 	}, true);
+	// Catch long-press context menus directly on the video element as well.
+	video.addEventListener('contextmenu', function(event) {
+		e.preventDefault();
+		e.stopImmediatePropagation();
+	}, true);
+	wrap.addEventListener('selectstart', function(event) {
+		event.preventDefault();
+	}, true);
 	const spinner  = document.getElementById('spinner');
 	const bigPlay  = document.getElementById('big-play');
 	const btnPlay  = document.getElementById('btn-play');
