@@ -64,7 +64,7 @@
 		if (btnSettings) btnSettings.setAttribute('aria-expanded', 'false');
 	}
 
-	function makeSettingOption(container, label, selected, action, qualityTag, secondarySelected) {
+	function makeSettingOption(container, label, selected, action, qualityTag, secondarySelected, metadata) {
 		const button = document.createElement('button');
 		button.type = 'button';
 		button.className = 'settings-option' + ((selected || secondarySelected) ? ' selected' : '');
@@ -72,17 +72,23 @@
 		labelNode.className = 'settings-option-label';
 		labelNode.textContent = label;
 		button.appendChild(labelNode);
-		const checkNode = document.createElement('span');
-		checkNode.className = 'settings-option-check';
-		checkNode.textContent = '✓';
-		checkNode.setAttribute('aria-hidden', 'true');
-		button.appendChild(checkNode);
+		if (metadata) {
+			const metaNode = document.createElement('span');
+			metaNode.className = 'settings-option-meta';
+			metaNode.textContent = metadata;
+			button.appendChild(metaNode);
+		}
 		if (qualityTag) {
 			const tag = document.createElement('span');
 			tag.className = 'settings-option-tag';
 			tag.textContent = qualityTag;
 			button.appendChild(tag);
 		}
+		const checkNode = document.createElement('span');
+		checkNode.className = 'settings-option-check';
+		checkNode.textContent = '✓';
+		checkNode.setAttribute('aria-hidden', 'true');
+		button.appendChild(checkNode);
 		button.addEventListener('click', action);
 		container.appendChild(button);
 	}
@@ -127,13 +133,22 @@
 				}
 			});
 			Array.from(byHeight.values()).sort((a,b) => (b.level.height || b.level.bitrate) - (a.level.height || a.level.bitrate)).forEach(item => {
-				const label = item.level.height ? item.level.height + 'p' : Math.round((item.level.bitrate || 0) / 1000) + ' кбіт/с';
-				const tag = item.level.height ? qualityName(item.level.height) : '';
+				const level = item.level;
+				const label = level.width && level.height
+					? level.width + '×' + level.height
+					: (level.height ? String(level.height) : Math.round((level.bitrate || 0) / 1000) + ' кбіт/с');
+				const tag = level.height ? qualityName(level.height) : '';
+				const frameRateValue = level.frameRate || (level.attrs && level.attrs['FRAME-RATE']);
+				const frameRate = Number.parseFloat(frameRateValue);
+				const bitrate = Number(level.averageBitrate || level.bitrate);
+				const metadata = Number.isFinite(frameRate) && frameRate > 0
+					? Math.round(frameRate) + ' FPS'
+					: (bitrate > 0 ? (bitrate / 1000000).toFixed(1) + ' Mbps' : '');
 				makeSettingOption(qualityOptions, label, manualLevelIndex === item.index, () => {
 					manualLevelIndex = item.index;
 					hls.currentLevel = item.index;
 					refreshSettings();
-				}, tag, hls.autoLevelEnabled && actualLevelIndex === item.index);
+				}, tag, hls.autoLevelEnabled && actualLevelIndex === item.index, metadata);
 			});
 			makeSettingOption(qualityOptions, 'Авто', hls.autoLevelEnabled, () => {
 				manualLevelIndex = -1;
