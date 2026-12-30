@@ -29,6 +29,7 @@
 	let hideTimer = null;
 	let hls = null;
 	let failCount = 0;
+	let manifestTimer = null;
 	let hasPlayed = false;
 	let unavailable = false;
 	let retryTimer = null;
@@ -221,10 +222,8 @@
 	}
 
 	function showUnavailable() {
-		if (STREAM_LINK) {
-			document.getElementById('err-title').textContent = 'РўСЂР°РЅСЃР»СЏС†РёСЏ РІСЂРµРјРµРЅРЅРѕ РїСЂРёРѕСЃС‚Р°РЅРѕРІР»РµРЅР°';
-			document.getElementById('err-text').innerHTML = 'РРґС‘С‚ РїРѕРґРіРѕС‚РѕРІРєР° Рє РЅР°С‡Р°Р»Сѓ С‚СЂР°РЅСЃР»СЏС†РёРё.<br>РџРѕРїСЂРѕР±СѓР№С‚Рµ С‡РµСЂРµР· 5вЂ“10 РјРёРЅСѓС‚.';
-		}
+		document.getElementById('err-title').textContent = 'Не вдалося завантажити трансляцію';
+		document.getElementById('err-text').textContent = 'Перевірте доступність M3U8 або спробуйте ще раз пізніше.';
 		unavailable = true;
 		spinner.classList.remove('visible');
 		reconn.style.display = 'none';
@@ -280,6 +279,7 @@
 
 	function startPlayer() {
 		if (!unavailable) spinner.classList.add('visible');
+		clearTimeout(manifestTimer);
 
 		if (window.Hls && Hls.isSupported()) {
 			if (hls) hls.destroy();
@@ -304,8 +304,13 @@
 
 			hls.loadSource(SRC);
 			hls.attachMedia(video);
+			manifestTimer = setTimeout(() => {
+				console.warn('[HLS] Timeout: manifest was not loaded');
+				onFail(initPlayer);
+			}, 15000);
 
 			hls.on(Hls.Events.MANIFEST_PARSED, (e, data) => {
+				clearTimeout(manifestTimer);
 				const isLive = (hls.levels && hls.levels[0] && hls.levels[0].details && hls.levels[0].details.live) !== false;
 				liveBadge.style.display = isLive ? 'inline-flex' : 'none';
 
