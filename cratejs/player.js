@@ -66,6 +66,11 @@
 		labelNode.className = 'settings-option-label';
 		labelNode.textContent = label;
 		button.appendChild(labelNode);
+		const checkNode = document.createElement('span');
+		checkNode.className = 'settings-option-check';
+		checkNode.textContent = '✓';
+		checkNode.setAttribute('aria-hidden', 'true');
+		button.appendChild(checkNode);
 		if (qualityTag) {
 			const tag = document.createElement('span');
 			tag.className = 'settings-option-tag';
@@ -121,13 +126,11 @@
 				makeSettingOption(qualityOptions, label, manualLevelIndex === item.index, () => {
 					manualLevelIndex = item.index;
 					hls.currentLevel = item.index;
-					actualLevelIndex = item.index;
 					refreshSettings();
 				}, tag);
 			});
 			makeSettingOption(qualityOptions, 'Авто', hls.autoLevelEnabled, () => {
 				manualLevelIndex = -1;
-				actualLevelIndex = -1;
 				hls.currentLevel = -1;
 				refreshSettings();
 			});
