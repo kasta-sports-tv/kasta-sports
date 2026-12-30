@@ -81,6 +81,7 @@
 		if (qualityTag) {
 			const tag = document.createElement('span');
 			tag.className = 'settings-option-tag quality-' + qualityTag.toLowerCase();
+			tag.style.color = (qualityTag === 'FHD' || qualityTag === 'HD') ? '#e5232b' : 'rgba(255,255,255,.72)';
 			tag.textContent = qualityTag;
 			button.appendChild(tag);
 		}
