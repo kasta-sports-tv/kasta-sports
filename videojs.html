@@ -7,7 +7,7 @@
 
 
 
-	<link rel="stylesheet" href="https://kasta-sports.vercel.app/cratejs/player.css?v=20261230-2">
+	<link rel="stylesheet" href="https://kasta-sports.vercel.app/cratejs/player.css?v=20261230-3">
 </head>
 
 <body>
@@ -66,6 +66,19 @@
 			<div id="right-btns">
 				
 
+				<button class="btn" id="btn-settings" aria-label="Налаштування" aria-expanded="false" style="display:none">
+					<i data-lucide="settings-2"></i>
+				</button>
+				<div id="settings-menu" role="dialog" aria-label="Налаштування трансляції">
+					<div id="quality-section" class="settings-section" hidden>
+						<div class="settings-heading">Якість відео</div>
+						<div id="quality-options"></div>
+					</div>
+					<div id="audio-section" class="settings-section" hidden>
+						<div class="settings-heading">Аудіодоріжка</div>
+						<div id="audio-options"></div>
+					</div>
+				</div>
 				<button class="btn" id="btn-pip" aria-label="Picture in picture">
 					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 						<rect x="2" y="4" width="20" height="16" rx="2"/>
@@ -94,6 +107,7 @@ window.PLAYER_CFG = {
 };
 </script>
 
-<script src="https://kasta-sports.vercel.app/cratejs/player.js?v=20261230-2"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script src="https://kasta-sports.vercel.app/cratejs/player.js?v=20261230-3"></script>
 </body>
 </html>
