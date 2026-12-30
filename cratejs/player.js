@@ -19,6 +19,10 @@
 	const icoEFS   = document.getElementById('ico-exitfs');
 	const btnPip   = document.getElementById('btn-pip');
 	const btnSettings = document.getElementById('btn-settings');
+	const settingsQualityBadge = document.createElement('span');
+	settingsQualityBadge.className = 'settings-quality-badge';
+	settingsQualityBadge.textContent = 'SD';
+	if (btnSettings) btnSettings.appendChild(settingsQualityBadge);
 	const settingsMenu = document.getElementById('settings-menu');
 	const qualityOptions = document.getElementById('quality-options');
 	const audioOptions = document.getElementById('audio-options');
@@ -34,6 +38,7 @@
 	const NATIVE = !(window.Hls && Hls.isSupported()) && !!document.createElement('video').canPlayType('application/vnd.apple.mpegurl');
 	let hideTimer = null;
 	let hls = null;
+	let actualLevelIndex = -1;
 	let failCount = 0;
 	let manifestTimer = null;
 	let hasPlayed = false;
@@ -52,13 +57,38 @@
 		if (btnSettings) btnSettings.setAttribute('aria-expanded', 'false');
 	}
 
-	function makeSettingOption(container, label, selected, action) {
+	function makeSettingOption(container, label, selected, action, qualityTag) {
 		const button = document.createElement('button');
 		button.type = 'button';
 		button.className = 'settings-option' + (selected ? ' selected' : '');
-		button.textContent = label;
+		const labelNode = document.createElement('span');
+		labelNode.className = 'settings-option-label';
+		labelNode.textContent = label;
+		button.appendChild(labelNode);
+		if (qualityTag) {
+			const tag = document.createElement('span');
+			tag.className = 'settings-option-tag';
+			tag.textContent = qualityTag;
+			button.appendChild(tag);
+		}
 		button.addEventListener('click', action);
 		container.appendChild(button);
+	}
+
+	function qualityName(height) {
+		if (height >= 2160) return 'UHD';
+		if (height >= 1080) return 'FHD';
+		if (height >= 720) return 'HD';
+		return 'SD';
+	}
+
+	function updateQualityBadge() {
+		if (!hls || !settingsQualityBadge) return;
+		const index = actualLevelIndex >= 0 ? actualLevelIndex : hls.currentLevel;
+		const level = index >= 0 && hls.levels ? hls.levels[index] : null;
+		if (!level) return;
+		settingsQualityBadge.textContent = qualityName(level.height || 0);
+		settingsQualityBadge.title = (level.height ? level.height + 'p' : 'Поточна якість') + (hls.autoLevelEnabled ? ' · Auto' : '');
 	}
 
 	function refreshSettings() {
@@ -76,10 +106,6 @@
 		btnSettings.style.display = (levels.length > 1 || tracks.length > 1) ? 'flex' : 'none';
 
 		if (levels.length > 1) {
-			makeSettingOption(qualityOptions, 'Авто', hls.autoLevelEnabled, () => {
-				hls.currentLevel = -1;
-				refreshSettings();
-			});
 			const byHeight = new Map();
 			levels.forEach((level, index) => {
 				const key = level.height ? String(level.height) : 'bitrate-' + level.bitrate;
@@ -90,12 +116,20 @@
 			});
 			Array.from(byHeight.values()).sort((a,b) => (a.level.height || a.level.bitrate) - (b.level.height || b.level.bitrate)).forEach(item => {
 				const label = item.level.height ? item.level.height + 'p' : Math.round((item.level.bitrate || 0) / 1000) + ' кбіт/с';
+				const tag = item.level.height ? qualityName(item.level.height) : '';
 				makeSettingOption(qualityOptions, label, !hls.autoLevelEnabled && hls.currentLevel === item.index, () => {
 					hls.currentLevel = item.index;
+					actualLevelIndex = item.index;
 					refreshSettings();
-				});
+				}, tag);
+			});
+			makeSettingOption(qualityOptions, 'Авто', hls.autoLevelEnabled, () => {
+				actualLevelIndex = -1;
+				hls.currentLevel = -1;
+				refreshSettings();
 			});
 		}
+		updateQualityBadge();
 
 		if (tracks.length > 1) {
 			tracks.forEach((track, index) => {
@@ -418,7 +452,10 @@
 
 			hls.on(Hls.Events.LEVELS_UPDATED, refreshSettings);
 			hls.on(Hls.Events.AUDIO_TRACKS_UPDATED, refreshSettings);
-			hls.on(Hls.Events.LEVEL_SWITCHED, refreshSettings);
+			hls.on(Hls.Events.LEVEL_SWITCHED, (event, data) => {
+				actualLevelIndex = data.level;
+				refreshSettings();
+			});
 			hls.on(Hls.Events.AUDIO_TRACK_SWITCHED, refreshSettings);
 
 			hls.on(Hls.Events.LEVEL_LOADED, (e, data) => {
