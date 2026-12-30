@@ -5,6 +5,11 @@
 	const CFG = window.PLAYER_CFG || {};
 	const video    = document.getElementById('video');
 	const wrap     = document.getElementById('wrap');
+
+	// Disable the browser's long-press context menu only inside the player.
+	wrap.addEventListener('contextmenu', function(event) {
+		e.preventDefault();
+	}, true);
 	const spinner  = document.getElementById('spinner');
 	const bigPlay  = document.getElementById('big-play');
 	const btnPlay  = document.getElementById('btn-play');
