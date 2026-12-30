@@ -157,8 +157,7 @@
 		/* СЃРµРЅСЃРѕСЂРЅС‹Рµ СѓСЃС‚СЂРѕР№СЃС‚РІР° (РєР°Рє РІ YouTube): РіСЂРѕРјРєРѕСЃС‚СЊ СЂРµРіСѓР»РёСЂСѓРµС‚СЃСЏ РєРЅРѕРїРєР°РјРё С‚РµР»РµС„РѕРЅР°;
 		   РєРЅРѕРїРєР° Р·РІСѓРєР° РІРёРґРЅР° С‚РѕР»СЊРєРѕ РєРѕРіРґР° РІРёРґРµРѕ Р±РµР· Р·РІСѓРєР°, С‡С‚РѕР±С‹ РјРѕР¶РЅРѕ Р±С‹Р»Рѕ РµРіРѕ РІРєР»СЋС‡РёС‚СЊ */
 		#wrap.touch #vol-slider-wrap { display: none; }
-		#wrap.touch:not(.is-muted) #vol-group { display: none; }
-		#wrap.touch #btn-pip { display: none !important; }   /* РєР°СЂС‚РёРЅРєР° РІ РєР°СЂС‚РёРЅРєРµ РЅР° С‚РµР»РµС„РѕРЅРµ РЅРµ РЅСѓР¶РЅР° */
+		#wrap.touch:not(.is-muted) #vol-group { display: none; }   /* РєР°СЂС‚РёРЅРєР° РІ РєР°СЂС‚РёРЅРєРµ РЅР° С‚РµР»РµС„РѕРЅРµ РЅРµ РЅСѓР¶РЅР° */
 
 		#vol-slider {
 			-webkit-appearance: none;
@@ -386,3 +385,66 @@
 			#live-badge { margin-left: 4px; }
 		}
 
+
+
+/* Professional playback settings menu */
+#btn-settings svg { width: 20px; height: 20px; stroke-width: 1.9; }
+#settings-menu {
+	position: absolute;
+	right: 64px;
+	bottom: 66px;
+	width: 224px;
+	max-height: min(70vh, 420px);
+	overflow-y: auto;
+	padding: 8px;
+	border: 1px solid rgba(255,255,255,.12);
+	border-radius: 10px;
+	background: rgba(18,18,20,.96);
+	box-shadow: 0 12px 36px rgba(0,0,0,.48);
+	backdrop-filter: blur(14px);
+	-webkit-backdrop-filter: blur(14px);
+	z-index: 30;
+	display: none;
+}
+#settings-menu.open { display: block; }
+.settings-section[hidden] { display: none; }
+.settings-section + .settings-section {
+	border-top: 1px solid rgba(255,255,255,.10);
+	margin-top: 7px;
+	padding-top: 7px;
+}
+.settings-heading {
+	padding: 7px 10px 6px;
+	color: rgba(255,255,255,.48);
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: .09em;
+	text-transform: uppercase;
+}
+.settings-option {
+	width: 100%;
+	min-height: 36px;
+	padding: 7px 10px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	color: rgba(255,255,255,.88);
+	font: inherit;
+	font-size: 13px;
+	text-align: left;
+	cursor: pointer;
+}
+.settings-option:hover { background: rgba(255,255,255,.09); }
+.settings-option.selected { color: #fff; background: rgba(255,255,255,.12); }
+.settings-option.selected::after {
+	content: "✓";
+	font-size: 13px;
+	font-weight: 700;
+	color: #fff;
+}
+@media (max-width: 600px) {
+	#settings-menu { right: 52px; bottom: 60px; width: min(224px, calc(100vw - 28px)); }
+}
