@@ -39,6 +39,7 @@
 	let hideTimer = null;
 	let hls = null;
 	let actualLevelIndex = -1;
+	let manualLevelIndex = -1;
 	let failCount = 0;
 	let manifestTimer = null;
 	let hasPlayed = false;
@@ -114,16 +115,18 @@
 					byHeight.set(key, { level, index });
 				}
 			});
-			Array.from(byHeight.values()).sort((a,b) => (a.level.height || a.level.bitrate) - (b.level.height || b.level.bitrate)).forEach(item => {
+			Array.from(byHeight.values()).sort((a,b) => (b.level.height || b.level.bitrate) - (a.level.height || a.level.bitrate)).forEach(item => {
 				const label = item.level.height ? item.level.height + 'p' : Math.round((item.level.bitrate || 0) / 1000) + ' кбіт/с';
 				const tag = item.level.height ? qualityName(item.level.height) : '';
-				makeSettingOption(qualityOptions, label, !hls.autoLevelEnabled && hls.currentLevel === item.index, () => {
+				makeSettingOption(qualityOptions, label, manualLevelIndex === item.index, () => {
+					manualLevelIndex = item.index;
 					hls.currentLevel = item.index;
 					actualLevelIndex = item.index;
 					refreshSettings();
 				}, tag);
 			});
 			makeSettingOption(qualityOptions, 'Авто', hls.autoLevelEnabled, () => {
+				manualLevelIndex = -1;
 				actualLevelIndex = -1;
 				hls.currentLevel = -1;
 				refreshSettings();
