@@ -389,26 +389,33 @@
 
 /* Professional playback settings menu */
 #btn-settings {
-	gap: 5px;
-	width: auto;
+	position: relative;
+	gap: 0;
+	width: 40px;
 	min-width: 40px;
-	padding: 0 7px;
+	padding: 0;
+	overflow: visible;
 }
-#btn-settings svg { width: 20px; height: 20px; stroke-width: 1.9; }
+#btn-settings svg { width: 22px; height: 22px; stroke-width: 1.9; }
 .settings-quality-badge {
+	position: absolute;
+	top: 1px;
+	right: -7px;
+	z-index: 2;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	min-width: 30px;
-	height: 20px;
-	padding: 0 5px;
-	border-radius: 4px;
-	background: #d71920;
+	min-width: 37px;
+	height: 18px;
+	padding: 0 4px;
+	border-radius: 2px;
+	background: #e5232b;
 	color: #fff;
 	font-size: 10px;
 	font-weight: 800;
-	letter-spacing: .025em;
+	letter-spacing: .015em;
 	line-height: 1;
+	pointer-events: none;
 }
 #settings-menu {
 	position: absolute;
@@ -496,15 +503,24 @@
 	color: #fff;
 	background: rgba(255,255,255,.105);
 }
-.settings-option.selected::after {
-	content: "✓";
-	margin-left: 2px;
-	font-size: 13px;
-	font-weight: 700;
+.settings-option-check {
+	width: 16px;
+	flex: 0 0 16px;
+	text-align: center;
+	font-size: 14px;
+	font-weight: 800;
+	line-height: 1;
 	color: #fff;
+	opacity: 0;
+	transform: scale(.7);
+	transition: opacity .16s ease, transform .16s ease;
+}
+.settings-option.selected .settings-option-check {
+	opacity: 1;
+	transform: scale(1);
 }
 @media (max-width: 600px) {
-	#btn-settings { padding: 0 5px; gap: 4px; }
+	#btn-settings { padding: 0; gap: 0; }
 	#settings-menu { right: 52px; bottom: 60px; width: min(224px, calc(100vw - 28px)); }
 }
 @media (prefers-reduced-motion: reduce) {
